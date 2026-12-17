@@ -3,6 +3,9 @@ function draftFromContract(e) {
   let q = e.contract;
   return {
     id: e.id,
+    promotion: !!q.candidate,
+    premium: q.premium,
+    agreement: q.agreement,
     ids: q.ids,
     format: q.format,
     type: q.type || e.type,
@@ -51,7 +54,11 @@ function play(id) {
     return;
   S.events
     .filter((x) => x.status === "Pendiente" && x.date < e.date)
-    .forEach((x) => (x.status = "No celebrado"));
+    .forEach((x) => {
+      x.status = "No celebrado";
+      delete S.plans[x.id];
+    });
+  S.news = "";
   advanceCircuit(e.date);
   let q = e.contract,
     v = V[e.vid],
@@ -74,6 +81,16 @@ function play(id) {
     previsionActual: f?.attendance ?? q.attendance,
   };
   e.status = "Celebrado";
+  if (v.name === "Las Ventas" && q.type === "Corrida") {
+    e.result.confirmations = q.ids.filter(
+      (id) =>
+        professional(id).cat === "Corrida" &&
+        professional(id).confirm === false &&
+        !S.confirmed?.[id],
+    );
+  }
+  promote(e);
+  if (q.candidate) S.stats[q.candidate].categoryActs = 1;
   confirmMadrid(e, q.ids);
   S.date = e.date;
   ensurePlan();

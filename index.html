@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Taurino Manager · v0.10 dev | Dirección de ferias</title><style>:root {
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Taurino Manager · v0.10.1 | Dirección de ferias</title><style>:root {
   --wine: #711e36;
   --gold: #bf984f;
   --paper: #f8f3e8;
@@ -1139,7 +1139,42 @@ dialog::backdrop {
     font-size: 17px;
   }
 }
-</style><header><small>SIMULADOR DE GESTIÓN TAURINA · EDICIÓN 0.10 dev</small><h1>Taurino Manager</h1><div id="subtitle"></div></header><main><div id="root"></div></main><script>
+
+.contractgrid > *,
+.contractgrid .grid > * {
+  min-width: 0;
+}
+.contractgrid select,
+.contractgrid input,
+#expansion {
+  max-width: 100%;
+}
+#expansion {
+  display: block;
+  width: 100%;
+  margin: 10px 0 16px;
+  height: auto;
+}
+.timebar small,
+.profile-counts {
+  display: block;
+  color: #695746;
+  line-height: 1.55;
+  margin: 4px 0 8px;
+  white-space: normal;
+}
+.timebar .bar {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .contractgrid .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .timebar button {
+    flex: 1 1 auto;
+  }
+}
+</style><header><small>SIMULADOR DE GESTIÓN TAURINA · EDICIÓN v0.10.1</small><h1>Taurino Manager</h1><div id="subtitle"></div></header><main><div id="root"></div></main><script>
 const DB = {
 "p": [
 {"id": "p0-1", "name": "Alejandro Talavante", "cat": "Corrida", "rank": 1, "acts": 61, "ears": 76, "date": "2006-06-09", "confirm": true, "history": [61, 76, 0, 17, 28, 16, 11, 38, 27, 126]},
@@ -1349,7 +1384,7 @@ const DB = {
 {"id": "p1-66", "name": "Pedro Montaldo", "cat": "Novillada picada", "rank": 66, "acts": 4, "ears": 4, "date": null, "confirm": null, "history": [4, 4, 0, 1, 1, 2, 0, 1, 3, 8]},
 {"id": "p1-68", "name": "David López", "cat": "Novillada picada", "rank": 68, "acts": 4, "ears": 0, "date": null, "confirm": null, "history": [4, 0, 0, 1, 1, 2, 0, 0, 0, 8]},
 {"id": "p1-69", "name": "Pepe Martínez", "cat": "Novillada picada", "rank": 69, "acts": 3, "ears": 7, "date": null, "confirm": null, "history": [3, 7, 0, 0, 0, 3, 0, 0, 7, 7]},
-{"id": "p1-70", "name": "Alejandro González", "cat": "Novillada picada", "rank": 70, "acts": 3, "ears": 6, "date": null, "confirm": null, "history": [3, 6, 0, 0, 1, 2, 0, 2, 4, 5]},
+{"id": "p1-70", "name": "Alejandro González", "cat": "Novillada picada", "rank": 70, "acts": 3, "ears": 6, "date": null, "confirm": null, "history": [3, 6, 0, 0, 1, 2, 0, 2, 4, 5], "canteraRank": 14},
 {"id": "p1-71", "name": "Ignacio Candelas", "cat": "Novillada picada", "rank": 71, "acts": 3, "ears": 3, "date": null, "confirm": null, "history": [3, 3, 0, 0, 0, 3, 0, 0, 3, 6]},
 {"id": "p1-72", "name": "El Gali", "cat": "Novillada picada", "rank": 72, "acts": 3, "ears": 2, "date": null, "confirm": null, "history": [3, 2, 0, 0, 0, 3, 0, 0, 2, 6]},
 {"id": "p1-73", "name": "Adrián Reinosa", "cat": "Novillada picada", "rank": 73, "acts": 3, "ears": 2, "date": null, "confirm": null, "history": [3, 2, 0, 0, 1, 2, 0, 0, 2, 5]},
@@ -1382,15 +1417,15 @@ const DB = {
 {"id": "p1-101", "name": "David Sejas", "cat": "Novillada picada", "rank": 101, "acts": 2, "ears": 0, "date": null, "confirm": null, "history": [2, 0, 0, 1, 0, 1, 0, 0, 0, 4]},
 {"id": "p1-102", "name": "Uceda Vargas", "cat": "Novillada picada", "rank": 102, "acts": 2, "ears": 0, "date": null, "confirm": null, "history": [2, 0, 0, 1, 0, 1, 0, 0, 0, 5]},
 {"id": "p1-103", "name": "Alejandro Quesada", "cat": "Novillada picada", "rank": 103, "acts": 1, "ears": 4, "date": null, "confirm": null, "history": [1, 4, 0, 0, 0, 1, 0, 0, 4, 2]},
-{"id": "p1-104", "name": "Roberto Cordero", "cat": "Novillada picada", "rank": 104, "acts": 1, "ears": 4, "date": null, "confirm": null, "history": [1, 4, 0, 0, 0, 1, 0, 0, 4, 2]},
+{"id": "p1-104", "name": "Roberto Cordero", "cat": "Novillada picada", "rank": 104, "acts": 1, "ears": 4, "date": null, "confirm": null, "history": [1, 4, 0, 0, 0, 1, 0, 0, 4, 2], "canteraRank": 26},
 {"id": "p1-105", "name": "Ángel Pérez", "cat": "Novillada picada", "rank": 105, "acts": 1, "ears": 4, "date": null, "confirm": null, "history": [1, 4, 2, 0, 0, 1, 0, 0, 4, 2]},
 {"id": "p1-106", "name": "Juanillo Bohórquez", "cat": "Novillada picada", "rank": 106, "acts": 1, "ears": 3, "date": null, "confirm": null, "history": [1, 3, 0, 0, 0, 1, 0, 0, 3, 2]},
 {"id": "p1-107", "name": "Alejandro Duarte", "cat": "Novillada picada", "rank": 107, "acts": 1, "ears": 3, "date": null, "confirm": null, "history": [1, 3, 1, 0, 0, 1, 0, 0, 3, 2]},
 {"id": "p1-108", "name": "Bruno Gimeno", "cat": "Novillada picada", "rank": 108, "acts": 1, "ears": 2, "date": null, "confirm": null, "history": [1, 2, 0, 0, 0, 1, 0, 0, 2, 2]},
 {"id": "p1-109", "name": "Jesús Llobregat", "cat": "Novillada picada", "rank": 109, "acts": 1, "ears": 2, "date": null, "confirm": null, "history": [1, 2, 0, 0, 0, 1, 0, 0, 2, 2]},
 {"id": "p1-110", "name": "Marcos Adame", "cat": "Novillada picada", "rank": 110, "acts": 1, "ears": 2, "date": null, "confirm": null, "history": [1, 2, 0, 0, 0, 1, 0, 0, 2, 2]},
-{"id": "p1-111", "name": "Antonio Santana", "cat": "Novillada picada", "rank": 111, "acts": 1, "ears": 2, "date": null, "confirm": null, "history": [1, 2, 0, 0, 1, 0, 0, 2, 0, 2]},
-{"id": "p1-112", "name": "Álvaro Castillo", "cat": "Novillada picada", "rank": 112, "acts": 1, "ears": 2, "date": null, "confirm": null, "history": [1, 2, 0, 0, 1, 0, 0, 2, 0, 2]},
+{"id": "p1-111", "name": "Antonio Santana", "cat": "Novillada picada", "rank": 111, "acts": 1, "ears": 2, "date": null, "confirm": null, "history": [1, 2, 0, 0, 1, 0, 0, 2, 0, 2], "canteraRank": 24},
+{"id": "p1-112", "name": "Álvaro Castillo", "cat": "Novillada picada", "rank": 112, "acts": 1, "ears": 2, "date": null, "confirm": null, "history": [1, 2, 0, 0, 1, 0, 0, 2, 0, 2], "canteraRank": 16},
 {"id": "p1-113", "name": "Fuentes Bocanegra", "cat": "Novillada picada", "rank": 113, "acts": 1, "ears": 2, "date": null, "confirm": null, "history": [1, 2, 1, 0, 0, 1, 0, 0, 2, 2]},
 {"id": "p1-114", "name": "Sergio Céspedes", "cat": "Novillada picada", "rank": 114, "acts": 1, "ears": 1, "date": null, "confirm": null, "history": [1, 1, 0, 0, 0, 1, 0, 0, 1, 1]},
 {"id": "p1-115", "name": "Eusebio Fernández", "cat": "Novillada picada", "rank": 115, "acts": 1, "ears": 1, "date": null, "confirm": null, "history": [1, 1, 0, 0, 0, 1, 0, 0, 1, 2]},
@@ -1473,24 +1508,41 @@ const DB = {
 {"id": "p2-57", "name": "Parreirita Cigano jr", "cat": "Rejones", "rank": 57, "acts": 1, "ears": 0, "date": null, "confirm": null, "history": [1, 0, 0, 1, 0, 0, 0, 0, 0, 1]},
 {"id": "p2-58", "name": "Vasco Veiga", "cat": "Rejones", "rank": 58, "acts": 1, "ears": 0, "date": null, "confirm": null, "history": [1, 0, 0, 1, 0, 0, 0, 0, 0, 1]},
 {"id": "p2-59", "name": "Francisco Nuncio (hijo)", "cat": "Rejones", "rank": 59, "acts": 1, "ears": 0, "date": null, "confirm": null, "history": [1, 0, 0, 1, 0, 0, 0, 0, 0, 2]},
-{"id": "f0", "name": "Canterano ficticio 01", "cat": "Novillada sin picar", "rank": 1, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f1", "name": "Canterano ficticio 02", "cat": "Novillada sin picar", "rank": 2, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f2", "name": "Canterano ficticio 03", "cat": "Novillada sin picar", "rank": 3, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f3", "name": "Canterano ficticio 04", "cat": "Novillada sin picar", "rank": 4, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f4", "name": "Canterano ficticio 05", "cat": "Novillada sin picar", "rank": 5, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f5", "name": "Canterano ficticio 06", "cat": "Novillada sin picar", "rank": 6, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f6", "name": "Canterano ficticio 07", "cat": "Novillada sin picar", "rank": 7, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f7", "name": "Canterano ficticio 08", "cat": "Novillada sin picar", "rank": 8, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f8", "name": "Canterano ficticio 09", "cat": "Novillada sin picar", "rank": 9, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f9", "name": "Canterano ficticio 10", "cat": "Novillada sin picar", "rank": 10, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f10", "name": "Canterano ficticio 11", "cat": "Novillada sin picar", "rank": 11, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f11", "name": "Canterano ficticio 12", "cat": "Novillada sin picar", "rank": 12, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f12", "name": "Canterano ficticio 13", "cat": "Novillada sin picar", "rank": 13, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f13", "name": "Canterano ficticio 14", "cat": "Novillada sin picar", "rank": 14, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f14", "name": "Canterano ficticio 15", "cat": "Novillada sin picar", "rank": 15, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f15", "name": "Canterano ficticio 16", "cat": "Novillada sin picar", "rank": 16, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f16", "name": "Canterano ficticio 17", "cat": "Novillada sin picar", "rank": 17, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
-{"id": "f17", "name": "Canterano ficticio 18", "cat": "Novillada sin picar", "rank": 18, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "sp-c68fdcfcc80c", "name": "Israel Guirao", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 1},
+{"id": "sp-c4c9d1706b66", "name": "Fran Perera", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 2},
+{"id": "sp-197e9efc5a99", "name": "Fernando Donoso", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 3},
+{"id": "sp-615259169185", "name": "Israel Aparicio", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 4},
+{"id": "sp-9911a2e712d5", "name": "Manuel León", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 5},
+{"id": "sp-c4ee4b474dfd", "name": "Ángel Parrado", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 6},
+{"id": "sp-e816e1b96d88", "name": "Gitano Rey", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 7},
+{"id": "sp-f0d5c921a79a", "name": "Rodrigo Villalón", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 8},
+{"id": "sp-0b22ce92789b", "name": "Hugo Masiá", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 9},
+{"id": "sp-0b37f661d34d", "name": "Samuel Montero", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 10},
+{"id": "sp-7037d0dece08", "name": "Juan Zamora", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 11},
+{"id": "sp-e48b5ea87241", "name": "Jorge Escamilla", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 12},
+{"id": "sp-3c68c580d0f0", "name": "Fernando Romero", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 13},
+{"id": "sp-8621ba4ba870", "name": "Manuel Luque \"El Exquisito\"", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 15},
+{"id": "sp-01e1061ba63d", "name": "Iker Rodríguez", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 17},
+{"id": "sp-a416ce4b7b3d", "name": "Ignacio Sabater", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 18},
+{"id": "sp-b7e1d91475b0", "name": "Cristóbal de Lara", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 19},
+{"id": "sp-1d673b5d8fa8", "name": "Íñigo Norte", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 20},
+{"id": "sp-7510586ee768", "name": "Armando Rojo", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 21},
+{"id": "sp-88319ae42a26", "name": "Daniel García", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 22},
+{"id": "sp-10534476fe38", "name": "Curro Muñoz", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 23},
+{"id": "sp-ccf482175552", "name": "Manolo Martínez", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 25},
+{"id": "sp-e3902bf09109", "name": "Cristian Restrepo", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 27},
+{"id": "sp-9cc69b7dc3cd", "name": "Juanmi Vidal", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 28},
+{"id": "sp-9a478d86964f", "name": "Jaime de Pedro", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 29},
+{"id": "sp-5ff75a144376", "name": "Nicasio Carbonell", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 30},
+{"id": "sp-3770b6b895ec", "name": "Manuel Real \"Realito", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 31},
+{"id": "sp-aeca7413b847", "name": "Javier Torres \"Bombita\"", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 32},
+{"id": "sp-16ca3677b308", "name": "Blas Marquez", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 33},
+{"id": "sp-cd1d171c5d86", "name": "Arias Semper", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 34},
+{"id": "sp-ef4634d1fcb4", "name": "Pedro de la Hermosa", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 35},
+{"id": "sp-5c192ab0a0eb", "name": "Césaer de Juste", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 36},
+{"id": "sp-94f63eb2d778", "name": "Rubén Vara", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 37},
+{"id": "sp-d9e2cec2f65e", "name": "Neyzan Espín", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 38},
+{"id": "sp-ab8adcd879d9", "name": "Manuel Ferbola", "cat": "Novillada sin picar", "acts": null, "ears": null, "date": null, "confirm": null, "rank": 39},
 {"id": "l0", "name": "José Tomás", "cat": "Leyenda", "rank": 1, "acts": null, "ears": null, "date": null, "confirm": null},
 {"id": "l1", "name": "El Juli", "cat": "Leyenda", "rank": 2, "acts": null, "ears": null, "date": null, "confirm": null},
 {"id": "l2", "name": "Enrique Ponce", "cat": "Leyenda", "rank": 3, "acts": null, "ears": null, "date": null, "confirm": null},
@@ -1518,7 +1570,8 @@ const DB = {
 {"id": "l24", "name": "López Simón", "cat": "Leyenda", "rank": null, "acts": null, "ears": null, "date": null, "confirm": null},
 {"id": "l25", "name": "Curro Vázquez", "cat": "Leyenda", "rank": null, "acts": null, "ears": null, "date": null, "confirm": null},
 {"id": "l26", "name": "Fernando Cepeda", "cat": "Leyenda", "rank": null, "acts": null, "ears": null, "date": null, "confirm": null},
-{"id": "l27", "name": "Pepín Liria", "cat": "Leyenda", "rank": null, "acts": null, "ears": null, "date": null, "confirm": null}
+{"id": "l27", "name": "Pepín Liria", "cat": "Leyenda", "rank": null, "acts": null, "ears": null, "date": null, "confirm": null},
+{"id": "l28", "name": "Frascuelo", "cat": "Leyenda", "rank": null, "acts": null, "ears": null, "date": null, "confirm": null}
 ],
 "g": [
 {"id": "g1", "name": "Victoriano del Río Cortés", "acts": 28, "res": 110, "history": [28, 110, 57, 1, 2, 0, 46, 41, 23], "kind": "toros"},
@@ -2372,13 +2425,33 @@ const DB = {
 "l22",
 "l23",
 "l9",
-"p0-81",
 "l24",
 "l25",
 "l10",
 "l26",
 "l27",
-"l8"
+"l8",
+"l28"
+],
+"legacyProfessionals": [
+{"id": "f0", "name": "Canterano ficticio 01", "cat": "Novillada sin picar", "rank": 1, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f1", "name": "Canterano ficticio 02", "cat": "Novillada sin picar", "rank": 2, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f2", "name": "Canterano ficticio 03", "cat": "Novillada sin picar", "rank": 3, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f3", "name": "Canterano ficticio 04", "cat": "Novillada sin picar", "rank": 4, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f4", "name": "Canterano ficticio 05", "cat": "Novillada sin picar", "rank": 5, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f5", "name": "Canterano ficticio 06", "cat": "Novillada sin picar", "rank": 6, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f6", "name": "Canterano ficticio 07", "cat": "Novillada sin picar", "rank": 7, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f7", "name": "Canterano ficticio 08", "cat": "Novillada sin picar", "rank": 8, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f8", "name": "Canterano ficticio 09", "cat": "Novillada sin picar", "rank": 9, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f9", "name": "Canterano ficticio 10", "cat": "Novillada sin picar", "rank": 10, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f10", "name": "Canterano ficticio 11", "cat": "Novillada sin picar", "rank": 11, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f11", "name": "Canterano ficticio 12", "cat": "Novillada sin picar", "rank": 12, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f12", "name": "Canterano ficticio 13", "cat": "Novillada sin picar", "rank": 13, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f13", "name": "Canterano ficticio 14", "cat": "Novillada sin picar", "rank": 14, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f14", "name": "Canterano ficticio 15", "cat": "Novillada sin picar", "rank": 15, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f15", "name": "Canterano ficticio 16", "cat": "Novillada sin picar", "rank": 16, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f16", "name": "Canterano ficticio 17", "cat": "Novillada sin picar", "rank": 17, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true},
+{"id": "f17", "name": "Canterano ficticio 18", "cat": "Novillada sin picar", "rank": 18, "acts": null, "ears": null, "date": null, "confirm": null, "fiction": true}
 ]
 };
 
@@ -2486,7 +2559,7 @@ const CAL_SOURCE = {
 };
 
 // src/legacy.js
-const P = Object.fromEntries(DB.p.map((p) => [p.id, p])),
+const P = Object.fromEntries(DB.p.concat(DB.legacyProfessionals || []).map((p) => [p.id, p])),
   G = Object.fromEntries(DB.g.map((g) => [g.id, g])),
   V = Object.fromEntries(DB.v.map((v) => [v.id, v]));
 const types = [
@@ -2500,7 +2573,8 @@ const fmt = ["Terna", "Mano a mano", "Encerrona", "Cuatro espadas"];
 const count = [3, 2, 1, 4];
 const reses = [2, 2, 2, 2];
 const stableKey = "taurino-manager-08";
-const key = "taurino-manager-dev-010";
+const previousKey = "taurino-manager-dev-010";
+const key = "taurino-manager-dev-0101";
 let S = null,
   tab = "Despacho",
   draft = null,
@@ -2689,6 +2763,8 @@ function cancel(id) {
     e.status === "Firmado" &&
     confirm("¿Rescindir sin penalización (regla alfa)?")
   ) {
+    ensurePlan()[id] = draftFromContract(e);
+    e.type = e.initialType || e.type;
     delete e.contract;
     e.status = "Pendiente";
     save();
@@ -2700,19 +2776,25 @@ function editor() {
     e = S.events.find((e) => e.id === d.id),
     v = V[e.vid],
     q = quote(d, e),
-    candidates = options(d, e);
-  return `<section><h2>${esc(v.name)} · ${e.date}</h2><div class="grid"><div><label>Tipo de festejo</label><select onchange="draft.type=this.value;draft.ids=[];draft.gid='';draft.lots=[];render()">${types.map((t) => `<option ${t === d.type ? "selected" : ""}>${t}</option>`).join("")}</select></div><div><label>Formato</label><select onchange="draft.format=+this.value;draft.ids=[];render()">${fmt.map((f, i) => `<option value="${i}" ${i === d.format ? "selected" : ""}>${f}</option>`).join("")}</select></div><div><label>Precio medio entrada (€)</label><input type="number" min="1" max="300" value="${d.price}" onchange="draft.price=+this.value;render()"></div></div>${allocation(
+    candidates = peopleNow();
+  return `<section><h2>${esc(v.name)} · ${e.date}</h2><div class="grid"><div><label>Tipo de festejo</label><select onchange="draft.type=this.value;draft.promotion=false;proposalResults=[];draft.ids=[];draft.gid='';draft.lots=[];render()">${types.map((t) => `<option ${t === d.type ? "selected" : ""}>${t}</option>`).join("")}</select></div><div><label>Formato</label><select onchange="draft.format=+this.value;draft.promotion=false;proposalResults=[];draft.ids=[];render()">${fmt.map((f, i) => `<option value="${i}" ${i === d.format ? "selected" : ""}>${f}</option>`).join("")}</select></div><div><label>Precio medio entrada (€)</label><input type="number" min="1" max="300" value="${d.price}" onchange="draft.price=+this.value;render()"></div></div>${promotionControls(d, e)}${allocation(
     d,
   )
     .map(
       (r, i) =>
-        `<label>Espada ${i + 1} · ${r} reses</label><select style="width:100%" onchange="draft.ids[${i}]=this.value;render()"><option value="">Seleccionar profesional</option>${candidates
-          .filter((p) => !d.ids.includes(p.id) || d.ids[i] === p.id)
+        `<label>${roleLabel(d, i)} · ${r} reses</label><select style="width:100%" onchange="draft.ids=Array.from({length:allocation(draft).length},(_,n)=>draft.ids[n]||'');draft.ids[${i}]=this.value;proposalResults=[];render()"><option value="">Seleccionar profesional</option>${candidates
+          .filter(
+            (p) =>
+              (!d.ids.includes(p.id) || d.ids[i] === p.id) &&
+              allowedInSlot(p.id, d, e, i),
+          )
           .map(
             (p) =>
-              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)}${p.cat === "Leyenda" ? " · Leyenda" : ""} · ${euro(fee(p, v, r, d.type))}${p.cat === "Corrida" ? (p.date ? "" : " · antigüedad pendiente") + (p.confirm === true || S.confirmed?.[p.id] ? " · Confirmado" : p.confirm === false ? " · Sin confirmar" : " · Confirmación desconocida") : ""}</option>`,
+              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)}${p.cat === "Leyenda" ? " · Leyenda" : ""} · ${euro(fee(p, v, r, d.type))}${p.cat === "Corrida" ? (p.date ? "" : " · antigüedad pendiente") + (p.confirm === true || S.confirmed?.[p.id] ? " · Confirmado" : p.confirm === false ? " · Sin confirmar" : " · Confirmación desconocida") : ""} · ${countText(p.id, e)}</option>`,
           )
-          .join("")}</select>`,
+          .join(
+            "",
+          )}</select>${d.ids[i] ? `<small class="profile-counts">${countText(d.ids[i], e)}</small>` : ""}`,
     )
     .join(
       "",
@@ -2806,40 +2888,21 @@ function matches(p) {
   return p.name.toLowerCase().includes(query.toLowerCase());
 }
 function professionals() {
-  return `<section><h2>Mercado profesional</h2><div class="bar">${filterBox()}<select onchange="market=this.value;render()">${types
+  return `<section><h2>Mercado profesional</h2>${selector()}<div class="bar">${filterBox()}<select onchange="market=this.value;render()">${types
     .slice(0, 4)
     .map((t) => `<option ${t === market ? "selected" : ""}>${t}</option>`)
     .join(
       "",
-    )}</select></div><div class="scroll"><table><tr><th>Profesional</th><th>2026</th><th>Grupo / antigüedad</th><th>Caché ref. 1ª</th></tr>${DB.p
+    )}</select></div><div class="scroll"><table><tr><th>Profesional</th><th>2026</th><th>Grupo / antigüedad</th><th>Caché ref. 1ª</th></tr>${peopleNow()
     .filter((p) => p.cat === market && matches(p) && active(p))
     .map(
       (p) =>
-        `<tr><td>${esc(p.name)}${p.fiction ? " (ficticio)" : ""}</td><td>${esc(p.acts)}</td><td>${group(p)} · ${esc(p.date || "No verificada")} ${p.cat === "Corrida" ? " · " + (p.confirm === true || S.confirmed?.[p.id] ? "Confirmado" : p.confirm === false ? "Sin confirmar" : "Sin dato") : ""}</td><td>${euro(fee(p, { cat: 1 }, 2, p.cat))}</td></tr>`,
+        `<tr><td>${esc(p.name)}${p.fiction ? " (ficticio)" : ""}${p.virtual ? " · Promoción virtual" : ""}<small class="profile-counts">${countText(p.id)}</small></td><td>${esc(P[p.id].acts)}</td><td>${feeGroup(p)} · ${esc(p.date || "No verificada")} ${p.cat === "Corrida" ? " · " + (p.confirm === true || S.confirmed?.[p.id] ? "Confirmado" : p.confirm === false ? "Sin confirmar" : "Sin dato") : ""}</td><td>${euro(fee(p, { cat: 1 }, 2, p.cat))}</td></tr>`,
     )
     .join("")}</table></div></section>`;
 }
 function settings() {
   return `<section><h2>Datos y partida</h2><p>Base histórica incorporada sin editar el Excel. Javier Herrero: cuatro actuaciones y alternativa/confirmación según informe documental. Coincidencias matador/novillero: se conserva el historial, se desactiva el registro de novillero como hipótesis operativa.</p><p class="warn">Convenio: solo se dispone de las cuatro cifras A/2 reses citadas en el informe. Para el resto se usa una referencia provisional, no garantía de cumplimiento. Alternativas y calendarios actualizados según la auditoría documental. Confirmación como estado; no se simula el protocolo ceremonial. Encaste y aforo incompletos.</p><div class="bar"><button onclick="save();notify('Guardado local solicitado. Exporta una copia para asegurar persistencia.')">Guardar</button><button onclick="exportGame()">Exportar JSON</button><button class="alt" onclick="$('imp').click()">Importar JSON</button><button class="alt" onclick="if(confirm('¿Iniciar nueva partida? Exporta antes la actual.')){S=null;localStorage.removeItem(key);render()}">Nueva partida</button></div><h3>Historial</h3>${S.archive.map((a) => `<p>${a.year}: ${a.events.filter((e) => e.status === "Celebrado").length} festejos · cierre ${euro(a.cash)}</p>`).join("") || "Sin temporadas cerradas"}</section>`;
-}
-function advanceDate() {
-  let d = document.getElementById("advanceTo").value;
-  if (!d || d < S.date || !d.startsWith(S.year + "-"))
-    return notify("Fecha inválida");
-  if (S.events.some((e) => e.status === "Firmado" && e.date <= d))
-    return notify("Celebra primero tus contratos hasta esa fecha.");
-  if (
-    S.events.some((e) => e.status === "Pendiente" && e.date < d) &&
-    !confirm("Las fechas propias anteriores sin cartel quedarán sin celebrar.")
-  )
-    return;
-  S.events
-    .filter((e) => e.status === "Pendiente" && e.date < d)
-    .forEach((e) => (e.status = "No celebrado"));
-  advanceCircuit(d);
-  S.date = d;
-  save();
-  render();
 }
 let circuitFilter = "Todos",
   rankFilter = "Corrida",
@@ -2861,7 +2924,7 @@ function ranking() {
     );
   return (
     head +
-    `<tr><th>Profesional</th><th>Festejos</th><th>Orejas</th><th>Rabos</th><th>Puertas grandes*</th><th>1ª / 2ª / 3ª</th><th>Caché 1ª</th><th>Variación anual del multiplicador</th><th>Próximo compromiso</th></tr>${DB.p
+    `<tr><th>Profesional</th><th>Festejos</th><th>Orejas</th><th>Rabos</th><th>Puertas grandes*</th><th>1ª / 2ª / 3ª</th><th>Caché 1ª</th><th>Variación anual del multiplicador</th><th>Próximo compromiso</th></tr>${peopleNow()
       .filter(
         (p) =>
           (rankFilter === "Leyenda"
@@ -2886,7 +2949,9 @@ function ranking() {
           ].sort((a, b) => a.date.localeCompare(b.date))[0];
         return `<tr><td>${esc(p.name)}</td><td>${t.acts || 0}</td><td>${t.ears || 0}</td><td>${t.tails || 0}</td><td>${t.doors || 0}</td><td>${[0, 1, 2].map((i) => t.byCat?.[i] || 0).join(" / ")}</td><td>${euro(fee(p, { cat: 1 }, 2, p.cat))}</td><td>${(((S.mult[p.id] || 1) / (S.seasonMult?.[p.id] || 1) - 1) * 100).toFixed(1)}%</td><td>${next ? next.date + " · " + esc(V[next.vid].name) : "—"}</td></tr>`;
       })
-      .join("")}</table></div><p>* Umbral simplificado.</p></section>`
+      .join(
+        "",
+      )}</table></div><p>* Salida a hombros por festejo: tres orejas en la Maestranza de Sevilla y dos en las demás plazas del modelo.</p></section>`
   );
 }
 function herdNames(q) {
@@ -2982,6 +3047,160 @@ function addOn(d) {
 }
 
 // v0.8: exact dates are authoritative; ranges are planning windows, not daily fixtures.
+
+// src/progression.js
+function professional(id, game = S, before = "9999-12-31") {
+  const base = P[id];
+  if (!base || !game?.promotions?.[id]) return base;
+  let p = base;
+  for (const step of game.promotions[id]) {
+    if (step.date >= before) break;
+    p = {
+      ...p,
+      cat: step.to,
+      rank: step.rank,
+      acts: 0,
+      virtual: true,
+      date: step.to === "Corrida" ? step.date : null,
+      confirm: step.to === "Corrida" ? V[step.vid].name === "Las Ventas" : null,
+    };
+  }
+  return p;
+}
+const feeder = {
+  Corrida: "Novillada picada",
+  "Novillada picada": "Novillada sin picar",
+};
+function peopleNow() {
+  const prior = (DB.legacyProfessionals || []).filter(p =>
+    S?.promotions?.[p.id] || S?.stats?.[p.id] ||
+    S?.events?.some(e => e.contract?.ids.includes(p.id) || S.plans?.[e.id]?.ids.includes(p.id))
+  );
+  return DB.p.concat(prior).map((p) => professional(p.id));
+}
+function promotionName(type) {
+  return type === "Corrida" ? "Alternativa" : "Debut con picadores";
+}
+function pendingPromotion(id, date, except) {
+  return S.events.some(
+    (e) =>
+      e.id !== except &&
+      e.date <= date &&
+      e.status === "Firmado" &&
+      e.contract?.candidate === id,
+  );
+}
+function promotionConflict(id, e) {
+  return [...S.events, ...S.rivals].some(
+    (x) =>
+      x.id !== e.id &&
+      x.date > e.date &&
+      x.status === "Firmado" &&
+      (x.contract || x).ids.includes(id) &&
+      (x.contract || x).type !== "Festival",
+  );
+}
+function allowedInSlot(id, d, e, i) {
+  const p = professional(id);
+  if (!p || !active(p) || busy(id, e.date, e.id)) return false;
+  if (d.type !== "Festival" && pendingPromotion(id, e.date, e.id)) return false;
+  if (!d.promotion) return eligible(p, d.type, e.date);
+  return (
+    d.format === 0 &&
+    !!feeder[d.type] &&
+    p.cat === (i === 2 ? feeder[d.type] : d.type)
+  );
+}
+function promotionControls(d, e) {
+  if (!feeder[d.type] || d.format !== 0) return "";
+  return (
+    `<label class="bar"><input style="width:auto" type="checkbox" ${d.promotion ? "checked" : ""} onchange="draft.promotion=this.checked;draft.ids=[];proposalResults=[];render()"> ${promotionName(d.type)} · ${esc(V[e.vid].name)} · ${dateLabel(e.date)}</label>` +
+    (d.promotion
+      ? '<p class="sub">El cambio de categoría solo se hará efectivo al celebrar el festejo. En la alternativa, selecciona al padrino de mayor antigüedad.</p>'
+      : "")
+  );
+}
+function billingSequence(ids, d) {
+  if (d.promotion && d.type === "Corrida") {
+    const [p, t, c] = ids;
+    return [c, p, t, p, t, c];
+  }
+  return allocation(d)
+    .flatMap((n, i) => Array.from({ length: n }, (_, j) => [j, i]))
+    .sort((a, b) => a[0] - b[0])
+    .map(([, i]) => ids[i]);
+}
+function roleLabel(d, i) {
+  if (!d.promotion) return "Espada " + (i + 1);
+  return (
+    d.type === "Corrida"
+      ? ["Padrino", "Testigo", "Novillero candidato"]
+      : ["Primer espada", "Segundo espada", "Debutante"]
+  )[i];
+}
+function promotionInfo(q, e) {
+  const confirmed = e.result?.confirmations ?? q.confirmations;
+  const confirmations = confirmed?.length
+    ? `<p>Confirmación en Madrid · ${confirmed.map((id) => esc(P[id].name)).join(" · ")}</p>`
+    : "";
+  if (!q.candidate) return confirmations;
+  const madrid = V[e.vid].name === "Las Ventas" && q.type === "Corrida";
+  return (
+    confirmations +
+    `<p><b>${promotionName(q.type)}${madrid ? " en Madrid · no requiere confirmación" : ""} · ${esc(P[q.candidate].name)}</b><br>Cartel: ${q.ids.map((i) => esc(P[i].name)).join(" · ")}<br>Lidia: ${q.sequence.map((i) => esc(P[i].name)).join(" → ")}</p>`
+  );
+}
+function promote(e) {
+  const q = e.contract;
+  if (!q.candidate) return;
+  const id = q.candidate,
+    p = professional(id);
+  const steps = ((S.promotions ??= {})[id] ??= []);
+  steps.push({
+    event: e.id,
+    vid: e.vid,
+    date: e.date,
+    from: p.cat,
+    to: q.type,
+    rank: Math.max(1, Math.round((p.rank || 50) * 1.3 + 12)),
+  });
+}
+function professionalCounts(id, e = null) {
+  const vid = e?.vid || scope,
+    cycle = e?.cycle || cycleFilter;
+  const counts = {
+    fair: 0,
+    venue: 0,
+    own: 0,
+    rival: 0,
+    played: 0,
+    drafts: 0,
+    signed: 0,
+  };
+  for (const x of S.events) {
+    if (x.status === "Pendiente" && S.plans?.[x.id]?.ids.includes(id))
+      counts.drafts++;
+    if (!x.contract?.ids.includes(id)) continue;
+    counts.own++;
+    if (x.vid === vid) {
+      counts.venue++;
+      if (!cycle || cycle === x.cycle) counts.fair++;
+    }
+    if (x.status === "Celebrado") counts.played++;
+    else counts.signed++;
+  }
+  for (const x of S.rivals)
+    if (x.ids.includes(id)) {
+      counts.rival++;
+      if (x.status === "Celebrado") counts.played++;
+      else counts.signed++;
+    }
+  return { ...counts, total: counts.own + counts.rival };
+}
+function countText(id, e) {
+  const c = professionalCounts(id, e);
+  return `Feria ${c.fair} · Plaza ${c.venue} · Circuito ${c.total} (${c.own} propios, ${c.rival} ajenos) · Firmados pendientes ${c.signed} · Celebrados ${c.played} · Borradores ${c.drafts}`;
+}
 
 // src/legends.js
 // Los candidatos activos mantienen su ficha y su contratación ordinaria.
@@ -3101,7 +3320,7 @@ function busy(pid, date, except) {
   );
 }
 function options(d, e) {
-  return DB.p.filter(
+  return peopleNow().filter(
     (p) => eligible(p, d.type, e.date) && !busy(p.id, e.date, e.id),
   );
 }
@@ -3131,15 +3350,19 @@ function validate(d, e) {
     return "Formato o precio inválido";
   if (
     d.ids.length !== allocation(d).length ||
-    d.ids.some((i) => !i || !P[i]) ||
+    Array.from(d.ids).some((i) => !i || !P[i]) ||
     new Set(d.ids).size !== d.ids.length ||
     d.ids.filter(Boolean).length !== allocation(d).length
   )
     return "Completa todos los espadas sin repetir";
-  if (
-    d.ids.some((i) => !eligible(P[i], d.type, e.date) || busy(i, e.date, e.id))
-  )
+  if (d.ids.some((i) => !allowedInSlot(i, d, e, d.ids.indexOf(i))))
     return "Profesional no elegible o contratado ese día";
+  if (d.promotion) {
+    if (promotionConflict(d.ids[2], e))
+      return "Hay un contrato posterior incompatible con el cambio de categoría";
+    if (d.type === "Corrida" && order(d.ids)[0] !== d.ids[0])
+      return "El padrino debe tener mayor antigüedad que el testigo";
+  }
   let ls = lotsOf(d);
   if (
     !ls.length ||
@@ -3170,6 +3393,7 @@ function sign(d, silent = false) {
     return false;
   }
   let q = quote(d, e);
+  e.initialType ??= e.type;
   e.contract = q;
   e.type = d.type;
   e.status = "Firmado";
@@ -3188,18 +3412,19 @@ const formerlyUndated = new Set(
     167, 170, 171,
   ].map((n) => "p0-" + n),
 );
-function order(ids, legacy = false) {
+function order(ids, legacy = false, game = S, before = "9999-12-31") {
+  const person = (id) => professional(id, game, before);
   const alternative = (id) =>
-    legacy && formerlyUndated.has(id) ? null : P[id].date;
+    legacy && formerlyUndated.has(id) ? null : person(id).date;
   let out = [...ids],
     m = out
-      .filter((id) => P[id].cat === "Corrida")
+      .filter((id) => person(id).cat === "Corrida")
       .sort((a, b) => {
         let x = alternative(a),
           y = alternative(b);
         return x && y ? x.localeCompare(y) : x ? -1 : y ? 1 : 0;
       });
-  return out.map((id) => (P[id].cat === "Corrida" ? m.shift() : id));
+  return out.map((id) => (person(id).cat === "Corrida" ? m.shift() : id));
 }
 function stock(g) {
   let n = Math.max(0, Number(g.res) || 0);
@@ -3258,6 +3483,10 @@ function recordHerd(q, lines) {
     { gid: q.gid, res: q.feeLines.reduce((a, l) => a + l.res, 0) },
   ];
   let outcomes = lines.flatMap((l) => l.per);
+  if (q.sequence) {
+    const left = new Map(lines.map((l) => [l.id, [...l.per]]));
+    outcomes = q.sequence.map((id) => left.get(id).shift());
+  }
   let offset = 0;
   for (let l of ls) {
     let st = (S.herdStats[l.gid] ??= { acts: 0, res: 0, ears: 0, tails: 0 });
@@ -3273,7 +3502,8 @@ function recordHerd(q, lines) {
 function confirmMadrid(e, ids) {
   if (V[e.vid].name !== "Las Ventas" || e.type !== "Corrida") return;
   S.confirmed ??= {};
-  for (let id of ids) if (P[id].confirm === false) S.confirmed[id] = true;
+  for (let id of ids)
+    if (professional(id).confirm === false) S.confirmed[id] = true;
 }
 
 // src/season.js
@@ -3282,6 +3512,7 @@ function makeEvent(v, date, type, cycle) {
     id: `${v.id}:${date}`,
     vid: v.id,
     date,
+    initialType: type,
     type,
     cycle,
     status: "Pendiente",
@@ -3291,6 +3522,7 @@ function fresh(mode, date, venues, cash) {
   let year = Number(date.slice(0, 4));
   S = {
     version: 8,
+    promotions: {},
     plans: {},
     journal: [],
     mode,
@@ -3324,13 +3556,9 @@ function fresh(mode, date, venues, cash) {
   tab = "Despacho";
   render();
 }
-function nextYear() {
+function nextYear(additions = []) {
   if (S.events.some((e) => e.status === "Firmado"))
     return notify("Liquida los contratos pendientes.");
-  if (S.mode === "isidro")
-    return notify(
-      "Escenario de una feria. Consulta el escalafón o inicia otra partida.",
-    );
   if (S.mode === "career" && S.year >= S.startYear + 4)
     return notify("Carrera de cinco temporadas completada.");
   if (
@@ -3340,6 +3568,8 @@ function nextYear() {
   )
     return;
   advanceCircuit(day(S.year, 12, 31));
+  for (const e of S.events)
+    if (e.status === "Pendiente") e.status = "No celebrado";
   S.archive.push({
     year: S.year,
     journal: S.journal || [],
@@ -3355,6 +3585,17 @@ function nextYear() {
   S.journal = [];
   boardKey = "";
   cycleFilter = "";
+  for (const id of new Set(additions)) {
+    if (!Object.hasOwn(V, id) || S.venues.includes(id)) continue;
+    const initial = budget(V[id], 10000000);
+    S.venues.push(id);
+    S.accounts[id] = { initial, cash: initial, joined: S.year + 1 };
+    S.initial += initial;
+    S.cash += initial;
+  }
+  S.news = "";
+  tab = "Despacho";
+  draft = null;
   S.year++;
   S.date = day(S.year, 1, 1);
   S.stats = {};
@@ -3364,57 +3605,83 @@ function nextYear() {
   save();
   render();
 }
+function trophyOdds(p, v, g, form) {
+  const fame = 1 - Math.min(1, (p.cat === "Leyenda" ? 10 : p.rank) / 100);
+  const level =
+    {
+      Corrida: 1,
+      "Novillada picada": 0.88,
+      "Novillada sin picar": 0.76,
+      Rejones: 1.08,
+    }[p.cat] || 1;
+  const madrid = v.name === "Las Ventas";
+  const audience = madrid ? 0.36 : v.cat === 1 ? 0.72 : v.cat === 2 ? 0.9 : 1;
+  const chance = clamp(
+    (0.16 + 0.21 * fame + 0.0005 * (g?.res || 0)) *
+      level *
+      audience *
+      clamp(form ** 0.4, 0.78, 1.22),
+    0.02,
+    0.58,
+  );
+  return {
+    chance,
+    double: chance * (madrid ? 0.045 : v.cat === 1 ? 0.115 : 0.18),
+  };
+}
+function shoulders(v, ears) {
+  return (
+    ears >= (v.name === "Real Maestranza de Caballería de Sevilla" ? 3 : 2)
+  );
+}
 function scoreEvent(q, v) {
-  let lines = [];
-  // Mismo orden de reses que recordHerd, también en duelos y concursos.
+  const lines = q.feeLines.map((l) => ({ id: l.id, ear: 0, tail: 0, per: [] }));
   const animals = q.lots?.flatMap((l) => Array(l.res).fill(l.gid)) || [];
-  let position = 0;
-  for (let l of q.feeLines) {
-    let p = P[l.id],
-      ear = 0,
-      tail = 0,
-      per = [];
-    for (let j = 0; j < l.res; j++) {
-      let prob = clamp(
-          0.23 +
-            (1 - Math.min(1, (p.cat === "Leyenda" ? 10 : p.rank) / 100)) *
-              0.22 +
-            (G[animals[position++] ?? q.gid]?.res || 0) * 0.0004 -
-            (v.cat === 1 ? 0.13 : 0),
-          0.08,
-          0.72,
-        ),
-        x = Math.random(),
-        r = x < prob * 0.22 ? 2 : x < prob ? 1 : 0;
-      ear += r;
-      let t = r === 2 && v.cat > 1 && Math.random() < 0.035;
-      tail += t ? 1 : 0;
-      per.push(
-        t
-          ? "2 orejas y rabo"
-          : r === 2
-            ? "2 orejas"
-            : r === 1
-              ? "Oreja"
-              : Math.random() < 0.45
+  const sequence =
+    q.sequence || q.feeLines.flatMap((l) => Array(l.res).fill(l.id));
+  for (const [j, id] of sequence.entries()) {
+    const l = lines.find((x) => x.id === id),
+      p = professional(id);
+    const { chance, double } = trophyOdds(
+      p,
+      v,
+      G[animals[j] ?? q.gid],
+      S.mult[id] || 1,
+    );
+    const x = Math.random(),
+      r = x < double ? 2 : x < chance ? 1 : 0;
+    const tail = r === 2 && v.cat > 1 && Math.random() < 0.035;
+    l.ear += r;
+    l.tail += Number(tail);
+    const applause = (x - chance) / (1 - chance);
+    l.per.push(
+      tail
+        ? "2 orejas y rabo"
+        : r === 2
+          ? "2 orejas"
+          : r
+            ? "Oreja"
+            : applause < 0.08
+              ? "Vuelta"
+              : applause < 0.43
                 ? "Ovación"
                 : "Silencio",
-      );
-    }
-    let st = S.stats[p.id] || { acts: 0, ears: 0, tails: 0, doors: 0 };
+    );
+  }
+  for (const { id, ear, tail } of lines) {
+    const st = (S.stats[id] ??= { acts: 0, ears: 0, tails: 0, doors: 0 });
     st.acts++;
+    if (professional(id).virtual) st.categoryActs = (st.categoryActs || 0) + 1;
     st.byCat ??= [0, 0, 0, 0];
     st.byCat[v.cat - 1] = (st.byCat[v.cat - 1] || 0) + 1;
     st.ears += ear;
     st.tails += tail;
-    st.doors += ear >= (v.cat === 1 ? 2 : 3) ? 1 : 0;
-    S.stats[p.id] = st;
-    S.mult[p.id] = clamp(
-      (S.mult[p.id] || 1) * (1 + clamp((ear - 1) * 0.025, -0.025, 0.075)),
+    st.doors += Number(shoulders(v, ear));
+    S.mult[id] = clamp(
+      (S.mult[id] || 1) * (1 + clamp((ear - 1) * 0.025, -0.025, 0.075)),
       0.65,
       2.2,
     );
-    lines.push({ id: p.id, ear, tail, per });
   }
   return lines;
 }
@@ -3445,7 +3712,7 @@ function auditSave(x) {
     Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < 0.005;
   const known = (table, id) =>
     typeof id === "string" && Object.hasOwn(table, id);
-  const own = new Set(x.venues);
+  const portfolioIds = new Set(x.venues);
   const list = (a) => Array.isArray(a);
   const record = (v) => v && typeof v === "object" && !list(v);
   check(
@@ -3462,7 +3729,12 @@ function auditSave(x) {
   );
   const balances = new Map();
   let initial = 0;
-  for (const id of own) {
+  for (const id of portfolioIds) {
+    const joined = x.accounts[id].joined ?? x.startYear;
+    check(
+      Number.isInteger(joined) && joined >= x.startYear && joined <= x.year,
+      "Alta de plaza inválida",
+    );
     const n = x.accounts[id].initial;
     check(known(V, id) && money(n) && n > 0, "Presupuesto inválido");
     balances.set(id, n);
@@ -3478,6 +3750,30 @@ function auditSave(x) {
     x.retired.every((id) => known(P, id)),
     "Retirado desconocido",
   );
+  const completed = new Set();
+  check(record(x.promotions ?? {}), "Promociones inválidas");
+  for (const [id, steps] of Object.entries(x.promotions ?? {})) {
+    check(
+      known(P, id) && list(steps) && steps.length > 0 && steps.length <= 2,
+      "Trayectoria inválida",
+    );
+    let last = "",
+      category = P[id].cat;
+    for (const step of steps) {
+      check(
+        step.date > last &&
+          calendarDate(step.date) &&
+          known(V, step.vid) &&
+          step.from === category &&
+          feeder[step.to] === category &&
+          Number.isInteger(step.rank) &&
+          step.rank > 0,
+        "Ascenso incoherente",
+      );
+      category = step.to;
+      last = step.date;
+    }
+  }
   for (const [i, s] of [...x.archive, x].entries()) {
     check(
       list(s.events) &&
@@ -3488,7 +3784,15 @@ function auditSave(x) {
         Object.keys(s.stats).every((id) => known(P, id)),
       "Estructura de temporada inválida",
     );
+    const own = new Set(
+      x.venues.filter((id) => (x.accounts[id].joined ?? x.startYear) <= s.year),
+    );
     const current = s === x;
+    const pending = new Map(
+      s.events
+        .filter((e) => e.status === "Firmado" && e.contract?.candidate)
+        .map((e) => [e.contract.candidate, e.date]),
+    );
     const date = current ? x.date : day(s.year, 12, 31);
     const inYear = (d) => calendarDate(d) && d.startsWith(s.year + "-");
     check(s.year === x.startYear + i && inYear(date), "Año inválido");
@@ -3505,7 +3809,8 @@ function auditSave(x) {
           inYear(e.date) &&
           !dates.has(slot) &&
           e.id === (rival ? "r:" : "") + slot &&
-          types.includes(e.type),
+          types.includes(e.type) &&
+          (!e.initialType || types.includes(e.initialType)),
         "Fecha o plaza incompatible",
       );
       dates.add(slot);
@@ -3534,24 +3839,55 @@ function auditSave(x) {
         Array.isArray(q.ids) && q.ids.length === allocationList.length,
         "Formato incompleto",
       );
+      if (q.candidate) {
+        check(
+          !rival &&
+            q.format === 0 &&
+            feeder[q.type] &&
+            q.ids[2] === q.candidate &&
+            q.ids
+              .slice(0, 2)
+              .every((id) => professional(id, x, e.date).cat === q.type) &&
+            JSON.stringify(q.sequence) ===
+              JSON.stringify(billingSequence(q.ids, { ...q, promotion: true })),
+          "Promoción incompatible",
+        );
+        if (played) {
+          const step = x.promotions?.[q.candidate]?.find(
+            (t) => t.event === e.id,
+          );
+          check(
+            step &&
+              step.to === e.type &&
+              step.date === e.date &&
+              step.vid === e.vid,
+            "Falta promoción realizada",
+          );
+          completed.add(e.id);
+        }
+      } else check(!q.sequence, "Orden de lidia inválido");
       for (const id of q.ids) {
+        const profile = professional(id, x, e.date);
         const k = id + ":" + e.date;
         check(
           known(P, id) &&
             !booked.has(k) &&
             (e.type === "Festival" ||
-              P[id].cat === e.type ||
+              (id === q.candidate
+                ? profile.cat === feeder[e.type]
+                : profile.cat === e.type) ||
               (!rival && e.type === "Corrida" && P[id].cat === "Leyenda")) &&
             !(signed && x.retired.includes(id)) &&
+            !(pending.get(id) < e.date && e.type !== "Festival") &&
             (P[id].cat !== "Leyenda" || DB.legends.includes(id)),
           "Profesional incompatible o doble contrato",
         );
         booked.add(k);
       }
       check(
-        q.ids.every((id, i) => order(q.ids)[i] === id) ||
+        q.ids.every((id, i) => order(q.ids, false, x, e.date)[i] === id) ||
           (!q.orderVersion &&
-            q.ids.every((id, i) => order(q.ids, true)[i] === id)),
+            q.ids.every((id, i) => order(q.ids, true, x, e.date)[i] === id)),
         "Orden profesional incompatible",
       );
       const lots = eventLots(e);
@@ -3695,6 +4031,18 @@ function auditSave(x) {
       cash += a.cash;
     }
     check(same(cash, s.cash), "Saldo agregado incorrecto");
+  }
+  for (const [id, steps] of Object.entries(x.promotions ?? {})) {
+    for (const step of steps)
+      check(
+        completed.has(step.event) &&
+          [...x.archive, x].some((s) =>
+            s.events.some(
+              (e) => e.id === step.event && e.contract?.candidate === id,
+            ),
+          ),
+        "Ascenso sin festejo",
+      );
   }
 }
 
@@ -3909,10 +4257,36 @@ function documentedSlots(rule, y, target, fair = null, preferred = []) {
 }
 
 // src/demand.js
+function priceDemand(f, price) {
+  return (
+    f.ceiling / (1 + (price / f.reference) ** f.exponent / (f.exponent - 1))
+  );
+}
+function priceStrategies(q, cap) {
+  const f = q.forecast;
+  let best = 1,
+    revenue = 0;
+  for (let p = 1; p <= 300; p++) {
+    let income = p * Math.floor(cap * priceDemand(f, p));
+    if (income > revenue) {
+      best = p;
+      revenue = income;
+    }
+  }
+  const full = Math.max(
+    1,
+    Math.floor(f.reference * ((f.exponent - 1) * 0.02) ** (1 / f.exponent)),
+  );
+  return [
+    ["Lleno", full],
+    ["Equilibrio", Math.round((full + best) / 2)],
+    ["Rentabilidad máxima", best],
+  ];
+}
 function riskForecast(d, e) {
   let v = V[e.vid],
     ids = d.ids.filter((id) => P[id]),
-    people = ids.map((id) => P[id]),
+    people = ids.map((id) => professional(id)),
     ls = lotsOf(d).filter((l) => G[l.gid]);
   let type = d.type,
     formatPrice =
@@ -3974,50 +4348,64 @@ function riskForecast(d, e) {
       V[x.vid]?.cat === 1 &&
       v.cat === 1,
   ).length;
-  let reference =
-    (v.cat === 1
-      ? 25 + 25 * star
-      : v.cat === 2
-        ? 24 + 13 * star
-        : 21 + 8 * star) * formatPrice;
-  let formatPull =
-    type === "Novillada picada"
-      ? 0.7
-      : type === "Novillada sin picar"
-        ? 0.48
-        : type === "Festival"
-          ? 0.82
-          : type === "Rejones"
-            ? 0.88
-            : 1;
-  let draw =
-    v.cat === 1
-      ? 0.085 + 0.53 * Math.pow(star, 1.8) + 0.36 * Math.pow(average, 1.5)
-      : v.cat === 2
-        ? 0.16 + 0.37 * Math.pow(star, 1.3) + 0.29 * average
-        : 0.24 + 0.25 * star + 0.25 * average;
-  let base =
-    (draw +
-      0.045 * gpull +
-      (weekend ? 0.065 : friday ? 0.03 : 0) +
-      (festival ? (v.cat === 3 ? 0.105 : 0.055) : 0) -
-      Math.min(0.14, Math.max(0, dense - 1) * 0.03) -
-      Math.min(0.1, repeated * 0.035) -
-      Math.min(0.06, rivalNearby * 0.018)) *
-    formatPull;
-  let price = Number(d.price),
+  // Curva log-logística. La elasticidad aumenta gradualmente desde cero
+  // hasta exponent (>1), por lo que la recaudación acaba cayendo.
+  const madrid = v.name === "Las Ventas",
+    novice = type.startsWith("Novillada");
+  const affinity =
+    ls.reduce((sum, l) => {
+      const g = G[l.gid],
+        appearances = g.history?.[5 + Math.min(3, v.cat)] || 0;
+      return sum + l.res * clamp(appearances / Math.max(1, g.res), 0, 1);
+    }, 0) / Math.max(1, resCount(d));
+  const fair = e.cycle === "San Isidro" ? 1 : festival ? 0.6 : 0;
+  const appeal = clamp(
+    0.54 * star + 0.36 * average + 0.065 * gpull + 0.035 * affinity,
+    0,
+    1,
+  );
+  const crowd = clamp(Math.log2(v.cap / 6000), -1, 2);
+  const pressure = Math.min(
+    0.18,
+    Math.max(0, dense - 1) * 0.021 + repeated * 0.04 + rivalNearby * 0.018,
+  );
+  const occasion =
+    (weekend ? 0.065 : friday ? 0.03 : 0) + fair * 0.075 - pressure;
+  const premium = v.cat === 1 ? 1 : v.cat === 2 ? 0.76 : 0.6;
+  const reference = clamp(
+    (17 + premium * (12 * appeal + 76 * appeal ** 2) + occasion * 18) *
+      formatPrice,
+    9,
+    115,
+  );
+  const exponent = 3.1 + 1.9 * appeal;
+  const ceiling = clamp(
+    (madrid ? 0.61 + 0.78 * average ** 5 : 1) *
+      ((madrid ? 0.07 : v.cat === 1 ? 0.18 : 0.32) +
+        (madrid ? 0.66 : 0.83) * appeal +
+        occasion -
+        0.032 * crowd +
+        0.04 * affinity) *
+      (novice ? 0.78 : type === "Festival" ? 0.9 : 1),
+    0.065,
+    0.995,
+  );
+  const price = Number(d.price),
     safePrice = Number.isFinite(price) && price > 0 ? price : reference;
-  let demand = clamp(base * Math.pow(reference / safePrice, 1.4), 0, 0.97);
+  const demand = priceDemand({ ceiling, reference, exponent }, safePrice);
   let spread =
     0.16 + (star < 0.4 ? 0.06 : 0) + (v.capSource === "estimado" ? 0.035 : 0);
   let attendance = Math.floor(v.cap * demand),
-    low = Math.floor(v.cap * clamp(demand * (1 - spread), 0, 0.97)),
+    low = Math.floor(v.cap * clamp(demand * (1 - spread), 0, 1)),
     high = Math.floor(v.cap * clamp(demand * (1 + spread), 0, 1));
   return {
     attendance,
     low,
     high,
     reference,
+    ceiling,
+    exponent,
+    affinity,
     star,
     average,
     weekend,
@@ -4037,7 +4425,7 @@ function quote(d, e) {
       id,
       res: alloc[d.ids.indexOf(id)] || 0,
       fee: Math.round(
-        fee(P[id], v, alloc[d.ids.indexOf(id)] || 0, d.type) *
+        fee(professional(id), v, alloc[d.ids.indexOf(id)] || 0, d.type) *
           (d.type === "Corrida" && P[id].cat === "Leyenda"
             ? 1 + premium(d) / 100
             : 1),
@@ -4055,6 +4443,19 @@ function quote(d, e) {
     income,
     profit: income - cost,
     price: d.price,
+    ...(v.name === "Las Ventas" && d.type === "Corrida"
+      ? {
+          confirmations: ids.filter(
+            (id) =>
+              professional(id).cat === "Corrida" &&
+              professional(id).confirm === false &&
+              !S.confirmed?.[id],
+          ),
+        }
+      : {}),
+    ...(d.promotion && ids.length === 3
+      ? { candidate: ids[2], sequence: billingSequence(order(ids), d) }
+      : {}),
     orderVersion: 2,
     ids: order(ids),
     gid: ls[0]?.gid || "",
@@ -4102,7 +4503,7 @@ function ensurePlan() {
 function complete(d) {
   return (
     d.ids.length === allocation(d).length &&
-    d.ids.every((id) => P[id]) &&
+    Array.from(d.ids).every((id) => P[id]) &&
     lotsOf(d).length > 0 &&
     lotsOf(d).every((l) => G[l.gid] && Number.isInteger(l.res) && l.res > 0) &&
     lotsOf(d).reduce((a, l) => a + l.res, 0) === resCount(d)
@@ -4116,7 +4517,7 @@ function localEvents() {
 function draftFor(e) {
   return {
     id: e.id,
-    type: e.type,
+    type: e.initialType || e.type,
     format: 0,
     ids: [],
     gid: "",
@@ -4230,7 +4631,7 @@ function home() {
       `Toma el pulso a la temporada. ${esc(v.name)} es tu plaza activa.`,
     ) +
     portfolio() +
-    `<div class="kpis">${kpi("Tesorería", euro(a.cash), "Capital de la plaza")}${kpi("Disponible", euro(available(scope)), `${euro(reserved(scope))} comprometidos`, "accent")}${kpi("Resultado realizado", gain(s.real), `${s.done.length} festejos celebrados`)}${kpi("Previsión vigente", gain(s.expected), `Escenario bajo: ${euro(s.low)}`)}</div><div class="deskcols"><section><div class="eyebrow">AGENDA DE DECISIONES</div><h3>Tu próxima jugada</h3>${first ? `<div class="decision"><div><span class="pill caution">Sin contratar</span><h3>${dateLabel(first.date)} · ${esc(first.type)}</h3><p>${esc(first.cycle)} · ${ensurePlan()[first.id] ? "Borrador guardado" : "Cartel por diseñar"}</p></div>${eventLink(first)}</div>` : "<p>No tienes festejos pendientes en esta plaza.</p>"}${urgent.length ? `<div class="insight danger">${urgent.length} fechas sin contratar en los próximos 21 días.</div>` : ""}${risky.length ? `<div class="insight caution">${risky.length} contratos podrían entrar en pérdidas si baja la asistencia.</div>` : ""}${s.planCost > available(scope) ? '<div class="insight danger">El coste conjunto de los borradores supera el disponible.</div>' : ""}<div class="bar"><button onclick="change('Calendario')">Abrir planificador</button><button class="alt" onclick="nextEvent()" ${next ? "" : "disabled"}>Celebrar siguiente firmado</button></div><div class="sub">${next ? `Siguiente contrato de la empresa: ${dateLabel(next.date)} · ${esc(V[next.vid].name)}` : "Sin contratos por celebrar"}</div></section><section><div class="eyebrow">CONTROL DE TEMPORADA</div><h3>${esc(v.name)}</h3><div class="big">${s.signed.length + s.done.length} <span class="sub">/ ${total} fechas cubiertas</span></div>${progress(s.signed.length + s.done.length, total)}<div class="split"><span>Por contratar</span><b>${s.pending.length}</b></div><div class="split"><span>Borradores completos</span><b>${s.plans.length}</b></div><div class="split"><span>Firmados</span><b>${s.signed.length}</b></div><div class="split"><span>Celebrados</span><b>${s.done.length}</b></div><div class="split"><span>Coste de borradores</span><b>${euro(s.planCost)}</b></div><button class="alt" onclick="change('Calendario')">Ver todos los ciclos</button></section></div><div class="deskcols"><section><div class="eyebrow">CIRCUITO EN DIRECTO</div><h3>Lo que viene</h3>${rivals.map((e) => `<div class="feedline"><span class="datechip">${dateLabel(e.date)}</span><div><b>${esc(V[e.vid].name)}</b><small>${e.ids.map((i) => esc(P[i].name)).join(" · ")}</small><small>${esc(herdNames(e))}</small></div></div>`).join("") || "<p>Sin próximos festejos.</p>"}<button class="alt" onclick="change('Próximos festejos')">Agenda general →</button></section><section><div class="eyebrow">ÚLTIMOS RESULTADOS</div><h3>El pulso del mercado</h3>${latest.map((e) => `<div class="feedline"><span class="datechip">${dateLabel(e.date)}</span><div><b>${esc(V[e.vid].name)}</b><small>${(e.result?.lines || []).map((l) => esc(P[l.id].name) + " · " + l.ear + " orejas").join(" / ")}</small>${S.venues.includes(e.vid) ? `<small>Resultado: ${gain(e.result?.profit || 0)}</small>` : ""}</div></div>`).join("") || '<p class="muted">Aún no se han celebrado festejos. Avanza la fecha desde la agenda general.</p>'}<button class="alt" onclick="change('Escalafón')">Ver escalafones →</button></section></div><div class="bar"><button class="alt" onclick="nextYear()">Cerrar temporada</button><span class="sub">Capital consolidado informativo: ${euro(S.cash)}. No es un fondo compartido.</span></div>`
+    `<div class="kpis">${kpi("Tesorería", euro(a.cash), "Capital de la plaza")}${kpi("Disponible", euro(available(scope)), `${euro(reserved(scope))} comprometidos`, "accent")}${kpi("Resultado realizado", gain(s.real), `${s.done.length} festejos celebrados`)}${kpi("Previsión vigente", gain(s.expected), `Escenario bajo: ${euro(s.low)}`)}</div><div class="deskcols"><section><div class="eyebrow">AGENDA DE DECISIONES</div><h3>Tu próxima jugada</h3>${first ? `<div class="decision"><div><span class="pill caution">Sin contratar</span><h3>${dateLabel(first.date)} · ${esc(effectiveType(first))}</h3><p>${esc(first.cycle)} · ${ensurePlan()[first.id] ? "Borrador guardado" : "Cartel por diseñar"}</p></div>${eventLink(first)}</div>` : "<p>No tienes festejos pendientes en esta plaza.</p>"}${urgent.length ? `<div class="insight danger">${urgent.length} fechas sin contratar en los próximos 21 días.</div>` : ""}${risky.length ? `<div class="insight caution">${risky.length} contratos podrían entrar en pérdidas si baja la asistencia.</div>` : ""}${s.planCost > available(scope) ? '<div class="insight danger">El coste conjunto de los borradores supera el disponible.</div>' : ""}<div class="bar"><button onclick="change('Calendario')">Abrir planificador</button><button class="alt" onclick="nextEvent()" ${next ? "" : "disabled"}>Celebrar siguiente firmado</button></div><div class="sub">${next ? `Siguiente contrato de la empresa: ${dateLabel(next.date)} · ${esc(V[next.vid].name)}` : "Sin contratos por celebrar"}</div></section><section><div class="eyebrow">CONTROL DE TEMPORADA</div><h3>${esc(v.name)}</h3><div class="big">${s.signed.length + s.done.length} <span class="sub">/ ${total} fechas cubiertas</span></div>${progress(s.signed.length + s.done.length, total)}<div class="split"><span>Por contratar</span><b>${s.pending.length}</b></div><div class="split"><span>Borradores completos</span><b>${s.plans.length}</b></div><div class="split"><span>Firmados</span><b>${s.signed.length}</b></div><div class="split"><span>Celebrados</span><b>${s.done.length}</b></div><div class="split"><span>Coste de borradores</span><b>${euro(s.planCost)}</b></div><button class="alt" onclick="change('Calendario')">Ver todos los ciclos</button></section></div><div class="deskcols"><section><div class="eyebrow">CIRCUITO EN DIRECTO</div><h3>Lo que viene</h3>${rivals.map((e) => `<div class="feedline"><span class="datechip">${dateLabel(e.date)}</span><div><b>${esc(V[e.vid].name)}</b><small>${e.ids.map((i) => esc(P[i].name)).join(" · ")}</small><small>${esc(herdNames(e))}</small></div></div>`).join("") || "<p>Sin próximos festejos.</p>"}<button class="alt" onclick="change('Próximos festejos')">Agenda general →</button></section><section><div class="eyebrow">ÚLTIMOS RESULTADOS</div><h3>El pulso del mercado</h3>${latest.map((e) => `<div class="feedline"><span class="datechip">${dateLabel(e.date)}</span><div><b>${esc(V[e.vid].name)}</b><small>${(e.result?.lines || []).map((l) => esc(P[l.id].name) + " · " + l.ear + " orejas").join(" / ")}</small>${S.venues.includes(e.vid) ? `<small>Resultado: ${gain(e.result?.profit || 0)}</small>` : ""}</div></div>`).join("") || '<p class="muted">Aún no se han celebrado festejos. Avanza la fecha desde la agenda general.</p>'}<button class="alt" onclick="change('Escalafón')">Ver escalafones →</button></section></div><div class="bar"><button class="alt" onclick="closingReport()">Finalizar temporada</button><span class="sub">Capital consolidado informativo: ${euro(S.cash)}. No es un fondo compartido.</span></div>`
   );
 }
 function focusDate(d) {
@@ -4252,12 +4653,12 @@ function dayCell(d, events) {
     q = e?.contract,
     pl = e && ensurePlan()[e.id],
     status = e?.status,
-    hasDraft = pl && (pl.ids.some(Boolean) || lotsOf(pl).some((l) => G[l.gid])),
+    hasDraft = !!pl && status === "Pendiente",
     dd = new Date(d + "T12:00:00Z"),
     we = [0, 6].includes(dd.getUTCDay());
   return `<div class="datecell ${we ? "weekend" : ""} ${!e ? "empty" : status === "Pendiente" ? (hasDraft ? "planned" : "pending") : status === "Celebrado" ? "finished" : status === "Firmado" ? "signed" : "empty"}"><div class="celltop"><b>${dd.getUTCDate()}</b><small>${d.slice(5, 7)}/${d.slice(0, 4)}</small></div>${
     e
-      ? `<strong>${esc(e.type)}</strong><span class="pill ${status === "Firmado" ? "good" : status === "Celebrado" ? "neutral" : hasDraft ? "caution" : ""}">${hasDraft && status === "Pendiente" ? "Borrador" : status}</span>${
+      ? `<strong>${esc(effectiveType(e))}${q?.candidate || pl?.promotion ? " · " + promotionName(effectiveType(e)) : ""}</strong><span class="pill ${status === "Firmado" ? "good" : status === "Celebrado" ? "neutral" : hasDraft ? "caution" : ""}">${hasDraft && status === "Pendiente" ? "Borrador" : status}</span>${
           q || hasDraft
             ? `<div class="cellherd">${esc(
                 q
@@ -4273,7 +4674,7 @@ function dayCell(d, events) {
                   "",
                 )}</div><div class="cellmoney">${q ? euro(q.cost) : complete(pl) ? euro(quote(pl, e).cost) : "Incompleto"}${e.result ? ` · ${gain(e.result.profit)}` : ""}</div>`
             : '<p class="muted">Sin cartel</p>'
-        }<div class="cellactions">${status === "Pendiente" ? `<button onclick="edit('${e.id}')">${hasDraft ? "Editar" : "Planificar"}</button><button class="alt" title="Eliminar fecha" onclick="removeEvent('${e.id}')">×</button>` : status === "Firmado" ? `<button onclick="play('${e.id}')">Celebrar</button><button class="alt" onclick="cancel('${e.id}')">Rescindir</button>` : status === "Celebrado" ? `<button class="alt" onclick="showResult('${e.id}')">Resultado</button>` : ""}</div>`
+        }<div class="cellactions">${status === "Pendiente" ? `${planActions(e)}<button class="alt" title="Eliminar fecha" onclick="removeEvent('${e.id}')">×</button>` : status === "Firmado" ? `<button onclick="play('${e.id}')">Celebrar</button><button class="alt" onclick="cancel('${e.id}')">Rescindir</button>` : status === "Celebrado" ? `<button class="alt" onclick="showResult('${e.id}')">Resultado</button>` : ""}</div>`
       : d >= S.date &&
           d.startsWith(S.year + "-") &&
           !S.events.some((x) => x.vid === scope && x.date === d)
@@ -4309,7 +4710,7 @@ function calendar() {
       .map((e) => {
         let p = ensurePlan()[e.id],
           q = e.contract || (p && complete(p) ? quote(p, e) : null);
-        return `<tr><td>${dateLabel(e.date)}</td><td>${esc(e.type)}<br><small>${esc(e.cycle)}</small></td><td>${q ? q.ids.map((id) => esc(P[id].name)).join(" · ") + "<br>" + esc(herdNames(q)) : "—"}</td><td>${esc(e.status)}${p && !e.contract ? " / Borrador" : ""}</td><td>${q ? euro(q.cost) : "—"}</td><td>${e.status === "Pendiente" ? `<button onclick="edit('${e.id}')">Planificar</button>` : e.status === "Firmado" ? `<button onclick="play('${e.id}')">Celebrar</button>` : e.status === "Celebrado" ? `<button class="alt" onclick="showResult('${e.id}')">Resultado</button>` : ""}</td></tr>`;
+        return `<tr><td>${dateLabel(e.date)}</td><td>${esc(effectiveType(e))}${q?.candidate || p?.promotion ? " · " + promotionName(effectiveType(e)) : ""}<br><small>${esc(e.cycle)}</small></td><td>${q ? q.ids.map((id) => esc(P[id].name)).join(" · ") + "<br>" + esc(herdNames(q)) : "—"}</td><td>${esc(e.status)}${p && e.status === "Pendiente" ? " / Borrador" : ""}</td><td>${q ? euro(q.cost) : "—"}</td><td>${e.status === "Pendiente" ? planActions(e) : e.status === "Firmado" ? `<button onclick="play('${e.id}')">Celebrar</button>` : e.status === "Celebrado" ? `<button class="alt" onclick="showResult('${e.id}')">Resultado</button>` : ""}</td></tr>`;
       })
       .join("")}</table></div>`;
   } else {
@@ -4393,17 +4794,21 @@ function setPrice(n) {
 function pricingTable(d, e) {
   if (!complete(d))
     return '<p class="sub">Completa el cartel para comparar precios y riesgo.</p>';
-  let f = riskForecast(d, e),
-    prices = [0.7, 0.85, 1, 1.15, 1.3].map((x) =>
-      Math.max(1, Math.round(f.reference * x)),
-    );
-  prices = [...new Set([...prices, Number(d.price)])].sort((a, b) => a - b);
-  return `<div class="scroll"><table class="compacttable"><tr><th>Entrada media</th><th>Ocupación</th><th>Resultado</th><th>Escenario bajo</th><th></th></tr>${prices
-    .map((p) => {
-      let q = quote({ ...d, price: p }, e);
-      return `<tr class="${p === d.price ? "selectedrow" : ""}"><td>${euro(p)}</td><td>${pct(q.attendance / V[e.vid].cap)}</td><td>${gain(q.profit)}</td><td>${gain(q.lowProfit)}</td><td><button class="alt" onclick="setPrice(${p})">${p === d.price ? "Actual" : "Usar"}</button></td></tr>`;
-    })
-    .join("")}</table></div>`;
+  const q = quote(d, e),
+    v = V[e.vid],
+    f = q.forecast;
+  function row(name, n, price, button = false) {
+    return `<tr><td>${name}</td><td>${euro(price)}</td><td>${n.toLocaleString("es-ES")} · ${pct(n / v.cap)}</td><td>${euro(n * price)}</td><td>${gain(n * price - q.cost)}</td><td>${pct(q.cost / (v.cap * price))}</td><td>${button ? `<button class="alt" onclick="setPrice(${price})">Usar</button>` : ""}</td></tr>`;
+  }
+  return `<div class="scroll"><table class="compacttable"><tr><th>Escenario</th><th>Precio medio</th><th>Asistencia · ocupación</th><th>Taquilla</th><th>Beneficio</th><th>Ocupación de equilibrio</th><th></th></tr>
+  ${row("Pesimista", f.low, f.price)}${row("Central", f.attendance, f.price)}${row("Optimista", f.high, f.price)}
+  <tr><th colspan="7">Estrategias · previsión central</th></tr>
+  ${priceStrategies(q, v.cap)
+    .map(([label, p]) =>
+      row(label, Math.floor(v.cap * priceDemand(f, p)), p, true),
+    )
+    .join("")}</table></div>
+  <p class="sub">Lleno prioriza la asistencia sin garantizar agotar el aforo. Equilibrio combina asistencia y margen. El máximo compara precios enteros de 1 a 300 €.</p>`;
 }
 function proposalCandidates(d, e, budgetLimit = Infinity) {
   let v = V[e.vid],
@@ -4503,6 +4908,8 @@ function proposalCandidates(d, e, budgetLimit = Infinity) {
   return unique;
 }
 function getProposals() {
+  if (draft.promotion)
+    return notify("Selecciona personalmente al candidato y sus compañeros.");
   proposalResults = proposalCandidates(
     draft,
     S.events.find((e) => e.id === draft.id),
@@ -4535,7 +4942,11 @@ editor = function () {
     err = validate(d, e),
     f = q.forecast;
   proposalResults = proposalResults.filter(
-    (x) => x.d.type === d.type && x.d.format === d.format && x.d.id === d.id,
+    (x) =>
+      !d.promotion &&
+      x.d.type === d.type &&
+      x.d.format === d.format &&
+      x.d.id === d.id,
   );
   let markup = legacyEditor().replace(
     /<h2>[^<]*<\/h2>/,
@@ -4547,10 +4958,10 @@ editor = function () {
   return (
     deskHeader(
       `${esc(v.name)} · ${dateLabel(e.date)}`,
-      `${esc(e.cycle)} · ${esc(d.type)} · Borrador sin compromiso`,
+      `${esc(e.cycle)} · ${esc(d.type)} · Inicial: ${esc(e.initialType || e.type)} · Borrador sin compromiso`,
       "MESA DE CONTRATACIÓN",
     ) +
-    `<div class="bar"><button class="alt" onclick="change('Calendario')">← Volver a la feria</button><button class="alt" onclick="clearPlan()">Limpiar borrador</button><span class="sub">Los cambios se guardan automáticamente; no reservan ni descuentan capital hasta firmar.</span></div><div class="contractgrid"><div>${markup}<section><div class="eyebrow">ASISTENTE DE MERCADO</div><h3>Tres formas de construir la tarde</h3><p class="sub">Compara carteles válidos por impacto, margen y resistencia a una mala taquilla. No se contrata automáticamente.</p><button class="alt" onclick="getProposals()">Buscar propuestas disponibles</button>${deskNotice ? `<p class="sub">${esc(deskNotice)}</p>` : ""}${proposalResults.map((x, i) => `<div class="proposal"><span class="eyebrow">${x.name}</span><b>${x.q.ids.map((id) => esc(P[id].name)).join(" · ")}</b><small>${esc(herdNames(x.q))} · ${euro(x.q.price)} entrada media</small><div class="split"><span>Coste</span><b>${euro(x.q.cost)}</b></div><div class="split"><span>Resultado previsto</span><b>${gain(x.q.profit)}</b></div><div class="split"><span>Escenario bajo</span><b>${gain(x.q.lowProfit)}</b></div><button class="alt" onclick="useProposal(${i})">Cargar borrador →</button></div>`).join("")}</section></div><div><section class="contractsummary"><div class="eyebrow">DECISIÓN DE INVERSIÓN</div><h3>La cuenta de la tarde</h3>${ok ? riskTag(q) : '<span class="pill caution">Cartel incompleto</span>'}<div class="summaryfigure"><span>Coste de contratación</span><strong>${euro(q.cost)}</strong></div><div class="split"><span>Profesionales</span><b>${euro(q.feeLines.reduce((a, l) => a + l.fee, 0))}</b></div><div class="split"><span>Ganadería</span><b>${euro(q.cost - q.feeLines.reduce((a, l) => a + l.fee, 0))}</b></div><div class="split"><span>Disponible después de firmar</span><b>${euro(available(e.vid) - q.cost)}</b></div><div class="split"><span>Ocupación de equilibrio</span><b>${pct(q.breakEven)}</b></div>${ok ? `<div class="forecast"><div class="eyebrow">RESULTADO ESTIMADO</div><div class="big">${gain(q.profit)}</div><div class="split"><span>Escenario bajo</span><b>${gain(q.lowProfit)}</b></div><div class="split"><span>Escenario alto</span><b>${gain(q.highProfit)}</b></div><div class="split"><span>Asistencia central</span><b>${q.attendance.toLocaleString("es-ES")} / ${v.cap.toLocaleString("es-ES")}</b></div>${progress(q.attendance, v.cap)}<div class="sub">Ocupación prevista ${pct(f.demand)} · aforo ${v.capSource === "estimado" ? "estimado" : "documental/provisional según fuente"}</div></div>` : ""}<div class="insight ${err ? "caution" : "good"}">${err ? esc(err) : "Contrato válido. Se reservarán profesionales, reses y presupuesto al firmar."}</div>${negotiationPanel(d, e, q)}${planAlert(d, e)}<p class="sub">Orden: ${q.ids.map((i) => esc(P[i].name)).join(" · ") || "—"}${q.ids.some((i) => P[i].cat === "Corrida" && !P[i].date) ? " · Antigüedad incompleta" : ""}</p><button class="wide" onclick="sign(draft)" ${can ? "" : "disabled"}>Firmar contratos · ${euro(q.cost)}</button></section><section><div class="eyebrow">POLÍTICA DE PRECIOS</div><h3>¿Qué entrada media te conviene?</h3>${pricingTable(d, e)}<p class="sub">Previsión ficticia con sensibilidad al precio, día de semana, repetición de profesionales, densidad de la feria y atractivo del cartel. No es una previsión real de ventas.</p></section></div></div>`
+    `<div class="bar"><button class="alt" onclick="change('Calendario')">← Volver a la feria</button><button class="alt" onclick="clearPlan()">Limpiar borrador</button><span class="sub">Los cambios se guardan automáticamente; no reservan ni descuentan capital hasta firmar.</span></div><div class="contractgrid"><div>${markup}<section><div class="eyebrow">ASISTENTE DE MERCADO</div><h3>Tres formas de construir la tarde</h3><p class="sub">Compara carteles válidos por impacto, margen y resistencia a una mala taquilla. No se contrata automáticamente.</p>${d.promotion ? "<p>Elige personalmente al candidato y sus compañeros.</p>" : '<button class="alt" onclick="getProposals()">Buscar propuestas disponibles</button>'}${deskNotice ? `<p class="sub">${esc(deskNotice)}</p>` : ""}${proposalResults.map((x, i) => `<div class="proposal"><span class="eyebrow">${x.name}</span><b>${x.q.ids.map((id) => esc(P[id].name)).join(" · ")}</b><small>${esc(herdNames(x.q))} · ${euro(x.q.price)} entrada media</small><div class="split"><span>Coste</span><b>${euro(x.q.cost)}</b></div><div class="split"><span>Resultado previsto</span><b>${gain(x.q.profit)}</b></div><div class="split"><span>Escenario bajo</span><b>${gain(x.q.lowProfit)}</b></div><button class="alt" onclick="useProposal(${i})">Cargar borrador →</button></div>`).join("")}</section></div><div><section class="contractsummary"><div class="eyebrow">DECISIÓN DE INVERSIÓN</div><h3>La cuenta de la tarde</h3>${ok ? riskTag(q) : '<span class="pill caution">Cartel incompleto</span>'}<div class="summaryfigure"><span>Coste de contratación</span><strong>${euro(q.cost)}</strong></div><div class="split"><span>Profesionales</span><b>${euro(q.feeLines.reduce((a, l) => a + l.fee, 0))}</b></div><div class="split"><span>Ganadería</span><b>${euro(q.cost - q.feeLines.reduce((a, l) => a + l.fee, 0))}</b></div><div class="split"><span>Disponible después de firmar</span><b>${euro(available(e.vid) - q.cost)}</b></div><div class="split"><span>Ocupación de equilibrio</span><b>${pct(q.breakEven)}</b></div>${ok ? `<div class="forecast"><div class="eyebrow">RESULTADO ESTIMADO</div><div class="big">${gain(q.profit)}</div><div class="split"><span>Escenario bajo</span><b>${gain(q.lowProfit)}</b></div><div class="split"><span>Escenario alto</span><b>${gain(q.highProfit)}</b></div><div class="split"><span>Asistencia central</span><b>${q.attendance.toLocaleString("es-ES")} / ${v.cap.toLocaleString("es-ES")}</b></div>${progress(q.attendance, v.cap)}<div class="sub">Ocupación prevista ${pct(f.demand)} · aforo ${v.capSource === "estimado" ? "estimado" : "documental/provisional según fuente"}</div></div>` : ""}<div class="insight ${err ? "caution" : "good"}">${err ? esc(err) : "Contrato válido. Se reservarán profesionales, reses y presupuesto al firmar."}</div>${promotionInfo(q, e)}${negotiationPanel(d, e, q)}${planAlert(d, e)}<p class="sub">Orden: ${q.ids.map((i) => esc(P[i].name)).join(" · ") || "—"}${q.ids.some((i) => professional(i).cat === "Corrida" && !professional(i).date) ? " · Antigüedad incompleta" : ""}</p><button class="wide" onclick="sign(draft)" ${can ? "" : "disabled"}>Firmar contratos · ${euro(q.cost)}</button></section><section><div class="eyebrow">POLÍTICA DE PRECIOS</div><h3>¿Qué entrada media te conviene?</h3>${pricingTable(d, e)}<p class="sub">Previsión ficticia con sensibilidad al precio, día de semana, repetición de profesionales, densidad de la feria y atractivo del cartel. No es una previsión real de ventas.</p></section></div></div>`
   );
 };
 sign = function (d, silent = false) {
@@ -4588,7 +4999,7 @@ function showResult(id) {
   let dlg = document.createElement("dialog");
   let q = e.contract,
     r = e.result;
-  dlg.innerHTML = `<div class="pagehead"><div><div class="eyebrow">ACTA DEL FESTEJO · SIMULACIÓN</div><h2>${esc(V[e.vid].name)} · ${dateLabel(e.date)}</h2></div><button class="alt" onclick="this.closest('dialog').close()">Cerrar</button></div>${q ? `<div class="kpis">${kpi("Asistencia", r.attendance.toLocaleString("es-ES"), pct(r.attendance / V[e.vid].cap) + " ocupación")}${kpi("Taquilla", euro(r.income))}${kpi("Coste", euro(q.cost))}${kpi("Resultado", gain(r.profit))}</div>` : ""}<p>${esc(herdNames(q || e))}</p>${r.lines.map((l) => `<div class="split"><b>${esc(P[l.id].name)}</b><span>${l.per.map(esc).join(" · ")}</span></div>`).join("")}`;
+  dlg.innerHTML = `<div class="pagehead"><div><div class="eyebrow">ACTA DEL FESTEJO · SIMULACIÓN</div><h2>${esc(V[e.vid].name)} · ${dateLabel(e.date)} · ${esc(effectiveType(e))}</h2></div><button class="alt" onclick="this.closest('dialog').close()">Cerrar</button></div>${q ? `<div class="kpis">${kpi("Asistencia", r.attendance.toLocaleString("es-ES"), pct(r.attendance / V[e.vid].cap) + " ocupación")}${kpi("Taquilla", euro(r.income))}${kpi("Coste", euro(q.cost))}${kpi("Resultado", gain(r.profit))}</div>` : ""}<p>${esc(herdNames(q || e))}</p>${q ? promotionInfo(q, e) : ""}${r.lines.map((l) => `<div class="split"><b>${esc(P[l.id].name)}</b><span>${l.per.map(esc).join(" · ")}${shoulders(V[e.vid], l.ear) ? " · A hombros" : ""}</span></div>`).join("")}`;
   document.body.appendChild(dlg);
   dlg.addEventListener("close", () => dlg.remove());
   dlg.showModal();
@@ -4605,11 +5016,11 @@ function results() {
       "RENDIMIENTO",
     ) +
     portfolio() +
-    `<div class="kpis">${kpi("Resultado realizado", gain(s.real))}${kpi("Taquilla", euro(es.reduce((a, e) => a + e.result.income, 0)))}${kpi("Costes liquidados", euro(es.reduce((a, e) => a + e.contract.cost, 0)))}${kpi("Festejos celebrados", es.length)}</div><section><h3>Cuenta de resultados por festejo</h3><div class="scroll"><table><tr><th>Fecha / ciclo</th><th>Cartel</th><th>Asistencia</th><th>Previsión firmada</th><th>Resultado real</th><th>Desviación</th><th></th></tr>${es.map((e) => `<tr><td>${dateLabel(e.date)}<br>${esc(e.cycle)}</td><td>${e.contract.ids.map((i) => esc(P[i].name)).join(" · ")}<br><small>${esc(herdNames(e.contract))}</small></td><td>${e.result.attendance.toLocaleString("es-ES")}</td><td>${gain(e.contract.profit)}</td><td>${gain(e.result.profit)}</td><td>${gain(e.result.profit - e.contract.profit)}</td><td><button class="alt" onclick="showResult('${e.id}')">Acta</button></td></tr>`).join("") || '<tr><td colspan="7">Aún no has celebrado festejos en esta plaza.</td></tr>'}</table></div></section>`
+    `<div class="kpis">${kpi("Resultado realizado", gain(s.real))}${kpi("Taquilla", euro(es.reduce((a, e) => a + e.result.income, 0)))}${kpi("Costes liquidados", euro(es.reduce((a, e) => a + e.contract.cost, 0)))}${kpi("Festejos celebrados", es.length)}</div><section><h3>Cuenta de resultados por festejo</h3><div class="scroll"><table><tr><th>Fecha / ciclo</th><th>Cartel</th><th>Asistencia</th><th>Previsión firmada</th><th>Resultado real</th><th>Desviación</th><th></th></tr>${es.map((e) => `<tr><td>${dateLabel(e.date)} · ${esc(effectiveType(e))}<br>${esc(e.cycle)}</td><td>${e.contract.ids.map((i) => esc(P[i].name)).join(" · ")}<br><small>${esc(herdNames(e.contract))}</small></td><td>${e.result.attendance.toLocaleString("es-ES")}</td><td>${gain(e.contract.profit)}</td><td>${gain(e.result.profit)}</td><td>${gain(e.result.profit - e.contract.profit)}</td><td><button class="alt" onclick="showResult('${e.id}')">Acta</button></td></tr>`).join("") || '<tr><td colspan="7">Aún no has celebrado festejos en esta plaza.</td></tr>'}</table></div></section>`
   );
 }
 function marketPulse() {
-  let es = DB.p.filter((p) => p.cat === rankFilter && active(p)),
+  let es = peopleNow().filter((p) => p.cat === rankFilter && active(p)),
     rows = es
       .map((p) => ({
         p,
@@ -4721,8 +5132,8 @@ function render() {
   };
   $("root").innerHTML =
     (!S
-      ? `<div class="landing"><div class="landingintro"><div class="eyebrow">EDICIÓN DIRECCIÓN DE FERIAS · 0.10 dev</div><h2>Una temporada.<br>Mil decisiones.</h2><p>Diseña ferias, domina el mercado y convierte una cartera de plazas en una empresa competitiva.</p><div class="landingstats"><div><b>${DB.v.length}</b><small>Plazas históricas</small></div><div><b>${DB.g.length}</b><small>Registros ganaderos</small></div><div><b>2027</b><small>Temporada inicial</small></div></div></div>${setup()}</div>`
-      : `<div class="app"><aside><div class="brand"><div class="monogram">TM</div><div><b>Taurino Manager</b><small>EDICIÓN 0.10 dev</small></div></div><div class="asidevenue"><small>PLAZA ACTIVA</small><strong>${esc(V[scope].name)}</strong><span>${euro(available(scope))} disponibles</span></div>${navGroups.map(([g, ts]) => `<div class="navgroup"><small>${g}</small>${ts.map((t) => `<button class="${tab === t || (t === "Calendario" && tab === "Cartel") ? "active" : ""}" onclick="change('${t}')"><span>${navIcons[t]}</span>${navNames[t] || t}</button>`).join("")}</div>`).join("")}<div class="asidefoot">Partida local · Exporta una copia desde Datos y partida.</div></aside><div class="workspace"><div class="topbar"><div><span class="eyebrow">TEMPORADA ${S.year}</span><b>${dateLabel(S.date)}</b></div><div class="bar"><button class="alt" onclick="change('Próximos festejos')">Agenda</button><button onclick="nextEvent()">Siguiente festejo →</button></div></div><article>${(page[tab] || home)()}</article></div></div>`) +
+      ? `<div class="landing"><div class="landingintro"><div class="eyebrow">EDICIÓN DIRECCIÓN DE FERIAS · v0.10.1</div><h2>Una temporada.<br>Mil decisiones.</h2><p>Diseña ferias, domina el mercado y convierte una cartera de plazas en una empresa competitiva.</p><div class="landingstats"><div><b>${DB.v.length}</b><small>Plazas históricas</small></div><div><b>${DB.g.length}</b><small>Registros ganaderos</small></div><div><b>2027</b><small>Temporada inicial</small></div></div></div>${setup()}</div>`
+      : `<div class="app"><aside><div class="brand"><div class="monogram">TM</div><div><b>Taurino Manager</b><small>EDICIÓN v0.10.1</small></div></div><div class="asidevenue"><small>PLAZA ACTIVA</small><strong>${esc(V[scope].name)}</strong><span>${euro(available(scope))} disponibles</span></div>${navGroups.map(([g, ts]) => `<div class="navgroup"><small>${g}</small>${ts.map((t) => `<button class="${tab === t || (t === "Calendario" && tab === "Cartel") ? "active" : ""}" onclick="change('${t}')"><span>${navIcons[t]}</span>${navNames[t] || t}</button>`).join("")}</div>`).join("")}<div class="asidefoot">Partida local · Exporta una copia desde Datos y partida.</div></aside><div class="workspace"><div class="topbar"><div><span class="eyebrow">TEMPORADA ${S.year}</span><b>${dateLabel(S.date)}</b></div><div class="bar"><button class="alt" onclick="change('Próximos festejos')">Agenda</button><button onclick="nextEvent()">Celebrar firmado</button></div></div><article>${timeBar()}${(page[tab] || home)()}</article></div></div>`) +
     `<input hidden type="file" id="imp" accept=".json,application/json" onchange="importGame(this.files[0])">`;
   if (!S) {
     $("mode").onchange = setupBudgets;
@@ -4734,7 +5145,7 @@ function render() {
 settings = function () {
   return (
     legacySettings() +
-    `<section><h3>Edición 0.10 dev</h3><p>La partida se guarda en formato v8. Se admiten partidas v7. Los contratos previos conservan su precio y previsión anterior. La nueva previsión se aplica a nuevos contratos. Los parámetros no son datos económicos reales.</p></section>`
+    `<section><h3>Edición v0.10.1</h3><p>La partida se guarda en formato v8. Se admiten partidas v7. Los contratos previos conservan su precio y previsión anterior. La nueva previsión se aplica a nuevos contratos. Los parámetros no son datos económicos reales.</p></section>`
   );
 };
 /* Management refinements: full-equivalent herd limits, result variance, and draft rescheduling. */
@@ -4959,10 +5370,11 @@ function rivalBook(e, state) {
   state.booked.set(e.date, set);
   let rankTarget = v.cat === 1 ? 12 : v.cat === 2 ? 36 : 78,
     catIndex = Math.min(3, Math.max(1, v.cat)) - 1;
-  let pool = DB.p
+  let pool = peopleNow()
     .filter(
       (p) =>
         p.cat === e.type &&
+        !pendingPromotion(p.id, e.date) &&
         active(p) &&
         !set.has(p.id) &&
         !(p.cat === "Corrida" && p.rank <= 5 && v.cat >= 3) &&
@@ -5152,7 +5564,9 @@ function competitors() {
         .filter((e) => ["Pendiente", "Firmado"].includes(e.status))
         .map((e) => ({
           ...e,
-          ids: e.contract?.ids || [],
+          type: effectiveType(e),
+          draft: !e.contract && S.plans[e.id],
+          ids: e.contract?.ids || S.plans[e.id]?.ids.filter(Boolean) || [],
           gid: e.contract?.gid,
           owner: "Mi empresa",
         })),
@@ -5178,15 +5592,28 @@ function competitors() {
       "Sigue las contrataciones ajenas y decide cuándo reservar tus propios carteles.",
       "AGENDA DEL CIRCUITO",
     ) +
-    `<div class="kpis">${kpi("Festejos ajenos anunciados", S.rivals.filter((e) => e.status === "Firmado").length, "Compromisos ya reservados")}${kpi("Pendientes de anuncio", queuedRivals().length, "Programación virtual sin reserva")}${kpi("Festejos ajenos celebrados", S.rivals.filter((e) => e.status === "Celebrado").length, "Alimentan el escalafón")}${kpi("No celebrados", (S.rivalQueue || []).filter((e) => e.status === "No celebrado").length, "Sin mercado suficiente")}</div><section><div class="bar"><label>Avanzar a <input type="date" id="advanceTo" min="${S.date}" max="${S.year}-12-31" value="${S.date}"></label><button onclick="advanceDate()">Avanzar fecha</button><button class="alt" onclick="advanceWeek()">+ 7 días</button><select onchange="circuitFilter=this.value;render()">${["Todos", "Competidor", "Mi empresa"].map((x) => `<option ${x === circuitFilter ? "selected" : ""}>${x}</option>`).join("")}</select><select onchange="agendaStatus=this.value;render()">${["Todos", "Anunciados", "Pendientes"].map((x) => `<option ${x === agendaStatus ? "selected" : ""}>${x}</option>`).join("")}</select><input placeholder="Plaza, país, torero o hierro" value="${esc(circuitSearch)}" onchange="circuitSearch=this.value;render()"></div><p class="sub">${rows.length} fechas visibles. Los empresarios anuncian con antelación diferente según plaza y feria. Los carteles son virtuales, no reales.</p><div class="scroll"><table><tr><th>Fecha</th><th>Plaza / ciclo</th><th>Estado</th><th>Tipo</th><th>Cartel</th><th>Ganadería</th></tr>${rows.map((e) => `<tr><td>${dateLabel(e.date)}</td><td><b>${esc(V[e.vid].name)}</b><br><small>${esc(V[e.vid].country)} · ${esc(e.cycle || "")}</small></td><td><span class="pill ${e.status === "Firmado" ? "good" : "caution"}">${e.status === "Firmado" ? "Anunciado" : "Por anunciar"}</span><br><small>${e.owner}${e.status === "Programado" ? " · desde " + dateLabel(e.retryAt || e.announce) : ""}</small></td><td>${esc(e.type)}</td><td>${e.ids.map((i) => esc(P[i].name)).join(" · ") || "Sin contratar"}</td><td>${e.contract || e.gid ? esc(herdNames(e.contract || e)) : "—"}</td></tr>`).join("") || '<tr><td colspan="6">No hay fechas con esos filtros.</td></tr>'}</table></div></section>`
+    `<div class="kpis">${kpi("Festejos ajenos anunciados", S.rivals.filter((e) => e.status === "Firmado").length, "Compromisos ya reservados")}${kpi("Pendientes de anuncio", queuedRivals().length, "Programación virtual sin reserva")}${kpi("Festejos ajenos celebrados", S.rivals.filter((e) => e.status === "Celebrado").length, "Alimentan el escalafón")}${kpi("No celebrados", (S.rivalQueue || []).filter((e) => e.status === "No celebrado").length, "Sin mercado suficiente")}</div><section><div class="bar"><label>Avanzar a <input type="date" id="advanceTo" min="${S.date}" max="${S.year}-12-31" value="${S.date}"></label><button onclick="advanceDate()">Avanzar fecha</button><button class="alt" onclick="advanceWeek()">+ 7 días</button><select onchange="circuitFilter=this.value;render()">${["Todos", "Competidor", "Mi empresa"].map((x) => `<option ${x === circuitFilter ? "selected" : ""}>${x}</option>`).join("")}</select><select onchange="agendaStatus=this.value;render()">${["Todos", "Anunciados", "Pendientes"].map((x) => `<option ${x === agendaStatus ? "selected" : ""}>${x}</option>`).join("")}</select><input placeholder="Plaza, país, torero o hierro" value="${esc(circuitSearch)}" onchange="circuitSearch=this.value;render()"></div><p class="sub">${rows.length} fechas visibles. Los empresarios anuncian con antelación diferente según plaza y feria. Los carteles son virtuales, no reales.</p><div class="scroll"><table><tr><th>Fecha</th><th>Plaza / ciclo</th><th>Estado</th><th>Tipo</th><th>Cartel</th><th>Ganadería</th></tr>${
+      rows
+        .map(
+          (e) =>
+            `<tr><td>${dateLabel(e.date)}</td><td><b>${esc(V[e.vid].name)}</b><br><small>${esc(V[e.vid].country)} · ${esc(e.cycle || "")}</small></td><td><span class="pill ${e.status === "Firmado" ? "good" : "caution"}">${e.status === "Firmado" ? "Anunciado" : e.draft ? "Borrador" : "Por anunciar"}</span><br><small>${e.owner}${e.status === "Programado" ? " · desde " + dateLabel(e.retryAt || e.announce) : ""}</small></td><td>${esc(e.type)}${e.contract?.candidate || e.draft?.promotion ? " · " + promotionName(e.type) : ""}</td><td>${e.ids.map((i) => esc(P[i].name)).join(" · ") || "Sin contratar"}</td><td>${
+              e.contract || e.gid
+                ? esc(herdNames(e.contract || e))
+                : e.draft
+                  ? lotsOf(e.draft)
+                      .map((l) => esc(G[l.gid]?.name))
+                      .join(" + ")
+                  : "—"
+            }</td></tr>`,
+        )
+        .join("") ||
+      '<tr><td colspan="6">No hay fechas con esos filtros.</td></tr>'
+    }</table></div></section>`
   );
 }
 let agendaStatus = "Todos";
 function advanceWeek() {
-  let d = add(S.date, 7),
-    end = day(S.year, 12, 31);
-  $("advanceTo").value = d > end ? end : d;
-  advanceDate();
+  advanceBy("week");
 }
 
 // src/settlement.js
@@ -5195,6 +5622,9 @@ function draftFromContract(e) {
   let q = e.contract;
   return {
     id: e.id,
+    promotion: !!q.candidate,
+    premium: q.premium,
+    agreement: q.agreement,
     ids: q.ids,
     format: q.format,
     type: q.type || e.type,
@@ -5243,7 +5673,11 @@ function play(id) {
     return;
   S.events
     .filter((x) => x.status === "Pendiente" && x.date < e.date)
-    .forEach((x) => (x.status = "No celebrado"));
+    .forEach((x) => {
+      x.status = "No celebrado";
+      delete S.plans[x.id];
+    });
+  S.news = "";
   advanceCircuit(e.date);
   let q = e.contract,
     v = V[e.vid],
@@ -5266,6 +5700,16 @@ function play(id) {
     previsionActual: f?.attendance ?? q.attendance,
   };
   e.status = "Celebrado";
+  if (v.name === "Las Ventas" && q.type === "Corrida") {
+    e.result.confirmations = q.ids.filter(
+      (id) =>
+        professional(id).cat === "Corrida" &&
+        professional(id).confirm === false &&
+        !S.confirmed?.[id],
+    );
+  }
+  promote(e);
+  if (q.candidate) S.stats[q.candidate].categoryActs = 1;
   confirmMadrid(e, q.ids);
   S.date = e.date;
   ensurePlan();
@@ -5375,6 +5819,15 @@ const MIN26 = {
   festRejSin: { 1: [5323, 3728, 3135, 2556], 2: [7712, 5386, 4539, 3745] },
 };
 function feeGroup(p) {
+  if (p.virtual) {
+    const step = S.promotions[p.id].at(-1);
+    const previous =
+      step.date.slice(0, 4) < String(S.year)
+        ? S.archive.at(-1)?.stats?.[p.id]?.categoryActs || 0
+        : 0;
+    const n = Math.max(previous, (S.stats[p.id]?.categoryActs || 0) + 1);
+    return n >= 37 ? "A" : n >= 13 ? "B" : "C";
+  }
   let prev =
       S?.year === S?.startYear
         ? p.acts || 0
@@ -5477,11 +5930,11 @@ function isWeekend(d) {
 }
 function planWeight(e) {
   return (
-    (e.type === "Corrida"
+    (effectiveType(e) === "Corrida"
       ? 1
-      : e.type === "Rejones"
+      : effectiveType(e) === "Rejones"
         ? 0.78
-        : e.type === "Novillada picada"
+        : effectiveType(e) === "Novillada picada"
           ? 0.57
           : 0.48) * (isWeekend(e.date) ? 1.22 : 1)
   );
@@ -5499,7 +5952,8 @@ function prepareFair(silent = false) {
         e.status === "Pendiente" &&
         e.date >= S.date &&
         (!ensurePlan()[e.id] ||
-          (!draftOf(e).ids.some(Boolean) &&
+          (!draftOf(e).promotion &&
+            !draftOf(e).ids.some(Boolean) &&
             !lotsOf(draftOf(e)).some((l) => G[l.gid]))),
     )
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -5539,7 +5993,7 @@ function prepareFair(silent = false) {
             Math.max(0.1, rem)) *
             0.99,
         ),
-        ps = proposalCandidates(draftFor(e), e, cap),
+        ps = proposalCandidates(draftOf(e), e, cap),
         pick =
           ps.find((x) => x.name === "Margen empresarial") ||
           ps.find((x) => x.name === "Riesgo contenido") ||
@@ -5606,6 +6060,7 @@ function commitFair(silent = false) {
     return { signed: 0, error: err };
   }
   for (let e of staged) {
+    e.initialType ??= e.type;
     e.type = e.contract.type;
     delete ensurePlan()[e.id];
   }
@@ -5622,10 +6077,197 @@ function commitFair(silent = false) {
   };
 }
 
+// src/timeline.js
+function effectiveType(e) {
+  return (
+    e.contract?.type ||
+    (e.status === "Pendiente" && S.plans?.[e.id]?.type) ||
+    e.initialType ||
+    e.type
+  );
+}
+function planActions(e) {
+  const d = S.plans?.[e.id];
+  return (
+    `<button onclick="edit('${e.id}')">${d ? "Editar cartel" : "Planificar"}</button>` +
+    (d && complete(d)
+      ? `<button class="alt" onclick="directSign('${e.id}')">Contratar</button>`
+      : "")
+  );
+}
+function directSign(id) {
+  const d = S.plans?.[id],
+    e = S.events.find((x) => x.id === id);
+  if (!d || !e || e.status !== "Pendiente") return false;
+  const error = validate(d, e);
+  if (error) {
+    notify(error);
+    edit(id);
+    return false;
+  }
+  if (
+    !confirm(
+      `¿Contratar ${d.type} del ${dateLabel(e.date)} por ${euro(quote(d, e).cost)}?`,
+    )
+  )
+    return false;
+  return sign(d);
+}
+function advanceBy(unit) {
+  let d = S.date;
+  if (unit === "event") {
+    const e = S.events.find(
+      (x) => x.date >= S.date && ["Firmado", "Pendiente"].includes(x.status),
+    );
+    if (!e)
+      return notify(
+        "No quedan festejos propios. Puedes finalizar la temporada.",
+      );
+    if (e.date === S.date) {
+      scope = e.vid;
+      cycleFilter = "";
+      boardKey = "";
+      change("Calendario");
+      focusDate(e.date);
+      return;
+    }
+    const advanced = advanceDate(e.date);
+    if (S.date === e.date) {
+      scope = e.vid;
+      cycleFilter = "";
+      boardKey = "";
+      change("Calendario");
+      focusDate(e.date);
+    }
+    return advanced;
+  } else if (unit === "month") {
+    const [y, m, n] = d.split("-").map(Number);
+    d =
+      m === 12
+        ? day(y, 12, 31)
+        : day(
+            y,
+            m + 1,
+            Math.min(n, new Date(Date.UTC(y, m + 1, 0)).getUTCDate()),
+          );
+  } else d = add(d, unit === "week" ? 7 : 1);
+  return advanceDate(d > day(S.year, 12, 31) ? day(S.year, 12, 31) : d);
+}
+function advanceDate(d = $("advanceTo").value) {
+  if (!calendarDate(d) || d < S.date || !d.startsWith(S.year + "-"))
+    return notify("Fecha inválida");
+  const stop = S.events
+    .filter((e) => e.status === "Firmado" && e.date <= d)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (stop) d = stop.date;
+  if (d === S.date)
+    return notify(
+      stop
+        ? "Celebra el contrato de hoy antes de seguir."
+        : d.endsWith("12-31")
+          ? "Fin de año. Finaliza la temporada."
+          : "Ya estás en esa fecha.",
+    );
+  const missed = S.events.filter((e) => e.status === "Pendiente" && e.date < d);
+  if (
+    missed.length &&
+    !confirm(
+      `Quedarán sin celebrar ${missed.length} fechas sin contratar. ¿Avanzar a ${dateLabel(d)}?`,
+    )
+  )
+    return;
+  const before = S.rivals.length,
+    stockBefore = S.rivals.reduce(
+      (a, e) => a + eventLots(e).reduce((b, l) => b + l.res, 0),
+      0,
+    ),
+    done = S.rivals.filter((x) => x.status === "Celebrado").length;
+  for (const e of missed) {
+    e.status = "No celebrado";
+    delete S.plans[e.id];
+  }
+  advanceCircuit(d);
+  S.date = d;
+  const newEvents =
+    S.rivals.filter((x) => x.status === "Celebrado").length - done;
+  const stockTaken =
+    S.rivals.reduce(
+      (a, e) => a + eventLots(e).reduce((b, l) => b + l.res, 0),
+      0,
+    ) - stockBefore;
+  S.news =
+    `${dateLabel(d)} · ${S.rivals.length - before} nuevos carteles rivales · ${stockTaken} reses reservadas · ${newEvents} festejos ajenos celebrados · ${missed.length} fechas propias descartadas.` +
+    (stop
+      ? ` Avance detenido en ${V[stop.vid].name}. Hay un contrato por celebrar.`
+      : "");
+  if (tab === "Cartel" || stop) {
+    tab = "Calendario";
+    draft = null;
+  }
+  if (stop) {
+    scope = stop.vid;
+    cycleFilter = "";
+  }
+  boardKey = "";
+  save();
+  render();
+}
+function timeBar() {
+  return `<section class="compact timebar"><div class="bar"><b>Avanzar</b>
+  <button class="alt" onclick="advanceBy('day')">1 día</button>
+  <button class="alt" onclick="advanceBy('week')">1 semana</button>
+  <button class="alt" onclick="advanceBy('month')">1 mes</button>
+  <button onclick="advanceBy('event')">Hasta el siguiente festejo</button>
+  <button class="alt" onclick="closingReport()">Finalizar temporada</button></div>
+  ${S.news ? `<small>${esc(S.news)}</small>` : ""}</section>`;
+}
+function closingReport() {
+  const dialog = document.createElement("dialog");
+  const venues = DB.v
+    .filter((v) => !S.venues.includes(v.id))
+    .sort((a, b) => a.name.localeCompare(b.name, "es"));
+  const locked = S.events.some((e) => e.status === "Firmado");
+  const end = S.mode === "career" && S.year >= S.startYear + 4;
+  dialog.innerHTML = `<h2>Cierre de ${S.year}</h2><table><tr><th>Plaza</th><th>Celebrados</th><th>Taquilla</th><th>Coste</th><th>Resultado</th><th>Caja</th></tr>
+  ${S.venues
+    .map((id) => {
+      const es = S.events.filter((e) => e.vid === id && e.result),
+        income = es.reduce((s, e) => s + e.result.income, 0),
+        cost = es.reduce((s, e) => s + e.contract.cost, 0);
+      return `<tr><td>${esc(V[id].name)}</td><td>${es.length}</td><td>${euro(income)}</td><td>${euro(cost)}</td><td>${gain(income - cost)}</td><td>${euro(S.accounts[id].cash)}</td></tr>`;
+    })
+    .join("")}</table>
+  <p>${S.events
+    .filter((e) => e.result)
+    .flatMap((e) => e.result.lines)
+    .reduce((a, l) => a + l.ear, 0)} orejas · ${
+    S.events
+      .filter((e) => e.result)
+      .flatMap((e) => e.result.lines.map((l) => shoulders(V[e.vid], l.ear)))
+      .filter(Boolean).length
+  } salidas a hombros · ${S.events.filter((e) => e.result && e.contract.candidate).length} promociones en tus plazas</p>
+  ${
+    locked
+      ? "Celebra los contratos pendientes antes de cerrar."
+      : end
+        ? "Carrera completada."
+        : `<label>Ampliar cartera en ${S.year + 1} (opcional, presupuesto independiente)
+  <select id="expansion" multiple size="5">${venues.map((v) => `<option value="${v.id}">${esc(v.name)} · ${euro(budget(v, 10000000))}</option>`).join("")}</select></label>
+  <button onclick="nextYear(Array.from(this.closest('dialog').querySelector('select').selectedOptions,o=>o.value));this.closest('dialog').close()">Siguiente temporada</button>`
+  }
+  <button class="alt" onclick="this.closest('dialog').close()">Volver</button>`;
+  document.body.append(dialog);
+  dialog.onclose = () => dialog.remove();
+  dialog.showModal();
+}
+
 // src/boot.js
 try {
   // La partida estable queda como copia original de solo lectura.
-  const saved = localStorage.getItem(key) ?? localStorage.getItem(stableKey);
+  const saved =
+    localStorage.getItem(key) ??
+    localStorage.getItem(previousKey) ??
+    localStorage.getItem(stableKey);
   if (saved) {
     const x = migrate(JSON.parse(saved));
     if (!validSave(x)) throw Error("Partida incompatible");

@@ -29,7 +29,7 @@ function ensurePlan() {
 function complete(d) {
   return (
     d.ids.length === allocation(d).length &&
-    d.ids.every((id) => P[id]) &&
+    Array.from(d.ids).every((id) => P[id]) &&
     lotsOf(d).length > 0 &&
     lotsOf(d).every((l) => G[l.gid] && Number.isInteger(l.res) && l.res > 0) &&
     lotsOf(d).reduce((a, l) => a + l.res, 0) === resCount(d)
@@ -43,7 +43,7 @@ function localEvents() {
 function draftFor(e) {
   return {
     id: e.id,
-    type: e.type,
+    type: e.initialType || e.type,
     format: 0,
     ids: [],
     gid: "",
@@ -157,7 +157,7 @@ function home() {
       `Toma el pulso a la temporada. ${esc(v.name)} es tu plaza activa.`,
     ) +
     portfolio() +
-    `<div class="kpis">${kpi("Tesorería", euro(a.cash), "Capital de la plaza")}${kpi("Disponible", euro(available(scope)), `${euro(reserved(scope))} comprometidos`, "accent")}${kpi("Resultado realizado", gain(s.real), `${s.done.length} festejos celebrados`)}${kpi("Previsión vigente", gain(s.expected), `Escenario bajo: ${euro(s.low)}`)}</div><div class="deskcols"><section><div class="eyebrow">AGENDA DE DECISIONES</div><h3>Tu próxima jugada</h3>${first ? `<div class="decision"><div><span class="pill caution">Sin contratar</span><h3>${dateLabel(first.date)} · ${esc(first.type)}</h3><p>${esc(first.cycle)} · ${ensurePlan()[first.id] ? "Borrador guardado" : "Cartel por diseñar"}</p></div>${eventLink(first)}</div>` : "<p>No tienes festejos pendientes en esta plaza.</p>"}${urgent.length ? `<div class="insight danger">${urgent.length} fechas sin contratar en los próximos 21 días.</div>` : ""}${risky.length ? `<div class="insight caution">${risky.length} contratos podrían entrar en pérdidas si baja la asistencia.</div>` : ""}${s.planCost > available(scope) ? '<div class="insight danger">El coste conjunto de los borradores supera el disponible.</div>' : ""}<div class="bar"><button onclick="change('Calendario')">Abrir planificador</button><button class="alt" onclick="nextEvent()" ${next ? "" : "disabled"}>Celebrar siguiente firmado</button></div><div class="sub">${next ? `Siguiente contrato de la empresa: ${dateLabel(next.date)} · ${esc(V[next.vid].name)}` : "Sin contratos por celebrar"}</div></section><section><div class="eyebrow">CONTROL DE TEMPORADA</div><h3>${esc(v.name)}</h3><div class="big">${s.signed.length + s.done.length} <span class="sub">/ ${total} fechas cubiertas</span></div>${progress(s.signed.length + s.done.length, total)}<div class="split"><span>Por contratar</span><b>${s.pending.length}</b></div><div class="split"><span>Borradores completos</span><b>${s.plans.length}</b></div><div class="split"><span>Firmados</span><b>${s.signed.length}</b></div><div class="split"><span>Celebrados</span><b>${s.done.length}</b></div><div class="split"><span>Coste de borradores</span><b>${euro(s.planCost)}</b></div><button class="alt" onclick="change('Calendario')">Ver todos los ciclos</button></section></div><div class="deskcols"><section><div class="eyebrow">CIRCUITO EN DIRECTO</div><h3>Lo que viene</h3>${rivals.map((e) => `<div class="feedline"><span class="datechip">${dateLabel(e.date)}</span><div><b>${esc(V[e.vid].name)}</b><small>${e.ids.map((i) => esc(P[i].name)).join(" · ")}</small><small>${esc(herdNames(e))}</small></div></div>`).join("") || "<p>Sin próximos festejos.</p>"}<button class="alt" onclick="change('Próximos festejos')">Agenda general →</button></section><section><div class="eyebrow">ÚLTIMOS RESULTADOS</div><h3>El pulso del mercado</h3>${latest.map((e) => `<div class="feedline"><span class="datechip">${dateLabel(e.date)}</span><div><b>${esc(V[e.vid].name)}</b><small>${(e.result?.lines || []).map((l) => esc(P[l.id].name) + " · " + l.ear + " orejas").join(" / ")}</small>${S.venues.includes(e.vid) ? `<small>Resultado: ${gain(e.result?.profit || 0)}</small>` : ""}</div></div>`).join("") || '<p class="muted">Aún no se han celebrado festejos. Avanza la fecha desde la agenda general.</p>'}<button class="alt" onclick="change('Escalafón')">Ver escalafones →</button></section></div><div class="bar"><button class="alt" onclick="nextYear()">Cerrar temporada</button><span class="sub">Capital consolidado informativo: ${euro(S.cash)}. No es un fondo compartido.</span></div>`
+    `<div class="kpis">${kpi("Tesorería", euro(a.cash), "Capital de la plaza")}${kpi("Disponible", euro(available(scope)), `${euro(reserved(scope))} comprometidos`, "accent")}${kpi("Resultado realizado", gain(s.real), `${s.done.length} festejos celebrados`)}${kpi("Previsión vigente", gain(s.expected), `Escenario bajo: ${euro(s.low)}`)}</div><div class="deskcols"><section><div class="eyebrow">AGENDA DE DECISIONES</div><h3>Tu próxima jugada</h3>${first ? `<div class="decision"><div><span class="pill caution">Sin contratar</span><h3>${dateLabel(first.date)} · ${esc(effectiveType(first))}</h3><p>${esc(first.cycle)} · ${ensurePlan()[first.id] ? "Borrador guardado" : "Cartel por diseñar"}</p></div>${eventLink(first)}</div>` : "<p>No tienes festejos pendientes en esta plaza.</p>"}${urgent.length ? `<div class="insight danger">${urgent.length} fechas sin contratar en los próximos 21 días.</div>` : ""}${risky.length ? `<div class="insight caution">${risky.length} contratos podrían entrar en pérdidas si baja la asistencia.</div>` : ""}${s.planCost > available(scope) ? '<div class="insight danger">El coste conjunto de los borradores supera el disponible.</div>' : ""}<div class="bar"><button onclick="change('Calendario')">Abrir planificador</button><button class="alt" onclick="nextEvent()" ${next ? "" : "disabled"}>Celebrar siguiente firmado</button></div><div class="sub">${next ? `Siguiente contrato de la empresa: ${dateLabel(next.date)} · ${esc(V[next.vid].name)}` : "Sin contratos por celebrar"}</div></section><section><div class="eyebrow">CONTROL DE TEMPORADA</div><h3>${esc(v.name)}</h3><div class="big">${s.signed.length + s.done.length} <span class="sub">/ ${total} fechas cubiertas</span></div>${progress(s.signed.length + s.done.length, total)}<div class="split"><span>Por contratar</span><b>${s.pending.length}</b></div><div class="split"><span>Borradores completos</span><b>${s.plans.length}</b></div><div class="split"><span>Firmados</span><b>${s.signed.length}</b></div><div class="split"><span>Celebrados</span><b>${s.done.length}</b></div><div class="split"><span>Coste de borradores</span><b>${euro(s.planCost)}</b></div><button class="alt" onclick="change('Calendario')">Ver todos los ciclos</button></section></div><div class="deskcols"><section><div class="eyebrow">CIRCUITO EN DIRECTO</div><h3>Lo que viene</h3>${rivals.map((e) => `<div class="feedline"><span class="datechip">${dateLabel(e.date)}</span><div><b>${esc(V[e.vid].name)}</b><small>${e.ids.map((i) => esc(P[i].name)).join(" · ")}</small><small>${esc(herdNames(e))}</small></div></div>`).join("") || "<p>Sin próximos festejos.</p>"}<button class="alt" onclick="change('Próximos festejos')">Agenda general →</button></section><section><div class="eyebrow">ÚLTIMOS RESULTADOS</div><h3>El pulso del mercado</h3>${latest.map((e) => `<div class="feedline"><span class="datechip">${dateLabel(e.date)}</span><div><b>${esc(V[e.vid].name)}</b><small>${(e.result?.lines || []).map((l) => esc(P[l.id].name) + " · " + l.ear + " orejas").join(" / ")}</small>${S.venues.includes(e.vid) ? `<small>Resultado: ${gain(e.result?.profit || 0)}</small>` : ""}</div></div>`).join("") || '<p class="muted">Aún no se han celebrado festejos. Avanza la fecha desde la agenda general.</p>'}<button class="alt" onclick="change('Escalafón')">Ver escalafones →</button></section></div><div class="bar"><button class="alt" onclick="closingReport()">Finalizar temporada</button><span class="sub">Capital consolidado informativo: ${euro(S.cash)}. No es un fondo compartido.</span></div>`
   );
 }
 function focusDate(d) {
@@ -179,12 +179,12 @@ function dayCell(d, events) {
     q = e?.contract,
     pl = e && ensurePlan()[e.id],
     status = e?.status,
-    hasDraft = pl && (pl.ids.some(Boolean) || lotsOf(pl).some((l) => G[l.gid])),
+    hasDraft = !!pl && status === "Pendiente",
     dd = new Date(d + "T12:00:00Z"),
     we = [0, 6].includes(dd.getUTCDay());
   return `<div class="datecell ${we ? "weekend" : ""} ${!e ? "empty" : status === "Pendiente" ? (hasDraft ? "planned" : "pending") : status === "Celebrado" ? "finished" : status === "Firmado" ? "signed" : "empty"}"><div class="celltop"><b>${dd.getUTCDate()}</b><small>${d.slice(5, 7)}/${d.slice(0, 4)}</small></div>${
     e
-      ? `<strong>${esc(e.type)}</strong><span class="pill ${status === "Firmado" ? "good" : status === "Celebrado" ? "neutral" : hasDraft ? "caution" : ""}">${hasDraft && status === "Pendiente" ? "Borrador" : status}</span>${
+      ? `<strong>${esc(effectiveType(e))}${q?.candidate || pl?.promotion ? " · " + promotionName(effectiveType(e)) : ""}</strong><span class="pill ${status === "Firmado" ? "good" : status === "Celebrado" ? "neutral" : hasDraft ? "caution" : ""}">${hasDraft && status === "Pendiente" ? "Borrador" : status}</span>${
           q || hasDraft
             ? `<div class="cellherd">${esc(
                 q
@@ -200,7 +200,7 @@ function dayCell(d, events) {
                   "",
                 )}</div><div class="cellmoney">${q ? euro(q.cost) : complete(pl) ? euro(quote(pl, e).cost) : "Incompleto"}${e.result ? ` · ${gain(e.result.profit)}` : ""}</div>`
             : '<p class="muted">Sin cartel</p>'
-        }<div class="cellactions">${status === "Pendiente" ? `<button onclick="edit('${e.id}')">${hasDraft ? "Editar" : "Planificar"}</button><button class="alt" title="Eliminar fecha" onclick="removeEvent('${e.id}')">×</button>` : status === "Firmado" ? `<button onclick="play('${e.id}')">Celebrar</button><button class="alt" onclick="cancel('${e.id}')">Rescindir</button>` : status === "Celebrado" ? `<button class="alt" onclick="showResult('${e.id}')">Resultado</button>` : ""}</div>`
+        }<div class="cellactions">${status === "Pendiente" ? `${planActions(e)}<button class="alt" title="Eliminar fecha" onclick="removeEvent('${e.id}')">×</button>` : status === "Firmado" ? `<button onclick="play('${e.id}')">Celebrar</button><button class="alt" onclick="cancel('${e.id}')">Rescindir</button>` : status === "Celebrado" ? `<button class="alt" onclick="showResult('${e.id}')">Resultado</button>` : ""}</div>`
       : d >= S.date &&
           d.startsWith(S.year + "-") &&
           !S.events.some((x) => x.vid === scope && x.date === d)
@@ -236,7 +236,7 @@ function calendar() {
       .map((e) => {
         let p = ensurePlan()[e.id],
           q = e.contract || (p && complete(p) ? quote(p, e) : null);
-        return `<tr><td>${dateLabel(e.date)}</td><td>${esc(e.type)}<br><small>${esc(e.cycle)}</small></td><td>${q ? q.ids.map((id) => esc(P[id].name)).join(" · ") + "<br>" + esc(herdNames(q)) : "—"}</td><td>${esc(e.status)}${p && !e.contract ? " / Borrador" : ""}</td><td>${q ? euro(q.cost) : "—"}</td><td>${e.status === "Pendiente" ? `<button onclick="edit('${e.id}')">Planificar</button>` : e.status === "Firmado" ? `<button onclick="play('${e.id}')">Celebrar</button>` : e.status === "Celebrado" ? `<button class="alt" onclick="showResult('${e.id}')">Resultado</button>` : ""}</td></tr>`;
+        return `<tr><td>${dateLabel(e.date)}</td><td>${esc(effectiveType(e))}${q?.candidate || p?.promotion ? " · " + promotionName(effectiveType(e)) : ""}<br><small>${esc(e.cycle)}</small></td><td>${q ? q.ids.map((id) => esc(P[id].name)).join(" · ") + "<br>" + esc(herdNames(q)) : "—"}</td><td>${esc(e.status)}${p && e.status === "Pendiente" ? " / Borrador" : ""}</td><td>${q ? euro(q.cost) : "—"}</td><td>${e.status === "Pendiente" ? planActions(e) : e.status === "Firmado" ? `<button onclick="play('${e.id}')">Celebrar</button>` : e.status === "Celebrado" ? `<button class="alt" onclick="showResult('${e.id}')">Resultado</button>` : ""}</td></tr>`;
       })
       .join("")}</table></div>`;
   } else {
@@ -320,17 +320,21 @@ function setPrice(n) {
 function pricingTable(d, e) {
   if (!complete(d))
     return '<p class="sub">Completa el cartel para comparar precios y riesgo.</p>';
-  let f = riskForecast(d, e),
-    prices = [0.7, 0.85, 1, 1.15, 1.3].map((x) =>
-      Math.max(1, Math.round(f.reference * x)),
-    );
-  prices = [...new Set([...prices, Number(d.price)])].sort((a, b) => a - b);
-  return `<div class="scroll"><table class="compacttable"><tr><th>Entrada media</th><th>Ocupación</th><th>Resultado</th><th>Escenario bajo</th><th></th></tr>${prices
-    .map((p) => {
-      let q = quote({ ...d, price: p }, e);
-      return `<tr class="${p === d.price ? "selectedrow" : ""}"><td>${euro(p)}</td><td>${pct(q.attendance / V[e.vid].cap)}</td><td>${gain(q.profit)}</td><td>${gain(q.lowProfit)}</td><td><button class="alt" onclick="setPrice(${p})">${p === d.price ? "Actual" : "Usar"}</button></td></tr>`;
-    })
-    .join("")}</table></div>`;
+  const q = quote(d, e),
+    v = V[e.vid],
+    f = q.forecast;
+  function row(name, n, price, button = false) {
+    return `<tr><td>${name}</td><td>${euro(price)}</td><td>${n.toLocaleString("es-ES")} · ${pct(n / v.cap)}</td><td>${euro(n * price)}</td><td>${gain(n * price - q.cost)}</td><td>${pct(q.cost / (v.cap * price))}</td><td>${button ? `<button class="alt" onclick="setPrice(${price})">Usar</button>` : ""}</td></tr>`;
+  }
+  return `<div class="scroll"><table class="compacttable"><tr><th>Escenario</th><th>Precio medio</th><th>Asistencia · ocupación</th><th>Taquilla</th><th>Beneficio</th><th>Ocupación de equilibrio</th><th></th></tr>
+  ${row("Pesimista", f.low, f.price)}${row("Central", f.attendance, f.price)}${row("Optimista", f.high, f.price)}
+  <tr><th colspan="7">Estrategias · previsión central</th></tr>
+  ${priceStrategies(q, v.cap)
+    .map(([label, p]) =>
+      row(label, Math.floor(v.cap * priceDemand(f, p)), p, true),
+    )
+    .join("")}</table></div>
+  <p class="sub">Lleno prioriza la asistencia sin garantizar agotar el aforo. Equilibrio combina asistencia y margen. El máximo compara precios enteros de 1 a 300 €.</p>`;
 }
 function proposalCandidates(d, e, budgetLimit = Infinity) {
   let v = V[e.vid],
@@ -430,6 +434,8 @@ function proposalCandidates(d, e, budgetLimit = Infinity) {
   return unique;
 }
 function getProposals() {
+  if (draft.promotion)
+    return notify("Selecciona personalmente al candidato y sus compañeros.");
   proposalResults = proposalCandidates(
     draft,
     S.events.find((e) => e.id === draft.id),
@@ -462,7 +468,11 @@ editor = function () {
     err = validate(d, e),
     f = q.forecast;
   proposalResults = proposalResults.filter(
-    (x) => x.d.type === d.type && x.d.format === d.format && x.d.id === d.id,
+    (x) =>
+      !d.promotion &&
+      x.d.type === d.type &&
+      x.d.format === d.format &&
+      x.d.id === d.id,
   );
   let markup = legacyEditor().replace(
     /<h2>[^<]*<\/h2>/,
@@ -474,10 +484,10 @@ editor = function () {
   return (
     deskHeader(
       `${esc(v.name)} · ${dateLabel(e.date)}`,
-      `${esc(e.cycle)} · ${esc(d.type)} · Borrador sin compromiso`,
+      `${esc(e.cycle)} · ${esc(d.type)} · Inicial: ${esc(e.initialType || e.type)} · Borrador sin compromiso`,
       "MESA DE CONTRATACIÓN",
     ) +
-    `<div class="bar"><button class="alt" onclick="change('Calendario')">← Volver a la feria</button><button class="alt" onclick="clearPlan()">Limpiar borrador</button><span class="sub">Los cambios se guardan automáticamente; no reservan ni descuentan capital hasta firmar.</span></div><div class="contractgrid"><div>${markup}<section><div class="eyebrow">ASISTENTE DE MERCADO</div><h3>Tres formas de construir la tarde</h3><p class="sub">Compara carteles válidos por impacto, margen y resistencia a una mala taquilla. No se contrata automáticamente.</p><button class="alt" onclick="getProposals()">Buscar propuestas disponibles</button>${deskNotice ? `<p class="sub">${esc(deskNotice)}</p>` : ""}${proposalResults.map((x, i) => `<div class="proposal"><span class="eyebrow">${x.name}</span><b>${x.q.ids.map((id) => esc(P[id].name)).join(" · ")}</b><small>${esc(herdNames(x.q))} · ${euro(x.q.price)} entrada media</small><div class="split"><span>Coste</span><b>${euro(x.q.cost)}</b></div><div class="split"><span>Resultado previsto</span><b>${gain(x.q.profit)}</b></div><div class="split"><span>Escenario bajo</span><b>${gain(x.q.lowProfit)}</b></div><button class="alt" onclick="useProposal(${i})">Cargar borrador →</button></div>`).join("")}</section></div><div><section class="contractsummary"><div class="eyebrow">DECISIÓN DE INVERSIÓN</div><h3>La cuenta de la tarde</h3>${ok ? riskTag(q) : '<span class="pill caution">Cartel incompleto</span>'}<div class="summaryfigure"><span>Coste de contratación</span><strong>${euro(q.cost)}</strong></div><div class="split"><span>Profesionales</span><b>${euro(q.feeLines.reduce((a, l) => a + l.fee, 0))}</b></div><div class="split"><span>Ganadería</span><b>${euro(q.cost - q.feeLines.reduce((a, l) => a + l.fee, 0))}</b></div><div class="split"><span>Disponible después de firmar</span><b>${euro(available(e.vid) - q.cost)}</b></div><div class="split"><span>Ocupación de equilibrio</span><b>${pct(q.breakEven)}</b></div>${ok ? `<div class="forecast"><div class="eyebrow">RESULTADO ESTIMADO</div><div class="big">${gain(q.profit)}</div><div class="split"><span>Escenario bajo</span><b>${gain(q.lowProfit)}</b></div><div class="split"><span>Escenario alto</span><b>${gain(q.highProfit)}</b></div><div class="split"><span>Asistencia central</span><b>${q.attendance.toLocaleString("es-ES")} / ${v.cap.toLocaleString("es-ES")}</b></div>${progress(q.attendance, v.cap)}<div class="sub">Ocupación prevista ${pct(f.demand)} · aforo ${v.capSource === "estimado" ? "estimado" : "documental/provisional según fuente"}</div></div>` : ""}<div class="insight ${err ? "caution" : "good"}">${err ? esc(err) : "Contrato válido. Se reservarán profesionales, reses y presupuesto al firmar."}</div>${negotiationPanel(d, e, q)}${planAlert(d, e)}<p class="sub">Orden: ${q.ids.map((i) => esc(P[i].name)).join(" · ") || "—"}${q.ids.some((i) => P[i].cat === "Corrida" && !P[i].date) ? " · Antigüedad incompleta" : ""}</p><button class="wide" onclick="sign(draft)" ${can ? "" : "disabled"}>Firmar contratos · ${euro(q.cost)}</button></section><section><div class="eyebrow">POLÍTICA DE PRECIOS</div><h3>¿Qué entrada media te conviene?</h3>${pricingTable(d, e)}<p class="sub">Previsión ficticia con sensibilidad al precio, día de semana, repetición de profesionales, densidad de la feria y atractivo del cartel. No es una previsión real de ventas.</p></section></div></div>`
+    `<div class="bar"><button class="alt" onclick="change('Calendario')">← Volver a la feria</button><button class="alt" onclick="clearPlan()">Limpiar borrador</button><span class="sub">Los cambios se guardan automáticamente; no reservan ni descuentan capital hasta firmar.</span></div><div class="contractgrid"><div>${markup}<section><div class="eyebrow">ASISTENTE DE MERCADO</div><h3>Tres formas de construir la tarde</h3><p class="sub">Compara carteles válidos por impacto, margen y resistencia a una mala taquilla. No se contrata automáticamente.</p>${d.promotion ? "<p>Elige personalmente al candidato y sus compañeros.</p>" : '<button class="alt" onclick="getProposals()">Buscar propuestas disponibles</button>'}${deskNotice ? `<p class="sub">${esc(deskNotice)}</p>` : ""}${proposalResults.map((x, i) => `<div class="proposal"><span class="eyebrow">${x.name}</span><b>${x.q.ids.map((id) => esc(P[id].name)).join(" · ")}</b><small>${esc(herdNames(x.q))} · ${euro(x.q.price)} entrada media</small><div class="split"><span>Coste</span><b>${euro(x.q.cost)}</b></div><div class="split"><span>Resultado previsto</span><b>${gain(x.q.profit)}</b></div><div class="split"><span>Escenario bajo</span><b>${gain(x.q.lowProfit)}</b></div><button class="alt" onclick="useProposal(${i})">Cargar borrador →</button></div>`).join("")}</section></div><div><section class="contractsummary"><div class="eyebrow">DECISIÓN DE INVERSIÓN</div><h3>La cuenta de la tarde</h3>${ok ? riskTag(q) : '<span class="pill caution">Cartel incompleto</span>'}<div class="summaryfigure"><span>Coste de contratación</span><strong>${euro(q.cost)}</strong></div><div class="split"><span>Profesionales</span><b>${euro(q.feeLines.reduce((a, l) => a + l.fee, 0))}</b></div><div class="split"><span>Ganadería</span><b>${euro(q.cost - q.feeLines.reduce((a, l) => a + l.fee, 0))}</b></div><div class="split"><span>Disponible después de firmar</span><b>${euro(available(e.vid) - q.cost)}</b></div><div class="split"><span>Ocupación de equilibrio</span><b>${pct(q.breakEven)}</b></div>${ok ? `<div class="forecast"><div class="eyebrow">RESULTADO ESTIMADO</div><div class="big">${gain(q.profit)}</div><div class="split"><span>Escenario bajo</span><b>${gain(q.lowProfit)}</b></div><div class="split"><span>Escenario alto</span><b>${gain(q.highProfit)}</b></div><div class="split"><span>Asistencia central</span><b>${q.attendance.toLocaleString("es-ES")} / ${v.cap.toLocaleString("es-ES")}</b></div>${progress(q.attendance, v.cap)}<div class="sub">Ocupación prevista ${pct(f.demand)} · aforo ${v.capSource === "estimado" ? "estimado" : "documental/provisional según fuente"}</div></div>` : ""}<div class="insight ${err ? "caution" : "good"}">${err ? esc(err) : "Contrato válido. Se reservarán profesionales, reses y presupuesto al firmar."}</div>${promotionInfo(q, e)}${negotiationPanel(d, e, q)}${planAlert(d, e)}<p class="sub">Orden: ${q.ids.map((i) => esc(P[i].name)).join(" · ") || "—"}${q.ids.some((i) => professional(i).cat === "Corrida" && !professional(i).date) ? " · Antigüedad incompleta" : ""}</p><button class="wide" onclick="sign(draft)" ${can ? "" : "disabled"}>Firmar contratos · ${euro(q.cost)}</button></section><section><div class="eyebrow">POLÍTICA DE PRECIOS</div><h3>¿Qué entrada media te conviene?</h3>${pricingTable(d, e)}<p class="sub">Previsión ficticia con sensibilidad al precio, día de semana, repetición de profesionales, densidad de la feria y atractivo del cartel. No es una previsión real de ventas.</p></section></div></div>`
   );
 };
 sign = function (d, silent = false) {
@@ -515,7 +525,7 @@ function showResult(id) {
   let dlg = document.createElement("dialog");
   let q = e.contract,
     r = e.result;
-  dlg.innerHTML = `<div class="pagehead"><div><div class="eyebrow">ACTA DEL FESTEJO · SIMULACIÓN</div><h2>${esc(V[e.vid].name)} · ${dateLabel(e.date)}</h2></div><button class="alt" onclick="this.closest('dialog').close()">Cerrar</button></div>${q ? `<div class="kpis">${kpi("Asistencia", r.attendance.toLocaleString("es-ES"), pct(r.attendance / V[e.vid].cap) + " ocupación")}${kpi("Taquilla", euro(r.income))}${kpi("Coste", euro(q.cost))}${kpi("Resultado", gain(r.profit))}</div>` : ""}<p>${esc(herdNames(q || e))}</p>${r.lines.map((l) => `<div class="split"><b>${esc(P[l.id].name)}</b><span>${l.per.map(esc).join(" · ")}</span></div>`).join("")}`;
+  dlg.innerHTML = `<div class="pagehead"><div><div class="eyebrow">ACTA DEL FESTEJO · SIMULACIÓN</div><h2>${esc(V[e.vid].name)} · ${dateLabel(e.date)} · ${esc(effectiveType(e))}</h2></div><button class="alt" onclick="this.closest('dialog').close()">Cerrar</button></div>${q ? `<div class="kpis">${kpi("Asistencia", r.attendance.toLocaleString("es-ES"), pct(r.attendance / V[e.vid].cap) + " ocupación")}${kpi("Taquilla", euro(r.income))}${kpi("Coste", euro(q.cost))}${kpi("Resultado", gain(r.profit))}</div>` : ""}<p>${esc(herdNames(q || e))}</p>${q ? promotionInfo(q, e) : ""}${r.lines.map((l) => `<div class="split"><b>${esc(P[l.id].name)}</b><span>${l.per.map(esc).join(" · ")}${shoulders(V[e.vid], l.ear) ? " · A hombros" : ""}</span></div>`).join("")}`;
   document.body.appendChild(dlg);
   dlg.addEventListener("close", () => dlg.remove());
   dlg.showModal();
@@ -532,11 +542,11 @@ function results() {
       "RENDIMIENTO",
     ) +
     portfolio() +
-    `<div class="kpis">${kpi("Resultado realizado", gain(s.real))}${kpi("Taquilla", euro(es.reduce((a, e) => a + e.result.income, 0)))}${kpi("Costes liquidados", euro(es.reduce((a, e) => a + e.contract.cost, 0)))}${kpi("Festejos celebrados", es.length)}</div><section><h3>Cuenta de resultados por festejo</h3><div class="scroll"><table><tr><th>Fecha / ciclo</th><th>Cartel</th><th>Asistencia</th><th>Previsión firmada</th><th>Resultado real</th><th>Desviación</th><th></th></tr>${es.map((e) => `<tr><td>${dateLabel(e.date)}<br>${esc(e.cycle)}</td><td>${e.contract.ids.map((i) => esc(P[i].name)).join(" · ")}<br><small>${esc(herdNames(e.contract))}</small></td><td>${e.result.attendance.toLocaleString("es-ES")}</td><td>${gain(e.contract.profit)}</td><td>${gain(e.result.profit)}</td><td>${gain(e.result.profit - e.contract.profit)}</td><td><button class="alt" onclick="showResult('${e.id}')">Acta</button></td></tr>`).join("") || '<tr><td colspan="7">Aún no has celebrado festejos en esta plaza.</td></tr>'}</table></div></section>`
+    `<div class="kpis">${kpi("Resultado realizado", gain(s.real))}${kpi("Taquilla", euro(es.reduce((a, e) => a + e.result.income, 0)))}${kpi("Costes liquidados", euro(es.reduce((a, e) => a + e.contract.cost, 0)))}${kpi("Festejos celebrados", es.length)}</div><section><h3>Cuenta de resultados por festejo</h3><div class="scroll"><table><tr><th>Fecha / ciclo</th><th>Cartel</th><th>Asistencia</th><th>Previsión firmada</th><th>Resultado real</th><th>Desviación</th><th></th></tr>${es.map((e) => `<tr><td>${dateLabel(e.date)} · ${esc(effectiveType(e))}<br>${esc(e.cycle)}</td><td>${e.contract.ids.map((i) => esc(P[i].name)).join(" · ")}<br><small>${esc(herdNames(e.contract))}</small></td><td>${e.result.attendance.toLocaleString("es-ES")}</td><td>${gain(e.contract.profit)}</td><td>${gain(e.result.profit)}</td><td>${gain(e.result.profit - e.contract.profit)}</td><td><button class="alt" onclick="showResult('${e.id}')">Acta</button></td></tr>`).join("") || '<tr><td colspan="7">Aún no has celebrado festejos en esta plaza.</td></tr>'}</table></div></section>`
   );
 }
 function marketPulse() {
-  let es = DB.p.filter((p) => p.cat === rankFilter && active(p)),
+  let es = peopleNow().filter((p) => p.cat === rankFilter && active(p)),
     rows = es
       .map((p) => ({
         p,
@@ -648,8 +658,8 @@ function render() {
   };
   $("root").innerHTML =
     (!S
-      ? `<div class="landing"><div class="landingintro"><div class="eyebrow">EDICIÓN DIRECCIÓN DE FERIAS · 0.10 dev</div><h2>Una temporada.<br>Mil decisiones.</h2><p>Diseña ferias, domina el mercado y convierte una cartera de plazas en una empresa competitiva.</p><div class="landingstats"><div><b>${DB.v.length}</b><small>Plazas históricas</small></div><div><b>${DB.g.length}</b><small>Registros ganaderos</small></div><div><b>2027</b><small>Temporada inicial</small></div></div></div>${setup()}</div>`
-      : `<div class="app"><aside><div class="brand"><div class="monogram">TM</div><div><b>Taurino Manager</b><small>EDICIÓN 0.10 dev</small></div></div><div class="asidevenue"><small>PLAZA ACTIVA</small><strong>${esc(V[scope].name)}</strong><span>${euro(available(scope))} disponibles</span></div>${navGroups.map(([g, ts]) => `<div class="navgroup"><small>${g}</small>${ts.map((t) => `<button class="${tab === t || (t === "Calendario" && tab === "Cartel") ? "active" : ""}" onclick="change('${t}')"><span>${navIcons[t]}</span>${navNames[t] || t}</button>`).join("")}</div>`).join("")}<div class="asidefoot">Partida local · Exporta una copia desde Datos y partida.</div></aside><div class="workspace"><div class="topbar"><div><span class="eyebrow">TEMPORADA ${S.year}</span><b>${dateLabel(S.date)}</b></div><div class="bar"><button class="alt" onclick="change('Próximos festejos')">Agenda</button><button onclick="nextEvent()">Siguiente festejo →</button></div></div><article>${(page[tab] || home)()}</article></div></div>`) +
+      ? `<div class="landing"><div class="landingintro"><div class="eyebrow">EDICIÓN DIRECCIÓN DE FERIAS · v0.10.1</div><h2>Una temporada.<br>Mil decisiones.</h2><p>Diseña ferias, domina el mercado y convierte una cartera de plazas en una empresa competitiva.</p><div class="landingstats"><div><b>${DB.v.length}</b><small>Plazas históricas</small></div><div><b>${DB.g.length}</b><small>Registros ganaderos</small></div><div><b>2027</b><small>Temporada inicial</small></div></div></div>${setup()}</div>`
+      : `<div class="app"><aside><div class="brand"><div class="monogram">TM</div><div><b>Taurino Manager</b><small>EDICIÓN v0.10.1</small></div></div><div class="asidevenue"><small>PLAZA ACTIVA</small><strong>${esc(V[scope].name)}</strong><span>${euro(available(scope))} disponibles</span></div>${navGroups.map(([g, ts]) => `<div class="navgroup"><small>${g}</small>${ts.map((t) => `<button class="${tab === t || (t === "Calendario" && tab === "Cartel") ? "active" : ""}" onclick="change('${t}')"><span>${navIcons[t]}</span>${navNames[t] || t}</button>`).join("")}</div>`).join("")}<div class="asidefoot">Partida local · Exporta una copia desde Datos y partida.</div></aside><div class="workspace"><div class="topbar"><div><span class="eyebrow">TEMPORADA ${S.year}</span><b>${dateLabel(S.date)}</b></div><div class="bar"><button class="alt" onclick="change('Próximos festejos')">Agenda</button><button onclick="nextEvent()">Celebrar firmado</button></div></div><article>${timeBar()}${(page[tab] || home)()}</article></div></div>`) +
     `<input hidden type="file" id="imp" accept=".json,application/json" onchange="importGame(this.files[0])">`;
   if (!S) {
     $("mode").onchange = setupBudgets;
@@ -661,7 +671,7 @@ function render() {
 settings = function () {
   return (
     legacySettings() +
-    `<section><h3>Edición 0.10 dev</h3><p>La partida se guarda en formato v8. Se admiten partidas v7. Los contratos previos conservan su precio y previsión anterior. La nueva previsión se aplica a nuevos contratos. Los parámetros no son datos económicos reales.</p></section>`
+    `<section><h3>Edición v0.10.1</h3><p>La partida se guarda en formato v8. Se admiten partidas v7. Los contratos previos conservan su precio y previsión anterior. La nueva previsión se aplica a nuevos contratos. Los parámetros no son datos económicos reales.</p></section>`
   );
 };
 /* Management refinements: full-equivalent herd limits, result variance, and draft rescheduling. */

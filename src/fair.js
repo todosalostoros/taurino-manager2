@@ -18,11 +18,11 @@ function isWeekend(d) {
 }
 function planWeight(e) {
   return (
-    (e.type === "Corrida"
+    (effectiveType(e) === "Corrida"
       ? 1
-      : e.type === "Rejones"
+      : effectiveType(e) === "Rejones"
         ? 0.78
-        : e.type === "Novillada picada"
+        : effectiveType(e) === "Novillada picada"
           ? 0.57
           : 0.48) * (isWeekend(e.date) ? 1.22 : 1)
   );
@@ -40,7 +40,8 @@ function prepareFair(silent = false) {
         e.status === "Pendiente" &&
         e.date >= S.date &&
         (!ensurePlan()[e.id] ||
-          (!draftOf(e).ids.some(Boolean) &&
+          (!draftOf(e).promotion &&
+            !draftOf(e).ids.some(Boolean) &&
             !lotsOf(draftOf(e)).some((l) => G[l.gid]))),
     )
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -80,7 +81,7 @@ function prepareFair(silent = false) {
             Math.max(0.1, rem)) *
             0.99,
         ),
-        ps = proposalCandidates(draftFor(e), e, cap),
+        ps = proposalCandidates(draftOf(e), e, cap),
         pick =
           ps.find((x) => x.name === "Margen empresarial") ||
           ps.find((x) => x.name === "Riesgo contenido") ||
@@ -147,6 +148,7 @@ function commitFair(silent = false) {
     return { signed: 0, error: err };
   }
   for (let e of staged) {
+    e.initialType ??= e.type;
     e.type = e.contract.type;
     delete ensurePlan()[e.id];
   }

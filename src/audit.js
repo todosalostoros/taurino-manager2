@@ -9,7 +9,7 @@ function auditSave(x) {
     Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < 0.005;
   const known = (table, id) =>
     typeof id === "string" && Object.hasOwn(table, id);
-  const own = new Set(x.venues);
+  const portfolioIds = new Set(x.venues);
   const list = (a) => Array.isArray(a);
   const record = (v) => v && typeof v === "object" && !list(v);
   check(
@@ -26,7 +26,12 @@ function auditSave(x) {
   );
   const balances = new Map();
   let initial = 0;
-  for (const id of own) {
+  for (const id of portfolioIds) {
+    const joined = x.accounts[id].joined ?? x.startYear;
+    check(
+      Number.isInteger(joined) && joined >= x.startYear && joined <= x.year,
+      "Alta de plaza inválida",
+    );
     const n = x.accounts[id].initial;
     check(known(V, id) && money(n) && n > 0, "Presupuesto inválido");
     balances.set(id, n);
@@ -42,6 +47,30 @@ function auditSave(x) {
     x.retired.every((id) => known(P, id)),
     "Retirado desconocido",
   );
+  const completed = new Set();
+  check(record(x.promotions ?? {}), "Promociones inválidas");
+  for (const [id, steps] of Object.entries(x.promotions ?? {})) {
+    check(
+      known(P, id) && list(steps) && steps.length > 0 && steps.length <= 2,
+      "Trayectoria inválida",
+    );
+    let last = "",
+      category = P[id].cat;
+    for (const step of steps) {
+      check(
+        step.date > last &&
+          calendarDate(step.date) &&
+          known(V, step.vid) &&
+          step.from === category &&
+          feeder[step.to] === category &&
+          Number.isInteger(step.rank) &&
+          step.rank > 0,
+        "Ascenso incoherente",
+      );
+      category = step.to;
+      last = step.date;
+    }
+  }
   for (const [i, s] of [...x.archive, x].entries()) {
     check(
       list(s.events) &&
@@ -52,7 +81,15 @@ function auditSave(x) {
         Object.keys(s.stats).every((id) => known(P, id)),
       "Estructura de temporada inválida",
     );
+    const own = new Set(
+      x.venues.filter((id) => (x.accounts[id].joined ?? x.startYear) <= s.year),
+    );
     const current = s === x;
+    const pending = new Map(
+      s.events
+        .filter((e) => e.status === "Firmado" && e.contract?.candidate)
+        .map((e) => [e.contract.candidate, e.date]),
+    );
     const date = current ? x.date : day(s.year, 12, 31);
     const inYear = (d) => calendarDate(d) && d.startsWith(s.year + "-");
     check(s.year === x.startYear + i && inYear(date), "Año inválido");
@@ -69,7 +106,8 @@ function auditSave(x) {
           inYear(e.date) &&
           !dates.has(slot) &&
           e.id === (rival ? "r:" : "") + slot &&
-          types.includes(e.type),
+          types.includes(e.type) &&
+          (!e.initialType || types.includes(e.initialType)),
         "Fecha o plaza incompatible",
       );
       dates.add(slot);
@@ -98,24 +136,55 @@ function auditSave(x) {
         Array.isArray(q.ids) && q.ids.length === allocationList.length,
         "Formato incompleto",
       );
+      if (q.candidate) {
+        check(
+          !rival &&
+            q.format === 0 &&
+            feeder[q.type] &&
+            q.ids[2] === q.candidate &&
+            q.ids
+              .slice(0, 2)
+              .every((id) => professional(id, x, e.date).cat === q.type) &&
+            JSON.stringify(q.sequence) ===
+              JSON.stringify(billingSequence(q.ids, { ...q, promotion: true })),
+          "Promoción incompatible",
+        );
+        if (played) {
+          const step = x.promotions?.[q.candidate]?.find(
+            (t) => t.event === e.id,
+          );
+          check(
+            step &&
+              step.to === e.type &&
+              step.date === e.date &&
+              step.vid === e.vid,
+            "Falta promoción realizada",
+          );
+          completed.add(e.id);
+        }
+      } else check(!q.sequence, "Orden de lidia inválido");
       for (const id of q.ids) {
+        const profile = professional(id, x, e.date);
         const k = id + ":" + e.date;
         check(
           known(P, id) &&
             !booked.has(k) &&
             (e.type === "Festival" ||
-              P[id].cat === e.type ||
+              (id === q.candidate
+                ? profile.cat === feeder[e.type]
+                : profile.cat === e.type) ||
               (!rival && e.type === "Corrida" && P[id].cat === "Leyenda")) &&
             !(signed && x.retired.includes(id)) &&
+            !(pending.get(id) < e.date && e.type !== "Festival") &&
             (P[id].cat !== "Leyenda" || DB.legends.includes(id)),
           "Profesional incompatible o doble contrato",
         );
         booked.add(k);
       }
       check(
-        q.ids.every((id, i) => order(q.ids)[i] === id) ||
+        q.ids.every((id, i) => order(q.ids, false, x, e.date)[i] === id) ||
           (!q.orderVersion &&
-            q.ids.every((id, i) => order(q.ids, true)[i] === id)),
+            q.ids.every((id, i) => order(q.ids, true, x, e.date)[i] === id)),
         "Orden profesional incompatible",
       );
       const lots = eventLots(e);
@@ -259,5 +328,17 @@ function auditSave(x) {
       cash += a.cash;
     }
     check(same(cash, s.cash), "Saldo agregado incorrecto");
+  }
+  for (const [id, steps] of Object.entries(x.promotions ?? {})) {
+    for (const step of steps)
+      check(
+        completed.has(step.event) &&
+          [...x.archive, x].some((s) =>
+            s.events.some(
+              (e) => e.id === step.event && e.contract?.candidate === id,
+            ),
+          ),
+        "Ascenso sin festejo",
+      );
   }
 }

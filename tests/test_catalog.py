@@ -43,7 +43,9 @@ class DocumentaryAudit(unittest.TestCase):
         ids=MARKET['legends']
         self.assertEqual(len(ids),29)
         self.assertEqual(len(set(ids)),29)
-        self.assertEqual([i for i in ids if people[i]['cat']!='Leyenda'],['p0-81'])
+        self.assertEqual([i for i in ids if people[i]['cat']!='Leyenda'],[])
+        self.assertEqual(people['p0-81']['name'],'Uceda Leal')
+        self.assertEqual(people['p0-81']['cat'],'Corrida')
         for i in ids:
             self.assertEqual(sum(p['name']==people[i]['name'] for p in MARKET['p']),1)
             self.assertNotIn('birth', people[i])
@@ -51,3 +53,16 @@ class DocumentaryAudit(unittest.TestCase):
             'José Tomás','El Juli','Enrique Ponce','César Rincón','Espartaco',
             'Joselito (José Miguel Arroyo)','Juan José Padilla','Francisco Rivera Ordóñez',
             'Javier Conde','El Fundi','Juan Mora'])
+
+    def test_cantera(self):
+        people = MARKET['p']
+        new = [p for p in people if p['cat'] == 'Novillada sin picar']
+        links = [p for p in people if 'canteraRank' in p]
+        self.assertEqual(len(new), 35)
+        self.assertEqual(sorted([p['rank'] for p in new] + [p['canteraRank'] for p in links]), list(range(1,40)))
+        self.assertEqual({p['id'] for p in links}, {'p1-70','p1-104','p1-111','p1-112'})
+        self.assertTrue(all(p['cat']=='Novillada picada' for p in links))
+        for p in new + links:
+            self.assertEqual(sum(q['name']==p['name'] for q in people), 1)
+        self.assertTrue(all(p['id'].startswith('sp-') and not p.get('fiction') for p in new))
+        self.assertIn('Frascuelo', [p['name'] for p in people if p['id'] in MARKET['legends']])
