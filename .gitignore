@@ -1,0 +1,13 @@
+*.xlsx
+*.xls
+*.xlsm
+*.pdf
+*.save.json
+.env
+node_modules/
+__pycache__/
+.playwright/
+test-results/
+data/raw/
+*.private.json
+.venv/
