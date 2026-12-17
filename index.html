@@ -1158,7 +1158,8 @@ const types = [
 const fmt = ["Terna", "Mano a mano", "Encerrona", "Cuatro espadas"];
 const count = [3, 2, 1, 4];
 const reses = [2, 2, 2, 2];
-const key = "taurino-manager-08";
+const stableKey = "taurino-manager-08";
+const key = "taurino-manager-dev-010";
 let S = null,
   tab = "Despacho",
   draft = null,
@@ -1474,11 +1475,11 @@ function professionals() {
     .join("")}</table></div></section>`;
 }
 function legends() {
-  return `<section><h2>Leyendas</h2><p class="warn">Candidatos y edades provisionales: no verificados documentalmente en esta entrega. Habilitación manual bajo tu responsabilidad de juego; solo festivales, no reapariciones.</p><label><input type="checkbox" ${S.legendOK ? "checked" : ""} onchange="S.legendOK=this.checked;save();render()"> Habilitar candidatos provisionales</label><table><tr><th>Nombre</th><th>Nacimiento provisional</th><th>Referencia 1ª</th></tr>${DB.p
+  return `<section><h2>Leyendas</h2><p class="warn">${DB.reviewedLegends ? "Solo se admiten fichas verificadas para festivales. La edad se comprueba en la fecha del festejo." : "Candidatos y edades provisionales sin verificar. Habilitación manual solo para festivales."}</p><label><input type="checkbox" ${S.legendOK ? "checked" : ""} onchange="S.legendOK=this.checked;save();render()"> Habilitar leyendas</label><table><tr><th>Nombre</th><th>Nacimiento</th><th>Referencia 1ª</th></tr>${DB.p
     .filter((p) => p.cat === "Leyenda")
     .map(
       (p) =>
-        `<tr><td>${esc(p.name)}</td><td>${p.birth}</td><td>${euro(fee(p, { cat: 1 }, 2, "Festival"))}</td></tr>`,
+        `<tr><td>${esc(p.name)}</td><td>${esc(p.birth)} ${p.verified ? "verificado" : "provisional"}</td><td>${euro(fee(p, { cat: 1 }, 2, "Festival"))}</td></tr>`,
     )
     .join("")}</table></section>`;
 }
@@ -1662,6 +1663,14 @@ function active(p) {
 function eligible(p, t, date) {
   if (!active(p)) return false;
   if (p.cat === "Leyenda") {
+    if (
+      DB.reviewedLegends &&
+      (!p.verified ||
+        !p.alive ||
+        !["retirado", "excepcional"].includes(p.status))
+    )
+      return false;
+    if (!calendarDate(p.birth) || date < p.birth) return false;
     let age =
       Number(date.slice(0, 4)) -
       Number(p.birth.slice(0, 4)) -
@@ -2007,6 +2016,228 @@ function settleRivals(date) {
   }
 }
 
+// src/audit.js
+// Reconstrucción independiente del estado global S. No revalorizar cachés históricos.
+function auditSave(x) {
+  function check(condition, reason) {
+    if (!condition) throw Error(reason);
+  }
+  const money = (n) =>
+    Number.isFinite(n) && n >= 0 && n <= Number.MAX_SAFE_INTEGER;
+  const same = (a, b) =>
+    Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < 0.005;
+  const known = (table, id) =>
+    typeof id === "string" && Object.hasOwn(table, id);
+  const own = new Set(x.venues);
+  const balances = new Map();
+  let initial = 0;
+  for (const id of own) {
+    const n = x.accounts[id].initial;
+    check(known(V, id) && money(n) && n > 0, "Presupuesto inválido");
+    balances.set(id, n);
+    initial += n;
+  }
+  check(
+    same(initial, x.initial) &&
+      x.startYear + x.archive.length === x.year &&
+      Number.isInteger(x.startYear),
+    "Temporadas o capital inicial incoherentes",
+  );
+  check(
+    x.retired.every((id) => known(P, id)),
+    "Retirado desconocido",
+  );
+  for (const [i, s] of [...x.archive, x].entries()) {
+    const current = s === x;
+    const date = current ? x.date : day(s.year, 12, 31);
+    const inYear = (d) => calendarDate(d) && d.startsWith(s.year + "-");
+    check(s.year === x.startYear + i && inYear(date), "Año inválido");
+    const booked = new Set(),
+      dates = new Set(),
+      inventory = new Map(),
+      reserved = new Map(),
+      results = new Map();
+    function event(e, rival) {
+      const slot = e.vid + ":" + e.date;
+      check(
+        known(V, e.vid) &&
+          own.has(e.vid) !== rival &&
+          inYear(e.date) &&
+          !dates.has(slot) &&
+          e.id === (rival ? "r:" : "") + slot &&
+          types.includes(e.type),
+        "Fecha o plaza incompatible",
+      );
+      dates.add(slot);
+      const played = e.status === "Celebrado";
+      const signed = e.status === "Firmado";
+      check(
+        Boolean(e.result) === played &&
+          (rival || Boolean(e.contract) === (signed || played)),
+        "Estado de contrato incompatible",
+      );
+      if (!played && !signed) {
+        check(
+          !rival && ["Pendiente", "No celebrado"].includes(e.status),
+          "Estado inválido",
+        );
+        return;
+      }
+      check(
+        played ? e.date <= date : current && e.date >= date,
+        "Contrato fuera de fecha",
+      );
+      const q = rival ? e : e.contract;
+      const total = rival ? 6 : resCount(q);
+      const allocationList = rival ? [2, 2, 2] : allocation(q);
+      check(
+        Array.isArray(q.ids) && q.ids.length === allocationList.length,
+        "Formato incompleto",
+      );
+      for (const id of q.ids) {
+        const k = id + ":" + e.date;
+        check(
+          known(P, id) &&
+            !booked.has(k) &&
+            (e.type === "Festival" || P[id].cat === e.type) &&
+            !(signed && x.retired.includes(id)),
+          "Profesional incompatible o doble contrato",
+        );
+        booked.add(k);
+      }
+      const lots = eventLots(e);
+      check(
+        Array.isArray(lots) &&
+          lots.length &&
+          lots[0].gid === q.gid &&
+          new Set(lots.map((l) => l.gid)).size === lots.length,
+        "Lotes incoherentes",
+      );
+      let animals = 0,
+        cattleCost = 0;
+      for (const l of lots) {
+        const g = G[l.gid];
+        check(
+          known(G, l.gid) &&
+            herdOK(g, e.type) &&
+            Number.isInteger(l.res) &&
+            l.res > 0,
+          "Ganadería incompatible",
+        );
+        const used = (inventory.get(l.gid) || 0) + l.res;
+        check(used <= stock(g), "Inventario excedido");
+        inventory.set(l.gid, used);
+        animals += l.res;
+        cattleCost += lot(g, V[e.vid], l.res);
+      }
+      check(animals === total, "Número de reses incorrecto");
+      if (played)
+        check(
+          Array.isArray(e.result.lines) &&
+            e.result.lines.length === q.ids.length &&
+            e.result.lines.every(
+              (l, j) =>
+                l.id === q.ids[j] &&
+                Array.isArray(l.per) &&
+                l.per.length === allocationList[j],
+            ),
+          "Resultados incompletos",
+        );
+      if (rival) return;
+      check(
+        q.type === e.type &&
+          Number.isInteger(q.format) &&
+          fmt[q.format] &&
+          q.res === total &&
+          money(q.price) &&
+          q.price >= 1 &&
+          q.price <= 300 &&
+          q.feeLines.length === q.ids.length,
+        "Formato o precio incorrecto",
+      );
+      let cost = cattleCost;
+      for (const [j, l] of q.feeLines.entries()) {
+        check(
+          l.id === q.ids[j] &&
+            l.res === allocationList[j] &&
+            money(l.fee) &&
+            l.fee > 0,
+          "Honorarios incoherentes",
+        );
+        cost += l.fee;
+      }
+      check(
+        same(q.cost, cost) &&
+          Number.isInteger(q.attendance) &&
+          q.attendance >= 0 &&
+          q.attendance <= V[e.vid].cap &&
+          same(q.income, q.price * q.attendance) &&
+          same(q.profit, q.income - cost),
+        "Coste o previsión incoherente",
+      );
+      if (signed) reserved.set(e.vid, (reserved.get(e.vid) || 0) + cost);
+      else {
+        const r = e.result;
+        check(
+          Number.isInteger(r.attendance) &&
+            r.attendance >= 0 &&
+            r.attendance <= V[e.vid].cap &&
+            same(r.income, r.attendance * q.price) &&
+            same(r.profit, r.income - cost),
+          "Liquidación incoherente",
+        );
+        balances.set(e.vid, balances.get(e.vid) + r.profit);
+        results.set(slot, e);
+      }
+    }
+    for (const e of s.events) event(e, false);
+    for (const e of s.rivals) event(e, true);
+    const announced = new Set(s.rivals.map((e) => e.id)),
+      queue = new Set();
+    for (const e of s.rivalQueue ?? []) {
+      check(
+        known(V, e.vid) &&
+          !own.has(e.vid) &&
+          inYear(e.date) &&
+          calendarDate(e.announce) &&
+          e.announce <= e.date &&
+          e.id === "r:" + e.vid + ":" + e.date &&
+          !queue.has(e.id) &&
+          types.includes(e.type) &&
+          ["Programado", "Firmado", "No celebrado"].includes(e.status) &&
+          announced.has(e.id) === (e.status === "Firmado"),
+        "Agenda rival incoherente",
+      );
+      queue.add(e.id);
+    }
+    for (const entry of s.journal ?? []) {
+      const e = results.get(entry.event);
+      check(
+        e &&
+          e.date === entry.date &&
+          e.vid === entry.vid &&
+          same(entry.profit, e.result.profit),
+        "Diario incoherente",
+      );
+      results.delete(entry.event);
+    }
+    check(Object.keys(s.accounts).length === own.size, "Cuenta ajena");
+    let cash = 0;
+    for (const id of own) {
+      const a = s.accounts[id];
+      check(
+        money(a.cash) &&
+          same(a.initial, x.accounts[id].initial) &&
+          same(a.cash, balances.get(id)) &&
+          a.cash + 0.005 >= (reserved.get(id) || 0),
+        "Caja o compromisos incoherentes",
+      );
+      cash += a.cash;
+    }
+    check(same(cash, s.cash), "Saldo agregado incorrecto");
+  }
+}
+
 // src/storage.js
 function save() {
   try {
@@ -2025,48 +2256,6 @@ function exportGame() {
   a.download = `TaurinoManager-${S.year}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
-}
-function validBase(x) {
-  return (
-    x &&
-    x.version === 8 &&
-    x.accounts &&
-    Array.isArray(x.venues) &&
-    x.venues.every(
-      (i) =>
-        x.accounts[i] &&
-        Number.isFinite(x.accounts[i].cash) &&
-        Number.isFinite(x.accounts[i].initial),
-    ) &&
-    Math.abs(
-      Object.values(x.accounts).reduce((a, b) => a + b.cash, 0) - x.cash,
-    ) < 0.01 &&
-    Number.isFinite(x.cash) &&
-    Number.isFinite(x.initial) &&
-    Array.isArray(x.venues) &&
-    x.venues.length &&
-    x.venues.every((i) => V[i]) &&
-    Array.isArray(x.events) &&
-    Array.isArray(x.rivals) &&
-    Array.isArray(x.archive) &&
-    Array.isArray(x.retired) &&
-    x.mult &&
-    x.stats &&
-    x.events.every(
-      (e) =>
-        V[e.vid] &&
-        typeof e.date === "string" &&
-        ["Pendiente", "Firmado", "Celebrado", "No celebrado"].includes(
-          e.status,
-        ) &&
-        (!e.contract ||
-          (G[e.contract.gid] &&
-            Array.isArray(e.contract.ids) &&
-            e.contract.ids.every((i) => P[i]) &&
-            Number.isFinite(e.contract.cost) &&
-            e.contract.cost >= 0)),
-    )
-  );
 }
 async function importGame(f) {
   if (!f) return;
@@ -2094,96 +2283,42 @@ async function importGame(f) {
     notify("Importación rechazada: " + e.message);
   }
 }
-// Keep legacy saves importable. New optional fields are checked for invalid references.
 function validSave(x) {
-  if (!validBase(x)) return false;
-  if (
-    !calendarDate(x.date) ||
-    Number(x.date.slice(0, 4)) !== x.year ||
-    !Array.isArray(x.journal) ||
-    new Set(x.venues).size !== x.venues.length ||
-    new Set(x.events.map((e) => e.id)).size !== x.events.length
-  )
-    return false;
-  if (
-    x.events.some(
-      (e) =>
-        !x.venues.includes(e.vid) ||
-        !calendarDate(e.date) ||
-        e.id !== e.vid + ":" + e.date ||
-        Boolean(e.contract) !== ["Firmado", "Celebrado"].includes(e.status) ||
-        (e.status === "Celebrado" && !Number.isFinite(e.result?.profit)) ||
-        (e.contract &&
-          (!Array.isArray(e.contract.feeLines) ||
-            e.contract.feeLines.some(
-              (l) =>
-                !Object.hasOwn(P, l.id) ||
-                !Number.isInteger(l.res) ||
-                l.res < 1 ||
-                l.res > 8,
-            ) ||
-            new Set(e.contract.ids).size !== e.contract.ids.length ||
-            !Number.isFinite(e.contract.price) ||
-            e.contract.lots?.some(
-              (l) =>
-                !Object.hasOwn(G, l.gid) ||
-                !Number.isInteger(l.res) ||
-                l.res < 1 ||
-                l.res > 8,
-            ))),
-    )
-  )
-    return false;
-  if (
-    x.rivals.some(
-      (e) =>
-        !Object.hasOwn(V, e.vid) ||
-        !Array.isArray(e.ids) ||
-        !e.ids.every((id) => Object.hasOwn(P, id)) ||
-        !Object.hasOwn(G, e.gid) ||
-        !calendarDate(e.date) ||
-        e.lots?.some(
-          (l) =>
-            !Object.hasOwn(G, l.gid) ||
-            !Number.isInteger(l.res) ||
-            l.res < 1 ||
-            l.res > 6,
-        ) ||
-        !["Firmado", "Celebrado"].includes(e.status),
-    )
-  )
-    return false;
-  if (
-    x.rivalQueue !== undefined &&
-    (!Array.isArray(x.rivalQueue) ||
-      x.rivalQueue.some(
-        (e) =>
-          !Object.hasOwn(V, e.vid) ||
-          !calendarDate(e.date) ||
-          !calendarDate(e.announce) ||
-          !["Programado", "Firmado", "No celebrado"].includes(e.status),
-      ))
-  )
-    return false;
-  if (
-    x.plans !== undefined &&
-    (typeof x.plans !== "object" ||
+  try {
+    if (
+      !x ||
+      x.version !== 8 ||
+      !Array.isArray(x.venues) ||
+      !x.venues.length ||
+      new Set(x.venues).size !== x.venues.length ||
+      !Array.isArray(x.archive) ||
+      !Array.isArray(x.journal) ||
+      !Array.isArray(x.retired) ||
+      !x.stats ||
+      !x.mult ||
       !x.plans ||
-      Object.values(x.plans).some(
-        (d) =>
-          !d ||
-          !Array.isArray(d.ids) ||
-          !d.ids.every((id) => !id || P[id]) ||
-          !types.includes(d.type) ||
-          !Number.isInteger(d.format) ||
-          !fmt[d.format] ||
-          !Number.isFinite(d.price) ||
-          !Array.isArray(d.lots) ||
-          d.lots.some((l) => l.gid && !G[l.gid]),
-      ))
-  )
+      typeof x.plans !== "object" ||
+      Array.isArray(x.plans)
+    )
+      return false;
+    auditSave(x);
+    return Object.entries(x.plans).every(
+      ([id, d]) =>
+        id === d.id &&
+        x.events.some((e) => e.id === id) &&
+        Array.isArray(d.ids) &&
+        d.ids.every((i) => !i || Object.hasOwn(P, i)) &&
+        types.includes(d.type) &&
+        Number.isInteger(d.format) &&
+        fmt[d.format] &&
+        Number.isFinite(d.price) &&
+        Array.isArray(d.lots) &&
+        d.lots.every((l) => !l.gid || Object.hasOwn(G, l.gid)),
+    );
+  } catch (error) {
+    console.warn(error.message);
     return false;
-  return true;
+  }
 }
 
 function calendarDate(value) {
@@ -3947,7 +4082,8 @@ function commitFair(silent = false) {
 
 // src/boot.js
 try {
-  const saved = localStorage.getItem(key);
+  // La partida estable queda como copia original de solo lectura.
+  const saved = localStorage.getItem(key) ?? localStorage.getItem(stableKey);
   if (saved) {
     const x = migrate(JSON.parse(saved));
     if (!validSave(x)) throw Error("Partida incompatible");

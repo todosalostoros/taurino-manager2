@@ -69,7 +69,7 @@ class Game(unittest.TestCase):
     def test_migration(self):
         js = self.js
         js("""startFair();const old=structuredClone(S);old.version=7;delete old.journal;delete old.plans;
-        localStorage.setItem(key,JSON.stringify(old))""")
+        localStorage.removeItem(key);localStorage.setItem(stableKey,JSON.stringify(old))""")
         self.page.reload()
         self.assertEqual(js('[S.version,S.journal.length]'),[8,0])
         js("""async()=>{const bad=structuredClone(S);bad.events[0].status='Firmado';
@@ -124,3 +124,54 @@ class Game(unittest.TestCase):
         js('startFair()')
         self.page.evaluate('async data=>await importGame(new Blob([data]))', data)
         self.assertEqual(js('JSON.stringify(S)'),before)
+
+    def test_isolated_migration(self):
+        original = self.js("""()=>{
+            startFair();prepareFair(true);commitFair(true);
+            const old={...S,version:7};
+            localStorage.setItem(stableKey,JSON.stringify(old));
+            localStorage.removeItem(key);
+            return localStorage.getItem(stableKey);
+        }""")
+        self.page.reload()
+        self.assertEqual(self.js('S.version'),8)
+        self.js('play(S.events[0].id)')
+        self.page.reload()
+        self.assertEqual(self.js('S.journal.length'),1)
+        self.assertEqual(self.js('localStorage.getItem(stableKey)'), original)
+
+    def test_reject_inconsistent_saves(self):
+        invalid = self.js("""async()=>{
+          startFair(); prepareFair(true); commitFair(true);
+          const before=JSON.stringify(S), saved=localStorage.getItem(key);
+          const cases={
+            budget:x=>{x.accounts[madrid].cash=x.cash=1},
+            overspend:x=>{x.accounts[madrid].initial=x.initial=x.accounts[madrid].cash=x.cash=1},
+            date:x=>{x.events[0].date='2027-02-30'},
+            professional:x=>{x.events[0].contract.ids[0]='missing'},
+            type:x=>{x.events[0].type='Festival'},
+            fee:x=>{x.events[0].contract.feeLines[0].fee++},
+            lot:x=>{x.events[0].contract.lots[0].res++},
+            stock:x=>{
+              const g=DB.g.find(g=>g.kind==='toros' && stock(g)<6);
+              const q=x.events.find(e=>e.type==='Corrida').contract;
+              const delta=lot(g,V[madrid],6)-lot(G[q.gid],V[madrid],6);
+              q.gid=g.id;q.lots=[{gid:g.id,res:6}];q.cost+=delta;q.profit-=delta;
+            },
+            duplicate:x=>{
+              const e=x.events[0], q=e.contract;
+              const v=DB.v.find(v=>v.id!==madrid);
+              x.rivals.push({id:'r:'+v.id+':'+e.date,vid:v.id,date:e.date,type:e.type,
+                status:'Firmado',ids:q.ids,gid:q.gid,lots:q.lots});
+            }
+          };
+          const failed=[];
+          for(const [name,mutate] of Object.entries(cases)){
+            const x=JSON.parse(before);mutate(x);
+            if(validSave(x)) failed.push(name);
+            await importGame(new Blob([JSON.stringify(x)]));
+            if(JSON.stringify(S)!==before || localStorage.getItem(key)!==saved) failed.push('cambio: '+name);
+          }
+          return failed;
+        }""")
+        self.assertEqual(invalid, [])

@@ -11,7 +11,8 @@ const types = [
 const fmt = ["Terna", "Mano a mano", "Encerrona", "Cuatro espadas"];
 const count = [3, 2, 1, 4];
 const reses = [2, 2, 2, 2];
-const key = "taurino-manager-08";
+const stableKey = "taurino-manager-08";
+const key = "taurino-manager-dev-010";
 let S = null,
   tab = "Despacho",
   draft = null,
@@ -327,11 +328,11 @@ function professionals() {
     .join("")}</table></div></section>`;
 }
 function legends() {
-  return `<section><h2>Leyendas</h2><p class="warn">Candidatos y edades provisionales: no verificados documentalmente en esta entrega. Habilitación manual bajo tu responsabilidad de juego; solo festivales, no reapariciones.</p><label><input type="checkbox" ${S.legendOK ? "checked" : ""} onchange="S.legendOK=this.checked;save();render()"> Habilitar candidatos provisionales</label><table><tr><th>Nombre</th><th>Nacimiento provisional</th><th>Referencia 1ª</th></tr>${DB.p
+  return `<section><h2>Leyendas</h2><p class="warn">${DB.reviewedLegends ? "Solo se admiten fichas verificadas para festivales. La edad se comprueba en la fecha del festejo." : "Candidatos y edades provisionales sin verificar. Habilitación manual solo para festivales."}</p><label><input type="checkbox" ${S.legendOK ? "checked" : ""} onchange="S.legendOK=this.checked;save();render()"> Habilitar leyendas</label><table><tr><th>Nombre</th><th>Nacimiento</th><th>Referencia 1ª</th></tr>${DB.p
     .filter((p) => p.cat === "Leyenda")
     .map(
       (p) =>
-        `<tr><td>${esc(p.name)}</td><td>${p.birth}</td><td>${euro(fee(p, { cat: 1 }, 2, "Festival"))}</td></tr>`,
+        `<tr><td>${esc(p.name)}</td><td>${esc(p.birth)} ${p.verified ? "verificado" : "provisional"}</td><td>${euro(fee(p, { cat: 1 }, 2, "Festival"))}</td></tr>`,
     )
     .join("")}</table></section>`;
 }

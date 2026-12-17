@@ -1,5 +1,6 @@
 try {
-  const saved = localStorage.getItem(key);
+  // La partida estable queda como copia original de solo lectura.
+  const saved = localStorage.getItem(key) ?? localStorage.getItem(stableKey);
   if (saved) {
     const x = migrate(JSON.parse(saved));
     if (!validSave(x)) throw Error("Partida incompatible");

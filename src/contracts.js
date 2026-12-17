@@ -18,6 +18,14 @@ function active(p) {
 function eligible(p, t, date) {
   if (!active(p)) return false;
   if (p.cat === "Leyenda") {
+    if (
+      DB.reviewedLegends &&
+      (!p.verified ||
+        !p.alive ||
+        !["retirado", "excepcional"].includes(p.status))
+    )
+      return false;
+    if (!calendarDate(p.birth) || date < p.birth) return false;
     let age =
       Number(date.slice(0, 4)) -
       Number(p.birth.slice(0, 4)) -
