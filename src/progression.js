@@ -21,7 +21,11 @@ const feeder = {
   "Novillada picada": "Novillada sin picar",
 };
 function peopleNow() {
-  return DB.p.map((p) => professional(p.id));
+  const prior = (DB.legacyProfessionals || []).filter(p =>
+    S?.promotions?.[p.id] || S?.stats?.[p.id] ||
+    S?.events?.some(e => e.contract?.ids.includes(p.id) || S.plans?.[e.id]?.ids.includes(p.id))
+  );
+  return DB.p.concat(prior).map((p) => professional(p.id));
 }
 function promotionName(type) {
   return type === "Corrida" ? "Alternativa" : "Debut con picadores";

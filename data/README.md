@@ -4,7 +4,7 @@ Auditoría inicial de los archivos del proyecto:
 - escalafones_investigacion.xlsx: 11 hojas, sin Leyendas, con más columnas en matadores y plazas.
 - escalafones.xlsx: 9 hojas, base estadística original.
 No sustituir automáticamente un libro por otro: comparar columnas y valores y reconciliar fuentes por ID estable. Conservar fechas de feria aportadas por el director.
-El director aportó los resultados de la auditoría directa del Excel corregido. Se aplicaron 18 alternativas, 15 confirmaciones y las reglas de 22 plazas. En v0.10.1, legends contiene 28 referencias a p (l0–l27). Uceda Leal conserva p0-81 solo como matador activo. Las figuras son atemporales. Las edades del libro no tienen efecto en el motor.
+El director aportó los resultados de la auditoría directa del Excel corregido. Se aplicaron 18 alternativas, 15 confirmaciones y las reglas de 22 plazas. En v0.10.1, legends contiene 29 referencias a p (l0–l28). Uceda Leal conserva p0-81 solo como matador activo. Las figuras son atemporales. Las edades del libro no tienen efecto en el motor.
 Los originales y los registros adicionales no se publican en este repositorio público hasta acordar el alcance de publicación. La aplicación existente contiene datos embebidos.
 
 ## Procedimiento privado reproducible
@@ -85,6 +85,15 @@ git status --short
 Revisa `conflicts` y `review` antes de abrir `data/raw/index.private.html`. La compilación privada usa `data/raw/market.private.json` y no modifica index.html. Conserva los informes previos fuera del repositorio si necesitas comparar ejecuciones, porque se sustituyen al volver a importar. No compartas los libros, el informe, el mapa, el catálogo ni el HTML privado. La CI solo usa libros sintéticos generados en un directorio temporal.
 
 
-## Pendiente en v0.10.1
+## Cantera de v0.10.1
 
-El nuevo libro de novilleros sin picadores no estaba disponible. Las 18 fichas f0–f17 conservan su indicación de ficción. Para importar la hoja cuando esté disponible, inspeccionar los encabezados y usar un mapa de grupo p con la constante cat igual a Novillada sin picar y los campos name y rank documentados. Asignar IDs propios verificados sin reutilizar las fichas ficticias de partidas anteriores. No se ha supuesto ningún nombre, puesto, recuento o fecha de la nueva hoja.
+Desde la raíz, con las dependencias de desarrollo instaladas y el Excel fuera del repositorio, ejecutar
+
+```sh
+python tools/cantera.py /ruta/privada/escalafones_investigacion_vcorrecta.xlsx
+python tools/build.py
+python tools/build.py --check
+python -m unittest discover -s tests -v
+```
+
+La hoja «escalafon novilleros sin caball» aporta número y nombre. Se conserva la grafía del libro y se deriva el ID del nombre, independiente del puesto. Un cambio de nombre requiere revisión. Los recuentos y fechas ausentes quedan vacíos. Álvaro Castillo, Alejandro González, Antonio Santana y Roberto Cordero figuran también con picadores y actuaciones registradas. Ante la coincidencia se conserva la ficha con picadores y el puesto de cantera en canteraRank. Si fueran homónimos se necesitará identificación adicional. Las 18 fichas ficticias de legacyProfessionals permiten recuperar compromisos anteriores sin reutilizar sus identificadores. Leyendas incorpora a Frascuelo y excluye a Uceda Leal.

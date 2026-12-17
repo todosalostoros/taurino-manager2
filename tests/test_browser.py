@@ -320,13 +320,16 @@ class Game(unittest.TestCase):
             self.assertGreater(data[0][-1],other[-1])
 
     def test_promotions(self):
-        for kind in ['Corrida','Novillada picada']:
+        for kind in ['Corrida','Novillada picada','legacy']:
             with self.subTest(kind=kind):
                 result=self.page.evaluate("""kind=>{
+                  const legacy=kind==='legacy';
+                  if(legacy) kind='Novillada picada';
                   const venueId=venue('Las Ventas').id;
                   fresh('isidro','2027-01-01',[venueId],10000000);
                   const e=S.events[0],before=JSON.stringify(DB);
-                  const id=DB.p.find(p=>p.cat===feeder[kind] && active(p) &&
+                  if(peopleNow().some(p=>p.fiction)) return 'ficticio activo';
+                  const id=legacy?'f0':DB.p.find(p=>p.cat===feeder[kind] && active(p) &&
                     !busy(p.id,e.date) && !promotionConflict(p.id,e)).id;
                   const teammates=order(DB.p.filter(p=>p.cat===kind &&active(p)&&!busy(p.id,e.date)).slice(0,2).map(p=>p.id));
                   const d={...draftFor(e),type:kind,promotion:true,ids:[...teammates,id],
@@ -338,6 +341,10 @@ class Game(unittest.TestCase):
                   if(!sign(other,true) || !validate(d,e))return 'conflicto previo';
                   cancel(later.id);
                   if(!sign(d,true) || professional(id).cat!==prev || !validSave(S))return 'firma '+validate(d,e);
+                  if(legacy){
+                    const saved=JSON.parse(JSON.stringify(S));
+                    if(!validSave(saved)||!peopleNow().some(p=>p.id===id && p.fiction))return 'partida anterior';
+                  }
                   if(!validate(other,later))return 'conflicto posterior';
                   if(kind==='Corrida' && e.contract.sequence[0]!==id)return 'lidia';
                   play(e.id);
@@ -350,7 +357,7 @@ class Game(unittest.TestCase):
                 }""",kind)
                 self.assertIs(result,True)
                 self.page.reload()
-                self.assertEqual(self.js('professional(Object.keys(S.promotions)[0]).cat'),kind)
+                self.assertEqual(self.js('professional(Object.keys(S.promotions)[0]).cat'),'Novillada picada' if kind=='legacy' else kind)
 
     def test_counters_and_blocked_advance(self):
         js=self.js

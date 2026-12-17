@@ -1,4 +1,4 @@
-const P = Object.fromEntries(DB.p.map((p) => [p.id, p])),
+const P = Object.fromEntries(DB.p.concat(DB.legacyProfessionals || []).map((p) => [p.id, p])),
   G = Object.fromEntries(DB.g.map((g) => [g.id, g])),
   V = Object.fromEntries(DB.v.map((v) => [v.id, v]));
 const types = [

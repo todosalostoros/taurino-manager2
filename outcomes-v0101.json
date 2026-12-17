@@ -36,12 +36,12 @@
     "plaza": "Las Ventas",
     "tipo": "Novillada sin picar",
     "actuaciones": 10000,
-    "silencios": 10336,
-    "ovaciones": 6277,
-    "vueltas": 1496,
-    "una": 1788,
-    "dos": 103,
-    "hombros": 177
+    "silencios": 10402,
+    "ovaciones": 6336,
+    "vueltas": 1490,
+    "una": 1673,
+    "dos": 99,
+    "hombros": 165
   },
   {
     "plaza": "Real Maestranza de Caballería de Sevilla",
@@ -80,12 +80,12 @@
     "plaza": "Real Maestranza de Caballería de Sevilla",
     "tipo": "Novillada sin picar",
     "actuaciones": 10000,
-    "silencios": 9270,
-    "ovaciones": 5615,
-    "vueltas": 1234,
-    "una": 3423,
-    "dos": 458,
-    "hombros": 87
+    "silencios": 9398,
+    "ovaciones": 5709,
+    "vueltas": 1274,
+    "una": 3192,
+    "dos": 427,
+    "hombros": 73
   },
   {
     "plaza": "Bilbao",
@@ -124,12 +124,12 @@
     "plaza": "Bilbao",
     "tipo": "Novillada sin picar",
     "actuaciones": 10000,
-    "silencios": 9270,
-    "ovaciones": 5615,
-    "vueltas": 1234,
-    "una": 3423,
-    "dos": 458,
-    "hombros": 745
+    "silencios": 9398,
+    "ovaciones": 5709,
+    "vueltas": 1274,
+    "una": 3192,
+    "dos": 427,
+    "hombros": 674
   },
   {
     "plaza": "Ávila",
@@ -168,11 +168,11 @@
     "plaza": "Ávila",
     "tipo": "Novillada sin picar",
     "actuaciones": 10000,
-    "silencios": 8689,
-    "ovaciones": 5272,
-    "vueltas": 1214,
-    "una": 3995,
-    "dos": 830,
-    "hombros": 1189
+    "silencios": 8864,
+    "ovaciones": 5367,
+    "vueltas": 1259,
+    "una": 3720,
+    "dos": 790,
+    "hombros": 1082
   }
 ]
