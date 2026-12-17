@@ -20,7 +20,7 @@ Las pruebas cubren firma atómica, celebración única, inventario, tesorería, 
 
 El calendario reserva fechas exactas, recurrencias y Pascua. El resto del volumen histórico se distribuye entre días libres de las ventanas, sin repetir fechas ni desbordar sus límites. Madrid conserva la distribución virtual de San Isidro del 8 de mayo al 6 de junio con tres descansos y admite citas en el tramo posterior del 7 al 14 de junio en la temporada completa. El 2 de mayo, Beneficencia, In Memoriam e Hispanidad tienen preferencia dentro del cupo virtual. Las recurrencias semanales se combinan con los ciclos y la Pascua por fecha única.
 
-El catálogo de 29 candidatos apunta a 28 fichas de leyenda y al registro activo de Uceda Leal. En legends.js la respuesta a cada cartel es determinista. Las primas se incluyen en el coste y el acuerdo se vincula a fecha, plaza, composición, honorarios y lotes. La firma colectiva también valida el acuerdo. Los asistentes automáticos no negocian en nombre del usuario. Los parámetros de interés y la referencia de rendimiento de las leyendas son ficticios y no representan un escalafón histórico.
+El catálogo de 29 candidatos apunta a 29 fichas de leyenda, incluida la de Frascuelo. Uceda Leal solo figura en el mercado activo. En legends.js la respuesta a cada cartel es determinista. Las primas se incluyen en el coste y el acuerdo se vincula a fecha, plaza, composición, honorarios y lotes. La firma colectiva también valida el acuerdo. Los asistentes automáticos no negocian en nombre del usuario. Los parámetros de interés y la referencia de rendimiento de las leyendas son ficticios y no representan un escalafón histórico.
 
 ## Regresión de cinco temporadas anterior a la corrección de ventanas
 

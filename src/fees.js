@@ -97,6 +97,15 @@ const MIN26 = {
   festRejSin: { 1: [5323, 3728, 3135, 2556], 2: [7712, 5386, 4539, 3745] },
 };
 function feeGroup(p) {
+  if (p.virtual) {
+    const step = S.promotions[p.id].at(-1);
+    const previous =
+      step.date.slice(0, 4) < String(S.year)
+        ? S.archive.at(-1)?.stats?.[p.id]?.categoryActs || 0
+        : 0;
+    const n = Math.max(previous, (S.stats[p.id]?.categoryActs || 0) + 1);
+    return n >= 37 ? "A" : n >= 13 ? "B" : "C";
+  }
   let prev =
       S?.year === S?.startYear
         ? p.acts || 0

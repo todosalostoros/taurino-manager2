@@ -149,10 +149,11 @@ function rivalBook(e, state) {
   state.booked.set(e.date, set);
   let rankTarget = v.cat === 1 ? 12 : v.cat === 2 ? 36 : 78,
     catIndex = Math.min(3, Math.max(1, v.cat)) - 1;
-  let pool = DB.p
+  let pool = peopleNow()
     .filter(
       (p) =>
         p.cat === e.type &&
+        !pendingPromotion(p.id, e.date) &&
         active(p) &&
         !set.has(p.id) &&
         !(p.cat === "Corrida" && p.rank <= 5 && v.cat >= 3) &&
@@ -342,7 +343,9 @@ function competitors() {
         .filter((e) => ["Pendiente", "Firmado"].includes(e.status))
         .map((e) => ({
           ...e,
-          ids: e.contract?.ids || [],
+          type: effectiveType(e),
+          draft: !e.contract && S.plans[e.id],
+          ids: e.contract?.ids || S.plans[e.id]?.ids.filter(Boolean) || [],
           gid: e.contract?.gid,
           owner: "Mi empresa",
         })),
@@ -368,13 +371,26 @@ function competitors() {
       "Sigue las contrataciones ajenas y decide cuándo reservar tus propios carteles.",
       "AGENDA DEL CIRCUITO",
     ) +
-    `<div class="kpis">${kpi("Festejos ajenos anunciados", S.rivals.filter((e) => e.status === "Firmado").length, "Compromisos ya reservados")}${kpi("Pendientes de anuncio", queuedRivals().length, "Programación virtual sin reserva")}${kpi("Festejos ajenos celebrados", S.rivals.filter((e) => e.status === "Celebrado").length, "Alimentan el escalafón")}${kpi("No celebrados", (S.rivalQueue || []).filter((e) => e.status === "No celebrado").length, "Sin mercado suficiente")}</div><section><div class="bar"><label>Avanzar a <input type="date" id="advanceTo" min="${S.date}" max="${S.year}-12-31" value="${S.date}"></label><button onclick="advanceDate()">Avanzar fecha</button><button class="alt" onclick="advanceWeek()">+ 7 días</button><select onchange="circuitFilter=this.value;render()">${["Todos", "Competidor", "Mi empresa"].map((x) => `<option ${x === circuitFilter ? "selected" : ""}>${x}</option>`).join("")}</select><select onchange="agendaStatus=this.value;render()">${["Todos", "Anunciados", "Pendientes"].map((x) => `<option ${x === agendaStatus ? "selected" : ""}>${x}</option>`).join("")}</select><input placeholder="Plaza, país, torero o hierro" value="${esc(circuitSearch)}" onchange="circuitSearch=this.value;render()"></div><p class="sub">${rows.length} fechas visibles. Los empresarios anuncian con antelación diferente según plaza y feria. Los carteles son virtuales, no reales.</p><div class="scroll"><table><tr><th>Fecha</th><th>Plaza / ciclo</th><th>Estado</th><th>Tipo</th><th>Cartel</th><th>Ganadería</th></tr>${rows.map((e) => `<tr><td>${dateLabel(e.date)}</td><td><b>${esc(V[e.vid].name)}</b><br><small>${esc(V[e.vid].country)} · ${esc(e.cycle || "")}</small></td><td><span class="pill ${e.status === "Firmado" ? "good" : "caution"}">${e.status === "Firmado" ? "Anunciado" : "Por anunciar"}</span><br><small>${e.owner}${e.status === "Programado" ? " · desde " + dateLabel(e.retryAt || e.announce) : ""}</small></td><td>${esc(e.type)}</td><td>${e.ids.map((i) => esc(P[i].name)).join(" · ") || "Sin contratar"}</td><td>${e.contract || e.gid ? esc(herdNames(e.contract || e)) : "—"}</td></tr>`).join("") || '<tr><td colspan="6">No hay fechas con esos filtros.</td></tr>'}</table></div></section>`
+    `<div class="kpis">${kpi("Festejos ajenos anunciados", S.rivals.filter((e) => e.status === "Firmado").length, "Compromisos ya reservados")}${kpi("Pendientes de anuncio", queuedRivals().length, "Programación virtual sin reserva")}${kpi("Festejos ajenos celebrados", S.rivals.filter((e) => e.status === "Celebrado").length, "Alimentan el escalafón")}${kpi("No celebrados", (S.rivalQueue || []).filter((e) => e.status === "No celebrado").length, "Sin mercado suficiente")}</div><section><div class="bar"><label>Avanzar a <input type="date" id="advanceTo" min="${S.date}" max="${S.year}-12-31" value="${S.date}"></label><button onclick="advanceDate()">Avanzar fecha</button><button class="alt" onclick="advanceWeek()">+ 7 días</button><select onchange="circuitFilter=this.value;render()">${["Todos", "Competidor", "Mi empresa"].map((x) => `<option ${x === circuitFilter ? "selected" : ""}>${x}</option>`).join("")}</select><select onchange="agendaStatus=this.value;render()">${["Todos", "Anunciados", "Pendientes"].map((x) => `<option ${x === agendaStatus ? "selected" : ""}>${x}</option>`).join("")}</select><input placeholder="Plaza, país, torero o hierro" value="${esc(circuitSearch)}" onchange="circuitSearch=this.value;render()"></div><p class="sub">${rows.length} fechas visibles. Los empresarios anuncian con antelación diferente según plaza y feria. Los carteles son virtuales, no reales.</p><div class="scroll"><table><tr><th>Fecha</th><th>Plaza / ciclo</th><th>Estado</th><th>Tipo</th><th>Cartel</th><th>Ganadería</th></tr>${
+      rows
+        .map(
+          (e) =>
+            `<tr><td>${dateLabel(e.date)}</td><td><b>${esc(V[e.vid].name)}</b><br><small>${esc(V[e.vid].country)} · ${esc(e.cycle || "")}</small></td><td><span class="pill ${e.status === "Firmado" ? "good" : "caution"}">${e.status === "Firmado" ? "Anunciado" : e.draft ? "Borrador" : "Por anunciar"}</span><br><small>${e.owner}${e.status === "Programado" ? " · desde " + dateLabel(e.retryAt || e.announce) : ""}</small></td><td>${esc(e.type)}${e.contract?.candidate || e.draft?.promotion ? " · " + promotionName(e.type) : ""}</td><td>${e.ids.map((i) => esc(P[i].name)).join(" · ") || "Sin contratar"}</td><td>${
+              e.contract || e.gid
+                ? esc(herdNames(e.contract || e))
+                : e.draft
+                  ? lotsOf(e.draft)
+                      .map((l) => esc(G[l.gid]?.name))
+                      .join(" + ")
+                  : "—"
+            }</td></tr>`,
+        )
+        .join("") ||
+      '<tr><td colspan="6">No hay fechas con esos filtros.</td></tr>'
+    }</table></div></section>`
   );
 }
 let agendaStatus = "Todos";
 function advanceWeek() {
-  let d = add(S.date, 7),
-    end = day(S.year, 12, 31);
-  $("advanceTo").value = d > end ? end : d;
-  advanceDate();
+  advanceBy("week");
 }

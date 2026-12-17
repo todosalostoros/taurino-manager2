@@ -37,7 +37,7 @@ function busy(pid, date, except) {
   );
 }
 function options(d, e) {
-  return DB.p.filter(
+  return peopleNow().filter(
     (p) => eligible(p, d.type, e.date) && !busy(p.id, e.date, e.id),
   );
 }
@@ -67,15 +67,19 @@ function validate(d, e) {
     return "Formato o precio inválido";
   if (
     d.ids.length !== allocation(d).length ||
-    d.ids.some((i) => !i || !P[i]) ||
+    Array.from(d.ids).some((i) => !i || !P[i]) ||
     new Set(d.ids).size !== d.ids.length ||
     d.ids.filter(Boolean).length !== allocation(d).length
   )
     return "Completa todos los espadas sin repetir";
-  if (
-    d.ids.some((i) => !eligible(P[i], d.type, e.date) || busy(i, e.date, e.id))
-  )
+  if (d.ids.some((i) => !allowedInSlot(i, d, e, d.ids.indexOf(i))))
     return "Profesional no elegible o contratado ese día";
+  if (d.promotion) {
+    if (promotionConflict(d.ids[2], e))
+      return "Hay un contrato posterior incompatible con el cambio de categoría";
+    if (d.type === "Corrida" && order(d.ids)[0] !== d.ids[0])
+      return "El padrino debe tener mayor antigüedad que el testigo";
+  }
   let ls = lotsOf(d);
   if (
     !ls.length ||
@@ -106,6 +110,7 @@ function sign(d, silent = false) {
     return false;
   }
   let q = quote(d, e);
+  e.initialType ??= e.type;
   e.contract = q;
   e.type = d.type;
   e.status = "Firmado";
@@ -124,18 +129,19 @@ const formerlyUndated = new Set(
     167, 170, 171,
   ].map((n) => "p0-" + n),
 );
-function order(ids, legacy = false) {
+function order(ids, legacy = false, game = S, before = "9999-12-31") {
+  const person = (id) => professional(id, game, before);
   const alternative = (id) =>
-    legacy && formerlyUndated.has(id) ? null : P[id].date;
+    legacy && formerlyUndated.has(id) ? null : person(id).date;
   let out = [...ids],
     m = out
-      .filter((id) => P[id].cat === "Corrida")
+      .filter((id) => person(id).cat === "Corrida")
       .sort((a, b) => {
         let x = alternative(a),
           y = alternative(b);
         return x && y ? x.localeCompare(y) : x ? -1 : y ? 1 : 0;
       });
-  return out.map((id) => (P[id].cat === "Corrida" ? m.shift() : id));
+  return out.map((id) => (person(id).cat === "Corrida" ? m.shift() : id));
 }
 function stock(g) {
   let n = Math.max(0, Number(g.res) || 0);
@@ -194,6 +200,10 @@ function recordHerd(q, lines) {
     { gid: q.gid, res: q.feeLines.reduce((a, l) => a + l.res, 0) },
   ];
   let outcomes = lines.flatMap((l) => l.per);
+  if (q.sequence) {
+    const left = new Map(lines.map((l) => [l.id, [...l.per]]));
+    outcomes = q.sequence.map((id) => left.get(id).shift());
+  }
   let offset = 0;
   for (let l of ls) {
     let st = (S.herdStats[l.gid] ??= { acts: 0, res: 0, ears: 0, tails: 0 });
@@ -209,5 +219,6 @@ function recordHerd(q, lines) {
 function confirmMadrid(e, ids) {
   if (V[e.vid].name !== "Las Ventas" || e.type !== "Corrida") return;
   S.confirmed ??= {};
-  for (let id of ids) if (P[id].confirm === false) S.confirmed[id] = true;
+  for (let id of ids)
+    if (professional(id).confirm === false) S.confirmed[id] = true;
 }

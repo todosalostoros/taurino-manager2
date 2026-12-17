@@ -3,6 +3,7 @@ function makeEvent(v, date, type, cycle) {
     id: `${v.id}:${date}`,
     vid: v.id,
     date,
+    initialType: type,
     type,
     cycle,
     status: "Pendiente",
@@ -12,6 +13,7 @@ function fresh(mode, date, venues, cash) {
   let year = Number(date.slice(0, 4));
   S = {
     version: 8,
+    promotions: {},
     plans: {},
     journal: [],
     mode,
@@ -45,13 +47,9 @@ function fresh(mode, date, venues, cash) {
   tab = "Despacho";
   render();
 }
-function nextYear() {
+function nextYear(additions = []) {
   if (S.events.some((e) => e.status === "Firmado"))
     return notify("Liquida los contratos pendientes.");
-  if (S.mode === "isidro")
-    return notify(
-      "Escenario de una feria. Consulta el escalafón o inicia otra partida.",
-    );
   if (S.mode === "career" && S.year >= S.startYear + 4)
     return notify("Carrera de cinco temporadas completada.");
   if (
@@ -61,6 +59,8 @@ function nextYear() {
   )
     return;
   advanceCircuit(day(S.year, 12, 31));
+  for (const e of S.events)
+    if (e.status === "Pendiente") e.status = "No celebrado";
   S.archive.push({
     year: S.year,
     journal: S.journal || [],
@@ -76,6 +76,17 @@ function nextYear() {
   S.journal = [];
   boardKey = "";
   cycleFilter = "";
+  for (const id of new Set(additions)) {
+    if (!Object.hasOwn(V, id) || S.venues.includes(id)) continue;
+    const initial = budget(V[id], 10000000);
+    S.venues.push(id);
+    S.accounts[id] = { initial, cash: initial, joined: S.year + 1 };
+    S.initial += initial;
+    S.cash += initial;
+  }
+  S.news = "";
+  tab = "Despacho";
+  draft = null;
   S.year++;
   S.date = day(S.year, 1, 1);
   S.stats = {};
@@ -85,57 +96,83 @@ function nextYear() {
   save();
   render();
 }
+function trophyOdds(p, v, g, form) {
+  const fame = 1 - Math.min(1, (p.cat === "Leyenda" ? 10 : p.rank) / 100);
+  const level =
+    {
+      Corrida: 1,
+      "Novillada picada": 0.88,
+      "Novillada sin picar": 0.76,
+      Rejones: 1.08,
+    }[p.cat] || 1;
+  const madrid = v.name === "Las Ventas";
+  const audience = madrid ? 0.36 : v.cat === 1 ? 0.72 : v.cat === 2 ? 0.9 : 1;
+  const chance = clamp(
+    (0.16 + 0.21 * fame + 0.0005 * (g?.res || 0)) *
+      level *
+      audience *
+      clamp(form ** 0.4, 0.78, 1.22),
+    0.02,
+    0.58,
+  );
+  return {
+    chance,
+    double: chance * (madrid ? 0.045 : v.cat === 1 ? 0.115 : 0.18),
+  };
+}
+function shoulders(v, ears) {
+  return (
+    ears >= (v.name === "Real Maestranza de Caballería de Sevilla" ? 3 : 2)
+  );
+}
 function scoreEvent(q, v) {
-  let lines = [];
-  // Mismo orden de reses que recordHerd, también en duelos y concursos.
+  const lines = q.feeLines.map((l) => ({ id: l.id, ear: 0, tail: 0, per: [] }));
   const animals = q.lots?.flatMap((l) => Array(l.res).fill(l.gid)) || [];
-  let position = 0;
-  for (let l of q.feeLines) {
-    let p = P[l.id],
-      ear = 0,
-      tail = 0,
-      per = [];
-    for (let j = 0; j < l.res; j++) {
-      let prob = clamp(
-          0.23 +
-            (1 - Math.min(1, (p.cat === "Leyenda" ? 10 : p.rank) / 100)) *
-              0.22 +
-            (G[animals[position++] ?? q.gid]?.res || 0) * 0.0004 -
-            (v.cat === 1 ? 0.13 : 0),
-          0.08,
-          0.72,
-        ),
-        x = Math.random(),
-        r = x < prob * 0.22 ? 2 : x < prob ? 1 : 0;
-      ear += r;
-      let t = r === 2 && v.cat > 1 && Math.random() < 0.035;
-      tail += t ? 1 : 0;
-      per.push(
-        t
-          ? "2 orejas y rabo"
-          : r === 2
-            ? "2 orejas"
-            : r === 1
-              ? "Oreja"
-              : Math.random() < 0.45
+  const sequence =
+    q.sequence || q.feeLines.flatMap((l) => Array(l.res).fill(l.id));
+  for (const [j, id] of sequence.entries()) {
+    const l = lines.find((x) => x.id === id),
+      p = professional(id);
+    const { chance, double } = trophyOdds(
+      p,
+      v,
+      G[animals[j] ?? q.gid],
+      S.mult[id] || 1,
+    );
+    const x = Math.random(),
+      r = x < double ? 2 : x < chance ? 1 : 0;
+    const tail = r === 2 && v.cat > 1 && Math.random() < 0.035;
+    l.ear += r;
+    l.tail += Number(tail);
+    const applause = (x - chance) / (1 - chance);
+    l.per.push(
+      tail
+        ? "2 orejas y rabo"
+        : r === 2
+          ? "2 orejas"
+          : r
+            ? "Oreja"
+            : applause < 0.08
+              ? "Vuelta"
+              : applause < 0.43
                 ? "Ovación"
                 : "Silencio",
-      );
-    }
-    let st = S.stats[p.id] || { acts: 0, ears: 0, tails: 0, doors: 0 };
+    );
+  }
+  for (const { id, ear, tail } of lines) {
+    const st = (S.stats[id] ??= { acts: 0, ears: 0, tails: 0, doors: 0 });
     st.acts++;
+    if (professional(id).virtual) st.categoryActs = (st.categoryActs || 0) + 1;
     st.byCat ??= [0, 0, 0, 0];
     st.byCat[v.cat - 1] = (st.byCat[v.cat - 1] || 0) + 1;
     st.ears += ear;
     st.tails += tail;
-    st.doors += ear >= (v.cat === 1 ? 2 : 3) ? 1 : 0;
-    S.stats[p.id] = st;
-    S.mult[p.id] = clamp(
-      (S.mult[p.id] || 1) * (1 + clamp((ear - 1) * 0.025, -0.025, 0.075)),
+    st.doors += Number(shoulders(v, ear));
+    S.mult[id] = clamp(
+      (S.mult[id] || 1) * (1 + clamp((ear - 1) * 0.025, -0.025, 0.075)),
       0.65,
       2.2,
     );
-    lines.push({ id: p.id, ear, tail, per });
   }
   return lines;
 }

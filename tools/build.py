@@ -5,8 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
-MODULES = """legacy legends contracts season audit storage calendar demand desk circuit
-settlement fees schedule settings fair boot""".split()
+MODULES = """legacy progression legends contracts season audit storage calendar demand desk circuit
+settlement fees schedule settings fair timeline boot""".split()
 
 
 def read(path):
