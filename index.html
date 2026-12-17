@@ -3806,7 +3806,7 @@ cycleSlots = function (v, n, y) {
   if (v.name === "Las Ventas") return madridSlots(y, false);
   let m = CAL_SOURCE[v.name];
   if (!m) return previousSlots(v, n, y);
-  if (m.audited) return documentedSlots(m, y);
+  if (m.audited) return documentedSlots(m, y, v.acts);
   let out = new Map();
   let ranges = m.ranges || [];
   for (let md of m.exact) {
@@ -3825,7 +3825,10 @@ cycleSlots = function (v, n, y) {
       if (!out.has(d) && !candidates.some((x) => x.date === d))
         candidates.push({ date: d, cycle: c[0], source: "intervalo" });
   }
-  // Spread across available dates, never spill beyond a documented range.
+  return distribute(out, candidates, n);
+};
+
+function distribute(out, candidates, n) {
   let need = Math.min(Math.max(0, n - out.size), candidates.length);
   for (let i = 0; i < need; i++) {
     let j =
@@ -3836,7 +3839,7 @@ cycleSlots = function (v, n, y) {
     out.set(x.date, x);
   }
   return [...out.values()].sort((a, b) => a.date.localeCompare(b.date));
-};
+}
 
 // Computus gregoriano de Meeus/Jones/Butcher.
 function easterSunday(y) {
@@ -3852,14 +3855,17 @@ function easterSunday(y) {
 }
 
 // Las reglas documentales prevalecen sobre el volumen histórico.
-function documentedSlots(rule, y, madrid = false) {
-  const slots = new Map();
+function documentedSlots(rule, y, target, fair = null, preferred = []) {
+  // Contar una sola vez los domingos que ya forman parte de San Isidro.
+  const madrid = fair !== null;
+  const slots = new Map(fair);
+  const optional = new Map();
   function put(date, cycle, source) {
     slots.set(date, { date, cycle, source });
   }
   for (const [label, weekday, start, end] of rule.weekly) {
     for (let d = y + "-" + start; d <= y + "-" + end; d = add(d, 1)) {
-      if (new Date(d + "T12:00:00Z").getUTCDay() === weekday)
+      if (!slots.has(d) && new Date(d + "T12:00:00Z").getUTCDay() === weekday)
         put(
           d,
           madrid ? (d < y + "-05-08" ? "Primavera" : "Verano") : label,
@@ -3867,17 +3873,39 @@ function documentedSlots(rule, y, madrid = false) {
         );
     }
   }
-  for (const [label, start, end] of rule.ranges) {
-    for (let d = y + "-" + start; d <= y + "-" + end; d = add(d, 1)) {
-      // El tramo reservado a las 27 tardes se incorpora en madridSlots.
-      if (madrid && label.startsWith("San Isidro") && d <= y + "-06-06")
-        continue;
-      put(d, label, "intervalo");
-    }
-  }
   for (const md of rule.exact) put(y + "-" + md, "Fecha documentada", "exacta");
   if (rule.easter) put(easterSunday(y), "Domingo de Resurrección", "Pascua");
-  return [...slots.values()].sort((a, b) => a.date.localeCompare(b.date));
+
+  for (const [label, start, end] of rule.ranges) {
+    for (let d = y + "-" + start; d <= y + "-" + end; d = add(d, 1)) {
+      // Mantener también los descansos del escenario específico.
+      if (madrid && label.startsWith("San Isidro") && d <= y + "-06-06")
+        continue;
+      const fixed = slots.get(d);
+      if (fixed) {
+        if (fixed.source === "semanal") fixed.cycle = label;
+      } else {
+        optional.set(d, {
+          date: d,
+          cycle: label,
+          source: "intervalo · distribución virtual",
+        });
+      }
+    }
+  }
+  // Preferencias del calendario virtual, siempre dentro del cupo y de la ventana.
+  for (const md of preferred) {
+    if (slots.size >= target) break;
+    const d = y + "-" + md;
+    if (optional.has(d)) {
+      slots.set(d, optional.get(d));
+      optional.delete(d);
+    }
+  }
+  const candidates = [...optional.values()].sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
+  return distribute(slots, candidates, target);
 }
 
 // src/demand.js
@@ -4862,14 +4890,21 @@ function madridSlots(y, isidro = false) {
       source: "intervalo · distribución virtual",
     });
   if (!isidro) {
-    for (const slot of documentedSlots(CAL_SOURCE["Las Ventas"], y, true)) {
+    const special = {
+      "06-10": "Beneficencia",
+      "06-13": "In Memoriam",
+      "10-12": "Hispanidad",
+    };
+    const slots = documentedSlots(
+      CAL_SOURCE["Las Ventas"],
+      y,
+      venue("Las Ventas").acts,
+      out,
+      ["05-02", ...Object.keys(special)],
+    );
+    for (const slot of slots) {
       if (out.has(slot.date)) continue;
       const md = slot.date.slice(5);
-      const special = {
-        "06-10": "Beneficencia",
-        "06-13": "In Memoriam",
-        "10-12": "Hispanidad",
-      };
       slot.cycle =
         special[md] ||
         (slot.cycle.startsWith("San Isidro")

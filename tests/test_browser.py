@@ -216,10 +216,36 @@ class Game(unittest.TestCase):
             self.assertEqual(len(set(fair)),27)
             self.assertTrue(set(fair)<=days('05-08','06-14'))
             rules['Las Ventas']=days('03-01','10-12',6)|days('05-01','05-03')|set(fair)|days('06-07','06-14')|days('10-01','10-12')
-            for name,expected in rules.items():
+            required = {
+                'Las Ventas':days('03-01','10-12',6)|set(fair),
+                names[1]:{easter}|days('05-10','05-31',6),
+            }
+            volumes = {'Las Ventas':59, names[1]:25, 'Colmenar Viejo':4,
+                       'Jerez de la Frontera':3, 'Badajoz (Nueva Plaza de)':2, 'León':1}
+            for name,allowed in rules.items():
                 with self.subTest(year=year,venue=name):
-                    self.assertEqual(own[name],sorted(expected))
-                    self.assertEqual(rivals[name],sorted(expected))
+                    actual = own[name]
+                    self.assertEqual(actual, rivals[name])
+                    self.assertEqual(actual, sorted(set(actual)))
+                    self.assertEqual(len(actual),volumes.get(name,len(allowed)))
+                    self.assertTrue(required.get(name,set()) <= set(actual) <= allowed)
+                    if name=='Las Ventas':
+                        for window in (days('05-01','05-03'),days('06-07','06-14'),days('10-01','10-12')):
+                            self.assertTrue(set(actual) & window)
+                    if name==names[1]:
+                        self.assertTrue(set(actual) & days('04-05','04-26'))
+                        self.assertTrue(set(actual) & days('09-24','09-27'))
+
+    def test_window_priority(self):
+        actual=self.js("""()=>{
+          const rule={exact:['05-02','05-07'],weekly:[['Domingo',0,'05-01','05-09']],
+            ranges:[['A','05-01','05-05'],['B','05-04','05-07']]};
+          return [1,5,20].map(n=>documentedSlots(rule,2027,n).map(s=>s.date.slice(5)));
+        }""")
+        self.assertEqual(actual[0],['05-02','05-07','05-09'])
+        self.assertEqual(len(actual[1]),5)
+        self.assertTrue(set(actual[0])<=set(actual[1]))
+        self.assertEqual(actual[2],[f'05-{i:02}' for i in [1,2,3,4,5,6,7,9]])
 
     def test_timeless_contracts(self):
         js=self.js

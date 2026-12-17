@@ -80,14 +80,21 @@ function madridSlots(y, isidro = false) {
       source: "intervalo · distribución virtual",
     });
   if (!isidro) {
-    for (const slot of documentedSlots(CAL_SOURCE["Las Ventas"], y, true)) {
+    const special = {
+      "06-10": "Beneficencia",
+      "06-13": "In Memoriam",
+      "10-12": "Hispanidad",
+    };
+    const slots = documentedSlots(
+      CAL_SOURCE["Las Ventas"],
+      y,
+      venue("Las Ventas").acts,
+      out,
+      ["05-02", ...Object.keys(special)],
+    );
+    for (const slot of slots) {
       if (out.has(slot.date)) continue;
       const md = slot.date.slice(5);
-      const special = {
-        "06-10": "Beneficencia",
-        "06-13": "In Memoriam",
-        "10-12": "Hispanidad",
-      };
       slot.cycle =
         special[md] ||
         (slot.cycle.startsWith("San Isidro")

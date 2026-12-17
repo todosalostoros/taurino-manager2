@@ -18,11 +18,13 @@ Las pruebas cubren firma atómica, celebración única, inventario, tesorería, 
 
 ## Calendarios y leyendas
 
-Las entradas auditadas de calendar.json se expanden directamente sin rellenar estadísticas. Madrid conserva la distribución virtual de San Isidro del 8 de mayo al 6 de junio con tres descansos y añade el tramo posterior del 7 al 14 de junio en la temporada completa. Las denominaciones de Beneficencia, In Memoriam e Hispanidad se mantienen como programación virtual. Las recurrencias semanales se combinan con los ciclos y la Pascua por fecha única.
+El calendario reserva fechas exactas, recurrencias y Pascua. El resto del volumen histórico se distribuye entre días libres de las ventanas, sin repetir fechas ni desbordar sus límites. Madrid conserva la distribución virtual de San Isidro del 8 de mayo al 6 de junio con tres descansos y admite citas en el tramo posterior del 7 al 14 de junio en la temporada completa. El 2 de mayo, Beneficencia, In Memoriam e Hispanidad tienen preferencia dentro del cupo virtual. Las recurrencias semanales se combinan con los ciclos y la Pascua por fecha única.
 
 El catálogo de 29 candidatos apunta a 28 fichas de leyenda y al registro activo de Uceda Leal. En legends.js la respuesta a cada cartel es determinista. Las primas se incluyen en el coste y el acuerdo se vincula a fecha, plaza, composición, honorarios y lotes. La firma colectiva también valida el acuerdo. Los asistentes automáticos no negocian en nombre del usuario. Los parámetros de interés y la referencia de rendimiento de las leyendas son ficticios y no representan un escalafón histórico.
 
-## Regresión de cinco temporadas
+## Regresión de cinco temporadas anterior a la corrección de ventanas
+
+La tabla y el JSON registran la referencia de ea617bb, cuando se ocupaban todos los días de feria. La simulación actual se consulta en el registro de GitHub Actions.
 
 Ejecutar `python tools/career.py` desde la raíz después de instalar las dependencias de desarrollo y Chromium. GitHub Actions lo ejecuta tras verificar el HTML y la batería de pruebas. El flujo solo tiene acceso de lectura. El script usa el HTML compilado, una semilla fija 2027, presupuestos iniciales por defecto y el asistente de borradores por orden de plaza. Firma cada conjunto completo disponible, liquida cronológicamente y avanza al 31 de diciembre. Rechaza dobles compromisos, inventario negativo, fallos de guardado y saldos incoherentes. Al terminar recarga 2031 con cuatro temporadas archivadas. El [registro por plaza](career-2027-2031.json) contiene costes, resultado, retorno, caja y volumen de la partida.
 
