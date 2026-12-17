@@ -10,3 +10,4 @@ __pycache__/
 test-results/
 data/raw/
 *.private.json
+.venv/

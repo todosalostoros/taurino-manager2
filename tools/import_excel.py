@@ -2,16 +2,17 @@
 import argparse
 import hashlib
 import json
-import unicodedata
+
 from datetime import date
 from pathlib import Path
 
 from openpyxl import load_workbook
 
 
-def normalize(value):
-    return ''.join(c for c in unicodedata.normalize('NFKD', str(value).casefold())
-                   if c.isalnum())
+if __package__:
+    from .catalog import consolidate, normalize
+else:
+    from catalog import consolidate, normalize
 
 
 def scalar(value):
@@ -79,7 +80,7 @@ def review(rows, people, name, age, key):
         matches = [p['id'] for p in people
                    if normalize(p['name']) == token or p['id'] in ids]
         ages = [r[age] for r in group]
-        yield {'name_key': token, 'matches': sorted(matches), 'ages': ages,
+        yield {'name_key': token, 'source_ids': sorted(ids), 'name': group[0][name], 'rows': len(group), 'matches': sorted(matches), 'ages': ages,
                'age_conflict': len({str(a) for a in ages if a is not None}) > 1,
                'eligible': None, 'enabled': False}
 
@@ -88,22 +89,43 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('previous', type=Path)
     parser.add_argument('current', type=Path)
+    parser.add_argument('--original', type=Path)
+    parser.add_argument('--config', type=Path)
+    parser.add_argument('--inspect', action='store_true')
     parser.add_argument('--id', default='ID')
-    parser.add_argument('--name', required=True)
-    parser.add_argument('--age', required=True)
+    parser.add_argument('--name')
+    parser.add_argument('--age')
     args = parser.parse_args()
     old, new = extract(args.previous), extract(args.current)
-    people = json.loads((Path(__file__).resolve().parents[1] /
-                         'data/market.json').read_text(encoding='utf-8'))['p']
-    report = {'previous': old, 'current': new,
+    books = {'previous': old, 'current': new}
+    if args.original:
+        books['original'] = extract(args.original)
+    if args.inspect:
+        for source, book in books.items():
+            for title, sheet in book['sheets'].items():
+                print(source, title, len(sheet['rows']), sheet['columns'])
+        return
+    if not args.name or not args.age:
+        parser.error('Indica --name y --age o usa --inspect')
+    root = Path(__file__).resolve().parents[1]
+    base = json.loads((root / 'data/market.json').read_text(encoding='utf-8'))
+    config = json.loads(args.config.read_text(encoding='utf-8')) if args.config else {}
+    candidates = list(review(new['sheets']['Leyendas']['rows'], base['p'],
+                             args.name, args.age, args.id))
+    db, conflicts = consolidate(base, books, config, candidates)
+    report = {**books, 'config': config, 'conflicts': conflicts,
               'diff': compare(old['sheets'], new['sheets'], args.id),
-              'review': list(review(new['sheets']['Leyendas']['rows'], people,
-                                    args.name, args.age, args.id))}
-    out = Path('data/raw')
+              'review': db['legendCandidates']}
+    out = root / 'data/raw'
     out.mkdir(parents=True, exist_ok=True)
-    (out / 'audit.private.json').write_text(
-        json.dumps(report, sort_keys=True, ensure_ascii=False, indent=2, allow_nan=False)
-        + '\n', encoding='utf-8')
+    for label, obj in [('audit', report), ('market', db)]:
+        path = out / (label + '.private.json')
+        tmp = path.with_suffix('.tmp')
+        tmp.write_text(json.dumps(obj, sort_keys=True, ensure_ascii=False, indent=2,
+                                  allow_nan=False) + '\n', encoding='utf-8')
+        tmp.replace(path)
+    print('Catálogo privado', {k: len(db[k]) for k in ('p', 'g', 'v')},
+          'candidatos', len(candidates), 'conflictos', len(conflicts))
 
 
 if __name__ == '__main__':

@@ -21,4 +21,4 @@ python -m playwright install chromium
 python -m unittest discover -s tests -v
 ```
 
-Si hay un ejecutable `chromium` en PATH las pruebas lo prefieren y se puede omitir la instalación del navegador. La página se sirve en memoria con Playwright. [Auditoría y arquitectura](DEVELOPMENT.md) · [Importación privada](data/README.md)
+Si hay un ejecutable `chromium` en PATH las pruebas lo prefieren y se puede omitir la instalación del navegador. El flujo de GitHub Actions también ejecuta `python tools/career.py` para comprobar 2027–2031. La página se sirve en memoria con Playwright. [Auditoría y arquitectura](DEVELOPMENT.md) · [Importación privada](data/README.md)

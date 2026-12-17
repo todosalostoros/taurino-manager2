@@ -15,23 +15,23 @@ function active(p) {
     )
   );
 }
+function legendVerifiedFor(p, date) {
+  if (
+    DB.reviewedLegends &&
+    (!p.verified || !p.alive || !["retirado", "excepcional"].includes(p.status))
+  )
+    return false;
+  if (!calendarDate(p.birth) || date < p.birth) return false;
+  const age =
+    Number(date.slice(0, 4)) -
+    Number(p.birth.slice(0, 4)) -
+    (date.slice(5) < p.birth.slice(5) ? 1 : 0);
+  return age < 80;
+}
 function eligible(p, t, date) {
   if (!active(p)) return false;
-  if (p.cat === "Leyenda") {
-    if (
-      DB.reviewedLegends &&
-      (!p.verified ||
-        !p.alive ||
-        !["retirado", "excepcional"].includes(p.status))
-    )
-      return false;
-    if (!calendarDate(p.birth) || date < p.birth) return false;
-    let age =
-      Number(date.slice(0, 4)) -
-      Number(p.birth.slice(0, 4)) -
-      (date.slice(5) < p.birth.slice(5) ? 1 : 0);
-    return age < 80 && t === "Festival" && S.legendOK;
-  }
+  if (p.cat === "Leyenda")
+    return t === "Festival" && S.legendOK && legendVerifiedFor(p, date);
   return t === "Festival"
     ? [
         "Corrida",

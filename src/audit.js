@@ -10,6 +10,20 @@ function auditSave(x) {
   const known = (table, id) =>
     typeof id === "string" && Object.hasOwn(table, id);
   const own = new Set(x.venues);
+  const list = (a) => Array.isArray(a);
+  const record = (v) => v && typeof v === "object" && !list(v);
+  check(
+    record(x.mult) &&
+      Object.entries(x.mult).every(
+        ([id, n]) => known(P, id) && money(n) && n > 0,
+      ),
+    "Cotización inválida",
+  );
+  check(
+    !x.circuitThrough ||
+      (calendarDate(x.circuitThrough) && x.circuitThrough <= x.date),
+    "Fecha del circuito inválida",
+  );
   const balances = new Map();
   let initial = 0;
   for (const id of own) {
@@ -29,6 +43,15 @@ function auditSave(x) {
     "Retirado desconocido",
   );
   for (const [i, s] of [...x.archive, x].entries()) {
+    check(
+      list(s.events) &&
+        list(s.rivals) &&
+        (s.rivalQueue === undefined || list(s.rivalQueue)) &&
+        record(s.accounts) &&
+        record(s.stats) &&
+        Object.keys(s.stats).every((id) => known(P, id)),
+      "Estructura de temporada inválida",
+    );
     const current = s === x;
     const date = current ? x.date : day(s.year, 12, 31);
     const inYear = (d) => calendarDate(d) && d.startsWith(s.year + "-");
@@ -81,11 +104,16 @@ function auditSave(x) {
           known(P, id) &&
             !booked.has(k) &&
             (e.type === "Festival" || P[id].cat === e.type) &&
-            !(signed && x.retired.includes(id)),
+            !(signed && x.retired.includes(id)) &&
+            (P[id].cat !== "Leyenda" || legendVerifiedFor(P[id], e.date)),
           "Profesional incompatible o doble contrato",
         );
         booked.add(k);
       }
+      check(
+        q.ids.every((id, i) => order(q.ids)[i] === id),
+        "Orden profesional incompatible",
+      );
       const lots = eventLots(e);
       check(
         Array.isArray(lots) &&
@@ -133,6 +161,7 @@ function auditSave(x) {
           money(q.price) &&
           q.price >= 1 &&
           q.price <= 300 &&
+          list(q.feeLines) &&
           q.feeLines.length === q.ids.length,
         "Formato o precio incorrecto",
       );
@@ -191,6 +220,11 @@ function auditSave(x) {
       );
       queue.add(e.id);
     }
+    if (s.rivalQueue)
+      check(
+        [...announced].every((id) => queue.has(id)),
+        "Falta anuncio rival",
+      );
     for (const entry of s.journal ?? []) {
       const e = results.get(entry.event);
       check(
