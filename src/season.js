@@ -27,7 +27,6 @@ function fresh(mode, date, venues, cash) {
     stats: {},
     archive: [],
     retired: [],
-    legendOK: false,
     accounts: Object.fromEntries(
       venues.map((id) => [
         id,
@@ -99,7 +98,8 @@ function scoreEvent(q, v) {
     for (let j = 0; j < l.res; j++) {
       let prob = clamp(
           0.23 +
-            (1 - Math.min(1, p.rank / 100)) * 0.22 +
+            (1 - Math.min(1, (p.cat === "Leyenda" ? 10 : p.rank) / 100)) *
+              0.22 +
             (G[animals[position++] ?? q.gid]?.res || 0) * 0.0004 -
             (v.cat === 1 ? 0.13 : 0),
           0.08,

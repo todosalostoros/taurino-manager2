@@ -39,8 +39,7 @@ class PrivateBuild(unittest.TestCase):
             book.save(root / 'new.xlsx')
             spec = dict(sheet='Test', group='p', key='ID', ids={'test':'test-p'},
                         constants={'cat':'Corrida'}, fields={'name':'N','rank':'R','acts':'A'})
-            verified = dict(identity_verified=True, alive=True, status='retirado',
-                            birth='1950-06-01', evidence='test', rank=2)
+            verified = dict(identity_verified=True)
             from tools.catalog import normalize
             config = {'sheets':[dict(spec,source=t) for t in ('previous','current')],
                       'legends':{normalize(person['name']):dict(verified,id='blocked'),
@@ -50,7 +49,7 @@ class PrivateBuild(unittest.TestCase):
             def command(*args):
                 subprocess.run([sys.executable,*args], cwd=root, check=True, capture_output=True)
 
-            args = ('tools/import_excel.py','old.xlsx','new.xlsx','--name','N','--age','A','--config','config.json')
+            args = ('tools/import_excel.py','old.xlsx','new.xlsx','--name','N','--config','config.json')
             command(*args)
             market = root / 'data/raw/market.private.json'
             first = market.read_bytes()
@@ -71,7 +70,7 @@ class PrivateBuild(unittest.TestCase):
                 page.goto('http://localhost/')
                 self.assertEqual(page.evaluate("""()=>{
                   fresh('isidro','2027-01-01',[venue('Las Ventas').id],10000000);
-                  S.legendOK=true;
-                  return ['2030-05-31','2030-06-01'].map(d=>eligible(P['test-l'],'Festival',d));
-                }"""),[True,False])
+                  if(!DB.legends.includes("test-l")) throw Error("Falta candidato");
+                  return ['2027-01-01','2150-06-01'].map(d=>eligible(P['test-l'],'Festival',d));
+                }"""),[True,True])
                 browser.close()

@@ -43,7 +43,7 @@ class Game(unittest.TestCase):
         self.assertEqual(js('[commitFair(true).signed,reserved(),fairDrafts().length]'), [0,0,27])
         js('last.price=original')
         self.page.get_by_text('Firmar borradores', exact=True).first.click()
-        self.assertEqual(js('[S.events.filter(e=>e.contract).length,reserved()]'), [27,9147607])
+        self.assertEqual(js('[S.events.filter(e=>e.contract).length,reserved()]'), [27,9147997])
         self.page.reload()
         self.assertTrue(js('validSave(S) && S.events.length===27'))
         js('window.frozen=JSON.stringify(S.events.map(e=>e.contract)); for(const e of S.events){play(e.id);play(e.id)}')
@@ -175,3 +175,75 @@ class Game(unittest.TestCase):
           return failed;
         }""")
         self.assertEqual(invalid, [])
+
+    def test_calendar_audit(self):
+        from datetime import date, timedelta
+        for year, easter in enumerate(('03-28','04-16','04-01','04-21','04-13'),2027):
+            def days(start,end,weekday=None):
+                a,b=[date.fromisoformat(f'{year}-{md}') for md in (start,end)]
+                dates=[a+timedelta(days=i) for i in range((b-a).days+1)]
+                return {d.strftime('%m-%d') for d in dates if weekday is None or d.weekday()==weekday}
+            rules={
+                'Real Maestranza de Caballería de Sevilla':{easter}|days('04-05','04-26')|days('05-10','05-31',6)|days('09-24','09-27'),
+                'Bilbao':days('08-24','08-29'),
+                'El Puerto de Santa María':days('08-06','08-08')|days('08-13','08-15'),
+                'Murcia':days('09-10','09-15'),
+                'Algeciras':days('07-25','07-28'),
+                'Colmenar Viejo':days('08-30','09-04'),
+                'Olivenza':days('03-05','03-07'),
+                'Jerez de la Frontera':days('05-01','05-05'),
+                'Mérida':{'04-25','05-05'},'Aranjuez':{'05-15','09-05'},
+                'Badajoz (Nueva Plaza de)':days('06-20','06-25'),
+                'Palma de Mallorca':days('08-01','08-31',5),
+                'Plasencia':{'06-14','06-15'},'Toledo':{'06-10'},
+                'León':days('06-20','06-24'),'Melilla':{'09-05'},
+                'Segovia':{'06-24'},'Ávila':{'06-14','10-14'},
+                'San Martín de Valdeiglesias':days('09-07','09-09'),
+                'Sotillo de la Adrada':{'05-30','09-06','09-07','09-09'},
+                'Valdemorillo':days('02-05','02-07')
+            }
+            names=['Las Ventas',*rules]
+            own,rivals,fair=self.page.evaluate("""([year,names])=>{
+              const ids=names.map(n=>venue(n).id),date=year+'-01-01';
+              const collect=es=>Object.fromEntries(ids.map(id=>[V[id].name,
+                es.filter(e=>e.vid===id).map(e=>e.date.slice(5))]));
+              fresh('custom',date,ids,10000000);const own=collect(S.events);
+              fresh('custom',date,[venue('Valencia').id],10000000);const rival=collect(S.rivalQueue);
+              fresh('isidro',date,[madrid],10000000);
+              return [own,rival,S.events.map(e=>e.date.slice(5))];
+            }""",[year,names])
+            self.assertEqual(len(fair),27)
+            self.assertEqual(len(set(fair)),27)
+            self.assertTrue(set(fair)<=days('05-08','06-14'))
+            rules['Las Ventas']=days('03-01','10-12',6)|days('05-01','05-03')|set(fair)|days('06-07','06-14')|days('10-01','10-12')
+            for name,expected in rules.items():
+                with self.subTest(year=year,venue=name):
+                    self.assertEqual(own[name],sorted(expected))
+                    self.assertEqual(rivals[name],sorted(expected))
+
+    def test_timeless_contracts(self):
+        js=self.js
+        js("""fresh('custom','2027-01-01',[madrid,sotillo],10000000);
+          window.e=S.events.find(x=>x.vid===madrid && x.date==='2027-05-30');
+          window.u=venue('Las Ventas'); window.candidate=DB.p.find(p=>p.name==='Uceda Leal');
+          window.gid=DB.g.find(g=>g.kind==='toros' && stock(g)-used(g.id)>=12).id;
+          window.f={...draftFor(e),type:'Festival',format:2,ids:[candidate.id],gid};""")
+        self.assertTrue(js("DB.legends.includes(candidate.id) && sign(f,true)"))
+        self.assertTrue(js("""()=>{
+          const other=S.events.find(x=>x.vid===sotillo && x.date===e.date);
+          return busy(candidate.id,other.date,other.id) &&
+           !options({...f,type:'Corrida'},other).some(p=>p.id===candidate.id) &&
+           !sign({...f,id:other.id},true);
+        }"""))
+        js("""cancel(e.id); edit(e.id);draft={...f,type:'Corrida',premium:20};
+          draft.ids=[DB.legends.find(id=>P[id].cat==='Leyenda' &&
+             !response({...draft,ids:[id]},e))];render()""")
+        self.assertTrue(js("""DB.legends.some(id=>P[id].cat==='Leyenda' &&
+            response({...draft,ids:[id],premium:20},e).includes('rechaza'))"""))
+        self.assertFalse(js('sign(draft,true)'))
+        self.page.get_by_text('Negociar reaparición',exact=True).click()
+        self.assertTrue(js('!!draft.agreement && !validate(draft,e)'))
+        self.assertTrue(js('!!validate({...draft,premium:10},e)'))
+        self.assertTrue(js('sign(draft) && validSave(S)'))
+        self.page.reload()
+        self.assertTrue(js("S.events.some(e=>e.contract?.premium===20) && validSave(S)"))

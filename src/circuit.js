@@ -80,33 +80,26 @@ function madridSlots(y, isidro = false) {
       source: "intervalo · distribución virtual",
     });
   if (!isidro) {
-    for (let d = y + "-03-22"; d <= y + "-10-12"; d = add(d, 1)) {
-      if (new Date(d + "T12:00:00Z").getUTCDay() === 0 && !out.has(d))
-        out.set(d, {
-          date: d,
-          type: "Novillada picada",
-          cycle:
-            d < start ? "Primavera" : d < y + "-10-01" ? "Verano" : "Otoño",
-          source: "temporada virtual",
-        });
+    for (const slot of documentedSlots(CAL_SOURCE["Las Ventas"], y, true)) {
+      if (out.has(slot.date)) continue;
+      const md = slot.date.slice(5);
+      const special = {
+        "06-10": "Beneficencia",
+        "06-13": "In Memoriam",
+        "10-12": "Hispanidad",
+      };
+      slot.cycle =
+        special[md] ||
+        (slot.cycle.startsWith("San Isidro")
+          ? "Festejos posteriores"
+          : slot.cycle);
+      slot.type =
+        slot.source === "semanal" || ["05-03", "10-03"].includes(md)
+          ? "Novillada picada"
+          : "Corrida";
+      if (special[md]) slot.source = "intervalo · ciclo virtual";
+      out.set(slot.date, slot);
     }
-    for (let [md, t, c] of [
-      ["05-01", "Corrida", "Comunidad"],
-      ["05-02", "Corrida", "Comunidad"],
-      ["05-03", "Novillada picada", "Comunidad"],
-      ["06-10", "Corrida", "Beneficencia"],
-      ["06-13", "Corrida", "In Memoriam"],
-      ["10-01", "Corrida", "Otoño"],
-      ["10-02", "Corrida", "Otoño"],
-      ["10-03", "Novillada picada", "Otoño"],
-      ["10-12", "Corrida", "Hispanidad"],
-    ])
-      out.set(y + "-" + md, {
-        date: y + "-" + md,
-        type: t,
-        cycle: c,
-        source: "ciclo virtual",
-      });
   }
   return [...out.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -225,6 +218,7 @@ function rivalBook(e, state) {
   }
   for (let l of lots) state.gloads[l.gid] = (state.gloads[l.gid] || 0) + l.res;
   S.rivals.push({
+    orderVersion: 2,
     id: e.id,
     vid: e.vid,
     date: e.date,

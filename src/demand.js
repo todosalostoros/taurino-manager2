@@ -125,7 +125,12 @@ function quote(d, e) {
     feeLines = order(ids).map((id) => ({
       id,
       res: alloc[d.ids.indexOf(id)] || 0,
-      fee: fee(P[id], v, alloc[d.ids.indexOf(id)] || 0, d.type),
+      fee: Math.round(
+        fee(P[id], v, alloc[d.ids.indexOf(id)] || 0, d.type) *
+          (d.type === "Corrida" && P[id].cat === "Leyenda"
+            ? 1 + premium(d) / 100
+            : 1),
+      ),
     }));
   let cost =
       feeLines.reduce((a, l) => a + l.fee, 0) +
@@ -139,12 +144,14 @@ function quote(d, e) {
     income,
     profit: income - cost,
     price: d.price,
+    orderVersion: 2,
     ids: order(ids),
     gid: ls[0]?.gid || "",
     lots: ls.map((l) => ({ ...l })),
     format: d.format,
     type: d.type,
     feeLines,
+    ...(comeback(d) ? { premium: premium(d), agreement: d.agreement } : {}),
     breakEven: cost / (v.cap * f.price),
     forecast: f,
     lowProfit: f.low * f.price - cost,

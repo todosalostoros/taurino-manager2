@@ -4,7 +4,7 @@ Auditoría inicial de los archivos del proyecto:
 - escalafones_investigacion.xlsx: 11 hojas, sin Leyendas, con más columnas en matadores y plazas.
 - escalafones.xlsx: 9 hojas, base estadística original.
 No sustituir automáticamente un libro por otro: comparar columnas y valores y reconciliar fuentes por ID estable. Conservar fechas de feria aportadas por el director.
-La hoja Leyendas no aporta fecha de nacimiento exacta, estado vital ni situación profesional verificada. Detectar coincidencias con mercado activo y discrepancias de edad antes de habilitar. No convertir edad aproximada en fecha de nacimiento inventada.
+El director aportó los resultados de la auditoría directa del Excel corregido. Se aplicaron 18 alternativas, 15 confirmaciones y las reglas de 22 plazas. En market.json, legends contiene 29 referencias a p. Se conservan l0–l10, se añaden l11–l27 y se reutiliza p0-81 para Uceda Leal. Las figuras son atemporales. Las edades del libro no tienen efecto en el motor.
 Los originales y los registros adicionales no se publican en este repositorio público hasta acordar el alcance de publicación. La aplicación existente contiene datos embebidos.
 
 ## Procedimiento privado reproducible
@@ -42,9 +42,8 @@ Introduce los nombres exactos que imprimió el paso anterior. Para libros sin cl
 
 ```bash
 read -r -p 'Columna de nombre en Leyendas: ' nombre
-read -r -p 'Columna de edad en Leyendas: ' edad
 read -r -p 'Cabecera de ID común si existe: ' clave
-columnas=(--name "$nombre" --age "$edad" --id "$clave")
+columnas=(--name "$nombre" --id "$clave")
 python tools/import_excel.py "${libros[@]}" "${columnas[@]}"
 ```
 
@@ -72,7 +71,7 @@ Crea `data/raw/config.json`. El siguiente ejemplo ilustra la estructura con cabe
 - Añade una entrada por hoja y fuente en orden de prioridad. Las fuentes son `original`, `previous` y `current`. Para combinar dos versiones usa el mismo ID de motor en ambas. `key` identifica la columna de origen. Cuando no exista clave fiable, crea una columna de códigos persistentes en una copia privada tras verificar identidades. Nunca uses el número de fila o el puesto del escalafón. Un ID ya presente en el motor se puede usar directamente. Para las altas se exige `ids`. Conserva el mapa entre ejecuciones.
 - `fields` relaciona campos de motor con cabeceras exactas. `constants` solo se usa para atributos documentados comunes a toda la hoja. Los profesionales `p` requieren name, cat y rank. Las categorías son Corrida, Novillada picada, Novillada sin picar y Rejones. Se admiten acts, ears, date y confirm (booleano o vacío). Las ganaderías `g` requieren name, kind (toros o novillos) y res. Las plazas `v` requieren name, cat numérica, country, cap, capSource y acts. Para los históricos usa history.N con el índice documentado de la fila equivalente de market.json. No asignes índices desconocidos.
 - Cada ejecución reconstruye desde el catálogo público y los libros indicados. Mantén todas las fuentes previas y el mapa bajo custodia privada. Se rellenan huecos sin borrar datos por celdas vacías. Los valores anteriores tienen prioridad y las diferencias quedan en conflicts. El calendario corregido se conserva aparte. No se fusionan homónimos automáticamente.
-- Las leyendas van únicamente en `legends`. Usa como clave el `name_key` del informe y como valor un objeto con `id` de motor, `identity_verified` y `alive` ambos en true, `status` igual a retirado o excepcional, `birth` exacto AAAA-MM-DD y `evidence` con la referencia documental. Para altas nuevas también se necesita un `rank` entero positivo acreditado para el motor. Reutiliza el ID previo cuando corresponda. Si falta evidencia, omite la decisión. Un conflicto de nombre, edad o profesional activo impide el alta. El motor calcula la edad en cada fecha y excluye a partir del 80.º cumpleaños. La edad orientativa nunca genera un nacimiento. La comprobación de evidencia y alias es humana.
+- Para vincular una fila de Leyendas usa su name_key y un ID permanente dentro de legends en el mapa privado. Por ejemplo, `{"sheets":[],"legends":{"ucedaleal":{"id":"p0-81","identity_verified":true}}}`. Para una coincidencia activa se conserva el único ID y su categoría ordinaria. Un conflicto de identidad queda pendiente de revisión. No introduzcas edad, nacimiento ni un puesto de escalafón supuesto. Las filas sin decisión no cambian el catálogo ya auditado. La opción --age es solo para comparar columnas históricas en el informe privado.
 
 ### 4. Construir y comprobar la copia privada
 

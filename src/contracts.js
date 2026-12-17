@@ -15,23 +15,10 @@ function active(p) {
     )
   );
 }
-function legendVerifiedFor(p, date) {
-  if (
-    DB.reviewedLegends &&
-    (!p.verified || !p.alive || !["retirado", "excepcional"].includes(p.status))
-  )
-    return false;
-  if (!calendarDate(p.birth) || date < p.birth) return false;
-  const age =
-    Number(date.slice(0, 4)) -
-    Number(p.birth.slice(0, 4)) -
-    (date.slice(5) < p.birth.slice(5) ? 1 : 0);
-  return age < 80;
-}
 function eligible(p, t, date) {
   if (!active(p)) return false;
   if (p.cat === "Leyenda")
-    return t === "Festival" && S.legendOK && legendVerifiedFor(p, date);
+    return DB.legends.includes(p.id) && (t === "Festival" || t === "Corrida");
   return t === "Festival"
     ? [
         "Corrida",
@@ -106,6 +93,8 @@ function validate(d, e) {
   )
     return "Lotes insuficientes o incompatibles";
   let q = quote(d, e);
+  if (comeback(d) && !agreed(d, e, q.feeLines))
+    return "Negocia la reaparición antes de firmar";
   if (q.cost > available(e.vid)) return "Capital disponible insuficiente";
   return "";
 }
@@ -128,13 +117,22 @@ function sign(d, silent = false) {
   }
   return true;
 }
-function order(ids) {
+// En partidas anteriores estas alternativas eran desconocidas al firmar.
+const formerlyUndated = new Set(
+  [
+    144, 145, 146, 147, 152, 153, 154, 155, 156, 157, 159, 161, 163, 165, 166,
+    167, 170, 171,
+  ].map((n) => "p0-" + n),
+);
+function order(ids, legacy = false) {
+  const alternative = (id) =>
+    legacy && formerlyUndated.has(id) ? null : P[id].date;
   let out = [...ids],
     m = out
       .filter((id) => P[id].cat === "Corrida")
       .sort((a, b) => {
-        let x = P[a].date,
-          y = P[b].date;
+        let x = alternative(a),
+          y = alternative(b);
         return x && y ? x.localeCompare(y) : x ? -1 : y ? 1 : 0;
       });
   return out.map((id) => (P[id].cat === "Corrida" ? m.shift() : id));

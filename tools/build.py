@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
-MODULES = """legacy contracts season audit storage calendar demand desk circuit
+MODULES = """legacy legends contracts season audit storage calendar demand desk circuit
 settlement fees schedule settings fair boot""".split()
 
 
@@ -26,6 +26,9 @@ def build(private=False):
                 ids = [row['id'] for row in data[group]]
                 if len(set(ids)) != len(ids):
                     raise ValueError(f'ID duplicado en {group}')
+            legends=data['legends']
+            if len(legends)!=len(set(legends)) or not set(legends)<={p['id'] for p in data['p']}:
+                raise ValueError('Catálogo de leyendas incoherente')
         code.append(f'const {var} = {raw};')
     for name in MODULES:
         code.append(f'// src/{name}.js\n' + read(SRC / (name + '.js')).strip())

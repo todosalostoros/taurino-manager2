@@ -103,15 +103,19 @@ function auditSave(x) {
         check(
           known(P, id) &&
             !booked.has(k) &&
-            (e.type === "Festival" || P[id].cat === e.type) &&
+            (e.type === "Festival" ||
+              P[id].cat === e.type ||
+              (!rival && e.type === "Corrida" && P[id].cat === "Leyenda")) &&
             !(signed && x.retired.includes(id)) &&
-            (P[id].cat !== "Leyenda" || legendVerifiedFor(P[id], e.date)),
+            (P[id].cat !== "Leyenda" || DB.legends.includes(id)),
           "Profesional incompatible o doble contrato",
         );
         booked.add(k);
       }
       check(
-        q.ids.every((id, i) => order(q.ids)[i] === id),
+        q.ids.every((id, i) => order(q.ids)[i] === id) ||
+          (!q.orderVersion &&
+            q.ids.every((id, i) => order(q.ids, true)[i] === id)),
         "Orden profesional incompatible",
       );
       const lots = eventLots(e);
@@ -165,6 +169,11 @@ function auditSave(x) {
           q.feeLines.length === q.ids.length,
         "Formato o precio incorrecto",
       );
+      if (comeback(q))
+        check(
+          q.premium === premium(q) && agreed(q, e, q.feeLines),
+          "Reaparición sin acuerdo",
+        );
       let cost = cattleCost;
       for (const [j, l] of q.feeLines.entries()) {
         check(

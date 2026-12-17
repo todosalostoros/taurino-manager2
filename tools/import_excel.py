@@ -79,7 +79,7 @@ def review(rows, people, name, age, key):
         ids = {str(r[key]) for r in group if r.get(key) is not None}
         matches = [p['id'] for p in people
                    if normalize(p['name']) == token or p['id'] in ids]
-        ages = [r[age] for r in group]
+        ages = [r[age] for r in group] if age else []
         yield {'name_key': token, 'source_ids': sorted(ids), 'name': group[0][name], 'rows': len(group), 'matches': sorted(matches), 'ages': ages,
                'age_conflict': len({str(a) for a in ages if a is not None}) > 1,
                'eligible': None, 'enabled': False}
@@ -105,8 +105,8 @@ def main():
             for title, sheet in book['sheets'].items():
                 print(source, title, len(sheet['rows']), sheet['columns'])
         return
-    if not args.name or not args.age:
-        parser.error('Indica --name y --age o usa --inspect')
+    if not args.name:
+        parser.error('Indica --name o usa --inspect')
     root = Path(__file__).resolve().parents[1]
     base = json.loads((root / 'data/market.json').read_text(encoding='utf-8'))
     config = json.loads(args.config.read_text(encoding='utf-8')) if args.config else {}

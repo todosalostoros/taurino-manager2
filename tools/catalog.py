@@ -29,7 +29,7 @@ def iso(value):
 def field(key, value):
     if isinstance(value, str) and value.startswith('='):
         raise ValueError('No se admiten fórmulas en campos de motor')
-    if key in {'date', 'birth'}:
+    if key == 'date':
         return iso(value)
     if key in {'rank', 'acts', 'ears', 'res', 'cap'} or key.startswith('history.'):
         if type(value) is not int or value < int(key in {'rank', 'cap'}):
@@ -137,28 +137,19 @@ def consolidate(base, books, config, candidates):
             raise ValueError('Dos candidatos vinculados al mismo ID')
         used.add(uid)
         c['id'] = uid
-        if any(people[i]['cat'] != 'Leyenda' for i in match | ({uid} & people.keys())):
-            c['blocked'] = 'activo'
+        if match - {uid} or c['rows'] != 1:
+            c['blocked'] = 'identidad por revisar'
             continue
-        if match - {uid} or c['age_conflict'] or c['rows'] != 1:
-            c['blocked'] = 'identidad o edad por revisar'
+        if decision.get('identity_verified') is not True:
             continue
-        if not (decision.get('alive') is True and decision.get('status') in ('retirado', 'excepcional')
-                and decision.get('birth') and str(decision.get('evidence') or '').strip()
-                and decision.get('identity_verified') is True):
-            continue
-        birth = iso(decision['birth'])
         if uid not in people:
-            if not decision.get('rank'):
-                continue
             people[uid] = dict(id=uid, name=field('name', c['name']), cat='Leyenda',
-                               rank=field('rank', decision['rank']))
+                               rank=None, acts=None, ears=None, date=None, confirm=None)
             db['p'].append(people[uid])
-        person = people[uid]
-        if person.get('birth') and person['birth'] != birth:
-            conflicts.append(dict(id=uid, field='birth', kept=person['birth'], incoming=birth))
-        person.update(birth=birth, provisional=False, verified=True, status=decision['status'], alive=True)
+        if people[uid]['cat'] not in ('Corrida', 'Leyenda'):
+            c['blocked'] = 'categoría incompatible'
+            continue
+        if uid not in db['legends']:
+            db['legends'].append(uid)
         c['enabled'] = True
-    # El catálogo privado exige verificación incluso para las leyendas heredadas.
-    db['reviewedLegends'] = True
     return db, conflicts

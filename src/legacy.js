@@ -222,7 +222,7 @@ function editor() {
           .filter((p) => !d.ids.includes(p.id) || d.ids[i] === p.id)
           .map(
             (p) =>
-              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)} · ${euro(fee(p, v, r, d.type))}${p.cat === "Corrida" ? (p.date ? "" : " · antigüedad pendiente") + (p.confirm === true || S.confirmed?.[p.id] ? " · Confirmado" : p.confirm === false ? " · Sin confirmar" : " · Confirmación desconocida") : ""}</option>`,
+              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)}${p.cat === "Leyenda" ? " · Leyenda" : ""} · ${euro(fee(p, v, r, d.type))}${p.cat === "Corrida" ? (p.date ? "" : " · antigüedad pendiente") + (p.confirm === true || S.confirmed?.[p.id] ? " · Confirmado" : p.confirm === false ? " · Sin confirmar" : " · Confirmación desconocida") : ""}</option>`,
           )
           .join("")}</select>`,
     )
@@ -284,10 +284,14 @@ function autoFill() {
       lots: [],
       price: V[e.vid].cat === 1 ? 52 : 35,
     };
-    let pool = options(d, e).sort(
-      (a, b) =>
-        a.rank + (hash(e.id + a.id) % 40) - (b.rank + (hash(e.id + b.id) % 40)),
-    );
+    let pool = options(d, e)
+      .filter((p) => p.cat !== "Leyenda")
+      .sort(
+        (a, b) =>
+          a.rank +
+          (hash(e.id + a.id) % 40) -
+          (b.rank + (hash(e.id + b.id) % 40)),
+      );
     d.ids = pool.slice(8, 11).map((p) => p.id);
     d.gid = DB.g
       .filter(
@@ -327,17 +331,8 @@ function professionals() {
     )
     .join("")}</table></div></section>`;
 }
-function legends() {
-  return `<section><h2>Leyendas</h2><p class="warn">${DB.reviewedLegends ? "Solo se admiten fichas verificadas para festivales. La edad se comprueba en la fecha del festejo." : "Candidatos y edades provisionales sin verificar. Habilitación manual solo para festivales."}</p><label><input type="checkbox" ${S.legendOK ? "checked" : ""} onchange="S.legendOK=this.checked;save();render()"> Habilitar leyendas</label><table><tr><th>Nombre</th><th>Nacimiento</th><th>Referencia 1ª</th></tr>${DB.p
-    .filter((p) => p.cat === "Leyenda")
-    .map(
-      (p) =>
-        `<tr><td>${esc(p.name)}</td><td>${esc(p.birth)} ${p.verified ? "verificado" : "provisional"}</td><td>${euro(fee(p, { cat: 1 }, 2, "Festival"))}</td></tr>`,
-    )
-    .join("")}</table></section>`;
-}
 function settings() {
-  return `<section><h2>Datos y partida</h2><p>Base histórica incorporada sin editar el Excel. Javier Herrero: cuatro actuaciones y alternativa/confirmación según informe documental. Coincidencias matador/novillero: se conserva el historial, se desactiva el registro de novillero como hipótesis operativa.</p><p class="warn">Convenio: solo se dispone de las cuatro cifras A/2 reses citadas en el informe. Para el resto se usa una referencia provisional, no garantía de cumplimiento. Alternativas y ferias importadas parcialmente del nuevo Excel. Confirmación como estado; no se simula el protocolo ceremonial. Encaste y aforo incompletos.</p><div class="bar"><button onclick="save();notify('Guardado local solicitado. Exporta una copia para asegurar persistencia.')">Guardar</button><button onclick="exportGame()">Exportar JSON</button><button class="alt" onclick="$('imp').click()">Importar JSON</button><button class="alt" onclick="if(confirm('¿Iniciar nueva partida? Exporta antes la actual.')){S=null;localStorage.removeItem(key);render()}">Nueva partida</button></div><h3>Historial</h3>${S.archive.map((a) => `<p>${a.year}: ${a.events.filter((e) => e.status === "Celebrado").length} festejos · cierre ${euro(a.cash)}</p>`).join("") || "Sin temporadas cerradas"}</section>`;
+  return `<section><h2>Datos y partida</h2><p>Base histórica incorporada sin editar el Excel. Javier Herrero: cuatro actuaciones y alternativa/confirmación según informe documental. Coincidencias matador/novillero: se conserva el historial, se desactiva el registro de novillero como hipótesis operativa.</p><p class="warn">Convenio: solo se dispone de las cuatro cifras A/2 reses citadas en el informe. Para el resto se usa una referencia provisional, no garantía de cumplimiento. Alternativas y calendarios actualizados según la auditoría documental. Confirmación como estado; no se simula el protocolo ceremonial. Encaste y aforo incompletos.</p><div class="bar"><button onclick="save();notify('Guardado local solicitado. Exporta una copia para asegurar persistencia.')">Guardar</button><button onclick="exportGame()">Exportar JSON</button><button class="alt" onclick="$('imp').click()">Importar JSON</button><button class="alt" onclick="if(confirm('¿Iniciar nueva partida? Exporta antes la actual.')){S=null;localStorage.removeItem(key);render()}">Nueva partida</button></div><h3>Historial</h3>${S.archive.map((a) => `<p>${a.year}: ${a.events.filter((e) => e.status === "Celebrado").length} festejos · cierre ${euro(a.cash)}</p>`).join("") || "Sin temporadas cerradas"}</section>`;
 }
 function advanceDate() {
   let d = document.getElementById("advanceTo").value;
@@ -379,7 +374,12 @@ function ranking() {
   return (
     head +
     `<tr><th>Profesional</th><th>Festejos</th><th>Orejas</th><th>Rabos</th><th>Puertas grandes*</th><th>1ª / 2ª / 3ª</th><th>Caché 1ª</th><th>Variación anual del multiplicador</th><th>Próximo compromiso</th></tr>${DB.p
-      .filter((p) => p.cat === rankFilter && active(p))
+      .filter(
+        (p) =>
+          (rankFilter === "Leyenda"
+            ? DB.legends.includes(p.id)
+            : p.cat === rankFilter) && active(p),
+      )
       .sort(
         (a, b) =>
           (S.stats[b.id]?.acts || 0) - (S.stats[a.id]?.acts || 0) ||
