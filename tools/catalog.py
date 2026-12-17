@@ -149,6 +149,9 @@ def consolidate(base, books, config, candidates):
         if people[uid]['cat'] not in ('Corrida', 'Leyenda'):
             c['blocked'] = 'categoría incompatible'
             continue
+        if uid == 'p0-81':
+            c['blocked'] = 'solo mercado activo por revisión de v0.10.1'
+            continue
         if uid not in db['legends']:
             db['legends'].append(uid)
         c['enabled'] = True

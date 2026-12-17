@@ -41,9 +41,11 @@ class DocumentaryAudit(unittest.TestCase):
     def test_identities(self):
         people={p['id']:p for p in MARKET['p']}
         ids=MARKET['legends']
-        self.assertEqual(len(ids),29)
-        self.assertEqual(len(set(ids)),29)
-        self.assertEqual([i for i in ids if people[i]['cat']!='Leyenda'],['p0-81'])
+        self.assertEqual(len(ids),28)
+        self.assertEqual(len(set(ids)),28)
+        self.assertEqual([i for i in ids if people[i]['cat']!='Leyenda'],[])
+        self.assertEqual(people['p0-81']['name'],'Uceda Leal')
+        self.assertEqual(people['p0-81']['cat'],'Corrida')
         for i in ids:
             self.assertEqual(sum(p['name']==people[i]['name'] for p in MARKET['p']),1)
             self.assertNotIn('birth', people[i])

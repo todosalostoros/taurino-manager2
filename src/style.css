@@ -1139,3 +1139,38 @@ dialog::backdrop {
     font-size: 17px;
   }
 }
+
+.contractgrid > *,
+.contractgrid .grid > * {
+  min-width: 0;
+}
+.contractgrid select,
+.contractgrid input,
+#expansion {
+  max-width: 100%;
+}
+#expansion {
+  display: block;
+  width: 100%;
+  margin: 10px 0 16px;
+  height: auto;
+}
+.timebar small,
+.profile-counts {
+  display: block;
+  color: #695746;
+  line-height: 1.55;
+  margin: 4px 0 8px;
+  white-space: normal;
+}
+.timebar .bar {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .contractgrid .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .timebar button {
+    flex: 1 1 auto;
+  }
+}

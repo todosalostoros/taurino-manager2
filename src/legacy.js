@@ -12,7 +12,8 @@ const fmt = ["Terna", "Mano a mano", "Encerrona", "Cuatro espadas"];
 const count = [3, 2, 1, 4];
 const reses = [2, 2, 2, 2];
 const stableKey = "taurino-manager-08";
-const key = "taurino-manager-dev-010";
+const previousKey = "taurino-manager-dev-010";
+const key = "taurino-manager-dev-0101";
 let S = null,
   tab = "Despacho",
   draft = null,
@@ -201,6 +202,8 @@ function cancel(id) {
     e.status === "Firmado" &&
     confirm("¿Rescindir sin penalización (regla alfa)?")
   ) {
+    ensurePlan()[id] = draftFromContract(e);
+    e.type = e.initialType || e.type;
     delete e.contract;
     e.status = "Pendiente";
     save();
@@ -212,19 +215,25 @@ function editor() {
     e = S.events.find((e) => e.id === d.id),
     v = V[e.vid],
     q = quote(d, e),
-    candidates = options(d, e);
-  return `<section><h2>${esc(v.name)} · ${e.date}</h2><div class="grid"><div><label>Tipo de festejo</label><select onchange="draft.type=this.value;draft.ids=[];draft.gid='';draft.lots=[];render()">${types.map((t) => `<option ${t === d.type ? "selected" : ""}>${t}</option>`).join("")}</select></div><div><label>Formato</label><select onchange="draft.format=+this.value;draft.ids=[];render()">${fmt.map((f, i) => `<option value="${i}" ${i === d.format ? "selected" : ""}>${f}</option>`).join("")}</select></div><div><label>Precio medio entrada (€)</label><input type="number" min="1" max="300" value="${d.price}" onchange="draft.price=+this.value;render()"></div></div>${allocation(
+    candidates = peopleNow();
+  return `<section><h2>${esc(v.name)} · ${e.date}</h2><div class="grid"><div><label>Tipo de festejo</label><select onchange="draft.type=this.value;draft.promotion=false;proposalResults=[];draft.ids=[];draft.gid='';draft.lots=[];render()">${types.map((t) => `<option ${t === d.type ? "selected" : ""}>${t}</option>`).join("")}</select></div><div><label>Formato</label><select onchange="draft.format=+this.value;draft.promotion=false;proposalResults=[];draft.ids=[];render()">${fmt.map((f, i) => `<option value="${i}" ${i === d.format ? "selected" : ""}>${f}</option>`).join("")}</select></div><div><label>Precio medio entrada (€)</label><input type="number" min="1" max="300" value="${d.price}" onchange="draft.price=+this.value;render()"></div></div>${promotionControls(d, e)}${allocation(
     d,
   )
     .map(
       (r, i) =>
-        `<label>Espada ${i + 1} · ${r} reses</label><select style="width:100%" onchange="draft.ids[${i}]=this.value;render()"><option value="">Seleccionar profesional</option>${candidates
-          .filter((p) => !d.ids.includes(p.id) || d.ids[i] === p.id)
+        `<label>${roleLabel(d, i)} · ${r} reses</label><select style="width:100%" onchange="draft.ids=Array.from({length:allocation(draft).length},(_,n)=>draft.ids[n]||'');draft.ids[${i}]=this.value;proposalResults=[];render()"><option value="">Seleccionar profesional</option>${candidates
+          .filter(
+            (p) =>
+              (!d.ids.includes(p.id) || d.ids[i] === p.id) &&
+              allowedInSlot(p.id, d, e, i),
+          )
           .map(
             (p) =>
-              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)}${p.cat === "Leyenda" ? " · Leyenda" : ""} · ${euro(fee(p, v, r, d.type))}${p.cat === "Corrida" ? (p.date ? "" : " · antigüedad pendiente") + (p.confirm === true || S.confirmed?.[p.id] ? " · Confirmado" : p.confirm === false ? " · Sin confirmar" : " · Confirmación desconocida") : ""}</option>`,
+              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)}${p.cat === "Leyenda" ? " · Leyenda" : ""} · ${euro(fee(p, v, r, d.type))}${p.cat === "Corrida" ? (p.date ? "" : " · antigüedad pendiente") + (p.confirm === true || S.confirmed?.[p.id] ? " · Confirmado" : p.confirm === false ? " · Sin confirmar" : " · Confirmación desconocida") : ""} · ${countText(p.id, e)}</option>`,
           )
-          .join("")}</select>`,
+          .join(
+            "",
+          )}</select>${d.ids[i] ? `<small class="profile-counts">${countText(d.ids[i], e)}</small>` : ""}`,
     )
     .join(
       "",
@@ -318,40 +327,21 @@ function matches(p) {
   return p.name.toLowerCase().includes(query.toLowerCase());
 }
 function professionals() {
-  return `<section><h2>Mercado profesional</h2><div class="bar">${filterBox()}<select onchange="market=this.value;render()">${types
+  return `<section><h2>Mercado profesional</h2>${selector()}<div class="bar">${filterBox()}<select onchange="market=this.value;render()">${types
     .slice(0, 4)
     .map((t) => `<option ${t === market ? "selected" : ""}>${t}</option>`)
     .join(
       "",
-    )}</select></div><div class="scroll"><table><tr><th>Profesional</th><th>2026</th><th>Grupo / antigüedad</th><th>Caché ref. 1ª</th></tr>${DB.p
+    )}</select></div><div class="scroll"><table><tr><th>Profesional</th><th>2026</th><th>Grupo / antigüedad</th><th>Caché ref. 1ª</th></tr>${peopleNow()
     .filter((p) => p.cat === market && matches(p) && active(p))
     .map(
       (p) =>
-        `<tr><td>${esc(p.name)}${p.fiction ? " (ficticio)" : ""}</td><td>${esc(p.acts)}</td><td>${group(p)} · ${esc(p.date || "No verificada")} ${p.cat === "Corrida" ? " · " + (p.confirm === true || S.confirmed?.[p.id] ? "Confirmado" : p.confirm === false ? "Sin confirmar" : "Sin dato") : ""}</td><td>${euro(fee(p, { cat: 1 }, 2, p.cat))}</td></tr>`,
+        `<tr><td>${esc(p.name)}${p.fiction ? " (ficticio)" : ""}${p.virtual ? " · Promoción virtual" : ""}<small class="profile-counts">${countText(p.id)}</small></td><td>${esc(P[p.id].acts)}</td><td>${feeGroup(p)} · ${esc(p.date || "No verificada")} ${p.cat === "Corrida" ? " · " + (p.confirm === true || S.confirmed?.[p.id] ? "Confirmado" : p.confirm === false ? "Sin confirmar" : "Sin dato") : ""}</td><td>${euro(fee(p, { cat: 1 }, 2, p.cat))}</td></tr>`,
     )
     .join("")}</table></div></section>`;
 }
 function settings() {
   return `<section><h2>Datos y partida</h2><p>Base histórica incorporada sin editar el Excel. Javier Herrero: cuatro actuaciones y alternativa/confirmación según informe documental. Coincidencias matador/novillero: se conserva el historial, se desactiva el registro de novillero como hipótesis operativa.</p><p class="warn">Convenio: solo se dispone de las cuatro cifras A/2 reses citadas en el informe. Para el resto se usa una referencia provisional, no garantía de cumplimiento. Alternativas y calendarios actualizados según la auditoría documental. Confirmación como estado; no se simula el protocolo ceremonial. Encaste y aforo incompletos.</p><div class="bar"><button onclick="save();notify('Guardado local solicitado. Exporta una copia para asegurar persistencia.')">Guardar</button><button onclick="exportGame()">Exportar JSON</button><button class="alt" onclick="$('imp').click()">Importar JSON</button><button class="alt" onclick="if(confirm('¿Iniciar nueva partida? Exporta antes la actual.')){S=null;localStorage.removeItem(key);render()}">Nueva partida</button></div><h3>Historial</h3>${S.archive.map((a) => `<p>${a.year}: ${a.events.filter((e) => e.status === "Celebrado").length} festejos · cierre ${euro(a.cash)}</p>`).join("") || "Sin temporadas cerradas"}</section>`;
-}
-function advanceDate() {
-  let d = document.getElementById("advanceTo").value;
-  if (!d || d < S.date || !d.startsWith(S.year + "-"))
-    return notify("Fecha inválida");
-  if (S.events.some((e) => e.status === "Firmado" && e.date <= d))
-    return notify("Celebra primero tus contratos hasta esa fecha.");
-  if (
-    S.events.some((e) => e.status === "Pendiente" && e.date < d) &&
-    !confirm("Las fechas propias anteriores sin cartel quedarán sin celebrar.")
-  )
-    return;
-  S.events
-    .filter((e) => e.status === "Pendiente" && e.date < d)
-    .forEach((e) => (e.status = "No celebrado"));
-  advanceCircuit(d);
-  S.date = d;
-  save();
-  render();
 }
 let circuitFilter = "Todos",
   rankFilter = "Corrida",
@@ -373,7 +363,7 @@ function ranking() {
     );
   return (
     head +
-    `<tr><th>Profesional</th><th>Festejos</th><th>Orejas</th><th>Rabos</th><th>Puertas grandes*</th><th>1ª / 2ª / 3ª</th><th>Caché 1ª</th><th>Variación anual del multiplicador</th><th>Próximo compromiso</th></tr>${DB.p
+    `<tr><th>Profesional</th><th>Festejos</th><th>Orejas</th><th>Rabos</th><th>Puertas grandes*</th><th>1ª / 2ª / 3ª</th><th>Caché 1ª</th><th>Variación anual del multiplicador</th><th>Próximo compromiso</th></tr>${peopleNow()
       .filter(
         (p) =>
           (rankFilter === "Leyenda"
@@ -398,7 +388,9 @@ function ranking() {
           ].sort((a, b) => a.date.localeCompare(b.date))[0];
         return `<tr><td>${esc(p.name)}</td><td>${t.acts || 0}</td><td>${t.ears || 0}</td><td>${t.tails || 0}</td><td>${t.doors || 0}</td><td>${[0, 1, 2].map((i) => t.byCat?.[i] || 0).join(" / ")}</td><td>${euro(fee(p, { cat: 1 }, 2, p.cat))}</td><td>${(((S.mult[p.id] || 1) / (S.seasonMult?.[p.id] || 1) - 1) * 100).toFixed(1)}%</td><td>${next ? next.date + " · " + esc(V[next.vid].name) : "—"}</td></tr>`;
       })
-      .join("")}</table></div><p>* Umbral simplificado.</p></section>`
+      .join(
+        "",
+      )}</table></div><p>* Salida a hombros por festejo: tres orejas en la Maestranza de Sevilla y dos en las demás plazas del modelo.</p></section>`
   );
 }
 function herdNames(q) {

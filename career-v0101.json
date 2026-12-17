@@ -1,0 +1,272 @@
+[
+  {
+    "year": 2027,
+    "plazas": [
+      {
+        "plaza": "Las Ventas",
+        "celebrados": 59,
+        "coste": 8604670,
+        "resultado": 2227837,
+        "retorno_pct": 25.89,
+        "caja": 12227837
+      },
+      {
+        "plaza": "Ávila",
+        "celebrados": 2,
+        "coste": 173466,
+        "resultado": 34886,
+        "retorno_pct": 20.11,
+        "caja": 384886
+      },
+      {
+        "plaza": "Segovia",
+        "celebrados": 1,
+        "coste": 86733,
+        "resultado": 16819,
+        "retorno_pct": 19.39,
+        "caja": 366819
+      },
+      {
+        "plaza": "Sotillo de la Adrada",
+        "celebrados": 3,
+        "coste": 152756,
+        "resultado": 4324,
+        "retorno_pct": 2.83,
+        "caja": 184324
+      },
+      {
+        "plaza": "Cenicientos",
+        "celebrados": 3,
+        "coste": 157315,
+        "resultado": -13781,
+        "retorno_pct": -8.76,
+        "caja": 206219
+      }
+    ],
+    "propios": 68,
+    "programados": 69,
+    "rivales": 665,
+    "sin_cartel_rival": 91,
+    "compromisos": 2199,
+    "toros": 775,
+    "novillos": 175,
+    "bytes": 582803,
+    "avisos": []
+  },
+  {
+    "year": 2028,
+    "plazas": [
+      {
+        "plaza": "Las Ventas",
+        "celebrados": 59,
+        "coste": 7553776,
+        "resultado": 2099965,
+        "retorno_pct": 27.8,
+        "caja": 14327802
+      },
+      {
+        "plaza": "Ávila",
+        "celebrados": 2,
+        "coste": 151622,
+        "resultado": 106240,
+        "retorno_pct": 70.07,
+        "caja": 491126
+      },
+      {
+        "plaza": "Segovia",
+        "celebrados": 1,
+        "coste": 77839,
+        "resultado": 65645,
+        "retorno_pct": 84.33,
+        "caja": 432464
+      },
+      {
+        "plaza": "Sotillo de la Adrada",
+        "celebrados": 3,
+        "coste": 166083,
+        "resultado": -2662,
+        "retorno_pct": -1.6,
+        "caja": 181662
+      },
+      {
+        "plaza": "Cenicientos",
+        "celebrados": 3,
+        "coste": 145639,
+        "resultado": 697,
+        "retorno_pct": 0.48,
+        "caja": 206916
+      }
+    ],
+    "propios": 68,
+    "programados": 69,
+    "rivales": 667,
+    "sin_cartel_rival": 89,
+    "compromisos": 2205,
+    "toros": 787,
+    "novillos": 151,
+    "bytes": 1167059,
+    "avisos": []
+  },
+  {
+    "year": 2029,
+    "plazas": [
+      {
+        "plaza": "Las Ventas",
+        "celebrados": 59,
+        "coste": 7940605,
+        "resultado": 2548262,
+        "retorno_pct": 32.09,
+        "caja": 16876064
+      },
+      {
+        "plaza": "Ávila",
+        "celebrados": 2,
+        "coste": 285980,
+        "resultado": 28303,
+        "retorno_pct": 9.9,
+        "caja": 519429
+      },
+      {
+        "plaza": "Segovia",
+        "celebrados": 1,
+        "coste": 242930,
+        "resultado": 47806,
+        "retorno_pct": 19.68,
+        "caja": 480270
+      },
+      {
+        "plaza": "Sotillo de la Adrada",
+        "celebrados": 3,
+        "coste": 156133,
+        "resultado": 14667,
+        "retorno_pct": 9.39,
+        "caja": 196329
+      },
+      {
+        "plaza": "Cenicientos",
+        "celebrados": 3,
+        "coste": 141422,
+        "resultado": 7458,
+        "retorno_pct": 5.27,
+        "caja": 214374
+      }
+    ],
+    "propios": 68,
+    "programados": 69,
+    "rivales": 665,
+    "sin_cartel_rival": 91,
+    "compromisos": 2199,
+    "toros": 781,
+    "novillos": 169,
+    "bytes": 1743433,
+    "avisos": []
+  },
+  {
+    "year": 2030,
+    "plazas": [
+      {
+        "plaza": "Las Ventas",
+        "celebrados": 59,
+        "coste": 7206956,
+        "resultado": 2337003,
+        "retorno_pct": 32.43,
+        "caja": 19213067
+      },
+      {
+        "plaza": "Ávila",
+        "celebrados": 2,
+        "coste": 129882,
+        "resultado": 65230,
+        "retorno_pct": 50.22,
+        "caja": 584659
+      },
+      {
+        "plaza": "Segovia",
+        "celebrados": 1,
+        "coste": 64941,
+        "resultado": 41257,
+        "retorno_pct": 63.53,
+        "caja": 521527
+      },
+      {
+        "plaza": "Sotillo de la Adrada",
+        "celebrados": 3,
+        "coste": 156133,
+        "resultado": 260,
+        "retorno_pct": 0.17,
+        "caja": 196589
+      },
+      {
+        "plaza": "Cenicientos",
+        "celebrados": 3,
+        "coste": 148069,
+        "resultado": 3259,
+        "retorno_pct": 2.2,
+        "caja": 217633
+      }
+    ],
+    "propios": 68,
+    "programados": 69,
+    "rivales": 666,
+    "sin_cartel_rival": 91,
+    "compromisos": 2202,
+    "toros": 775,
+    "novillos": 169,
+    "bytes": 2319076,
+    "avisos": []
+  },
+  {
+    "year": 2031,
+    "plazas": [
+      {
+        "plaza": "Las Ventas",
+        "celebrados": 59,
+        "coste": 7031916,
+        "resultado": 2720249,
+        "retorno_pct": 38.68,
+        "caja": 21933316
+      },
+      {
+        "plaza": "Ávila",
+        "celebrados": 2,
+        "coste": 285790,
+        "resultado": 60131,
+        "retorno_pct": 21.04,
+        "caja": 644790
+      },
+      {
+        "plaza": "Segovia",
+        "celebrados": 1,
+        "coste": 67350,
+        "resultado": 19070,
+        "retorno_pct": 28.31,
+        "caja": 540597
+      },
+      {
+        "plaza": "Sotillo de la Adrada",
+        "celebrados": 3,
+        "coste": 156133,
+        "resultado": 10402,
+        "retorno_pct": 6.66,
+        "caja": 206991
+      },
+      {
+        "plaza": "Cenicientos",
+        "celebrados": 3,
+        "coste": 142618,
+        "resultado": -6253,
+        "retorno_pct": -4.38,
+        "caja": 211380
+      }
+    ],
+    "propios": 68,
+    "programados": 69,
+    "rivales": 662,
+    "sin_cartel_rival": 95,
+    "compromisos": 2190,
+    "toros": 793,
+    "novillos": 175,
+    "bytes": 2892701,
+    "avisos": []
+  }
+]
