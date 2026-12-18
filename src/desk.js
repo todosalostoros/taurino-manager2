@@ -679,10 +679,10 @@ function ganaderias() {
   return (
     deskHeader(
       "Mercado ganadero",
-      "Compra lotes de toros o novillos dentro de un inventario anual compartido con todo el circuito.",
+      "Compra lotes de toros, novillos o reses de rejones dentro de un inventario anual compartido con todo el circuito.",
       "CONTRATACIÓN",
     ) +
-    `<section><div class="bar">${filterBox()}<select onchange="herdMarket=this.value;render()">${["Todos", "toros", "novillos"].map((x) => `<option ${x === herdMarket ? "selected" : ""}>${x}</option>`).join("")}</select><span class="sub">No se reponen reses en temporada. Se priorizan los cupos explícitos sobre la actividad histórica.</span></div><div class="scroll"><table><tr><th>Ganadería / mercado</th><th>Reses 2026</th><th>Cupo anual</th><th>Reses disponibles</th><th>Corridas completas libres</th><th>Lote 6 · 1ª</th></tr>${DB.g
+    `<section><div class="bar">${filterBox()}<select onchange="herdMarket=this.value;render()">${["Todos", "toros", "novillos", "rejones"].map((x) => `<option ${x === herdMarket ? "selected" : ""}>${x}</option>`).join("")}</select><span class="sub">No se reponen reses en temporada. Se priorizan los cupos explícitos sobre la actividad histórica.</span></div><div class="scroll"><table><tr><th>Ganadería / mercado</th><th>Reses 2026</th><th>Cupo anual</th><th>Reses disponibles</th><th>Lotes de seis libres</th><th>Lote 6 · 1ª</th></tr>${DB.g
       .filter(
         (g) => matches(g) && (herdMarket === "Todos" || g.kind === herdMarket),
       )

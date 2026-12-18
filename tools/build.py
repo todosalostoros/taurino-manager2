@@ -39,7 +39,7 @@ def build(private=False):
                 lookup = {g['id']: g for g in data['g']}
                 for item in inv.get("additions", []):
                     uid = item["id"]
-                    if uid in lookup or uid not in inv["availability"] or item["kind"] not in ("toros","novillos"):
+                    if uid in lookup or uid not in inv["availability"] or item["kind"] not in ("toros","novillos","rejones"):
                         raise ValueError("Alta ganadera incoherente")
                     lookup[uid] = dict(id=uid, name=item["name"], kind=item["kind"], res=None, acts=None)
                     data["g"].append(lookup[uid])

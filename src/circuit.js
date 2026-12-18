@@ -228,6 +228,7 @@ function rivalBook(e, state) {
   }
   for (let l of lots) state.gloads[l.gid] = (state.gloads[l.gid] || 0) + l.res;
   S.rivals.push({
+    inventoryVersion: 3,
     orderVersion: 2,
     id: e.id,
     vid: e.vid,

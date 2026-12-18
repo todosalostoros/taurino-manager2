@@ -30,6 +30,6 @@ No promover a main hasta verificar pruebas y aprobar la entrega.
 - [x] Importador de disponibilidad explícita con rechazo de «reses lidiadas» como inventario.
 - [x] Medir Madrid, Jerez, Illescas y Sotillo con dos semillas.
 - [ ] Contrastar los retornos de la selección automática con la siguiente partida manual.
-- [ ] Importar un Excel **que incluya existencias explícitas 2027**; el Excel disponible contiene reses lidiadas 2026, no cupos 2027.
+- [x] Importar 611 cupos de corridas, novilladas y rejones confirmados por dirección.
 - [x] Abrir en navegador una partida creada con el HTML de v0.10.1 y liquidar el siguiente contrato.
 - [x] GitHub Actions de la iteración anterior con 33 pruebas y tres simulaciones de cinco temporadas (semillas 2027, 17 y 907).

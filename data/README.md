@@ -100,6 +100,15 @@ La hoja «escalafon novilleros sin caball» aporta número y nombre. Se conserva
 
 ## Inventario 2027
 
-Desde la raíz, usar `python tools/import_inventory.py /ruta/privada/libro.xlsx`. Para altas nuevas añadir un segundo argumento con la ruta de un JSON privado. Debe contener una lista de objetos con `id` estable (prefijo gan- y letras minúsculas, dígitos o guiones), `name` del libro y `kind` igual a toros o novillos. Usar un ID independiente para cada categoría. No añadir el Excel ni el mapa al repositorio.
+La dirección confirmó expresamente los valores de «Reses lidiadas» de las tres hojas del libro definitivo como cupos virtuales de 2027. Para reproducir esta revisión desde la raíz con las dependencias de desarrollo instaladas, ejecutar
 
-Las hojas se identifican por «corrida», «toro» o «novill» en el título. Se requieren las cabeceras Ganadería o Hierro y Disponibles 2027, Reses disponibles 2027 o Existencias 2027. Las cifras deben ser enteras no negativas. La importación se interrumpe si hay identidades desconocidas, ambiguas o altas sin cupo. Revisar data/inventory_2027.json antes de ejecutar `python tools/build.py` y `python tools/build.py --check`. El valor explícito prevalece, incluido cero. La actividad histórica es una referencia provisional del juego cuando falta el cupo.
+```sh
+python tools/import_inventory.py --director-2027 /ruta/privada/escalafones_investigacion_vcorrecta.xlsx
+python tools/build.py
+python tools/build.py --check
+python -m unittest discover -s tests -v
+```
+
+Ese modo exige los totales confirmados por modalidad y la presencia de todos los identificadores anteriores. El cruce usa nombre normalizado y modalidad. Las altas reciben un ID estable derivado de ambos. El archivo inventory_2027.json aporta los cupos y las altas al ensamblar el juego y conserva los históricos de market.json por separado. [Detalle por ganadería](inventario-cambios.md).
+
+Sin la opción especial, el importador exige una columna de disponibilidad explícita de 2027. El mapa privado opcional de altas sigue usando id, name y kind (toros, novillos o rejones). No subir el Excel ni el mapa privado.

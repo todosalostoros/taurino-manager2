@@ -144,10 +144,8 @@ function order(ids, legacy = false, game = S, before = "9999-12-31") {
   return out.map((id) => (person(id).cat === "Corrida" ? m.shift() : id));
 }
 function stock(g) {
-  let n = Math.max(0, Number(g.res) || 0);
-  return g.kind === "toros"
-    ? Math.min(90, n <= 3 ? n : Math.floor((n * 90) / 110))
-    : n;
+  const count = g?.availability2027 ?? g?.res;
+  return Number.isSafeInteger(count) && count >= 0 ? count : 0;
 }
 // El límite es el stock de reses. Los lotes parciales no agotan fechas.
 function herdLimit() {
@@ -155,8 +153,8 @@ function herdLimit() {
 }
 function herdOK(g, t) {
   return (
-    g.kind === (t.startsWith("Novillada") ? "novillos" : "toros") ||
-    t === "Festival"
+    g.kind === (t.startsWith("Novillada") ? "novillos" : t === "Rejones" ? "rejones" : "toros") ||
+    (t === "Festival" && g.kind !== "rejones")
   );
 }
 function lotsOf(d) {

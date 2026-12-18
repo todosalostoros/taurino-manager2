@@ -109,7 +109,7 @@ def consolidate(base, books, config, candidates):
             if k == 'p' and r.get('cat') != 'Leyenda':
                 if r.get('cat') not in CATEGORIES or not r.get('rank'):
                     raise ValueError(f'Profesional incompleto: {uid}')
-            if k == 'g' and (r.get('kind') not in ('toros', 'novillos') or r.get('res') is None):
+            if k == 'g' and (r.get('kind') not in ('toros', 'novillos', 'rejones') or r.get('res') is None):
                 raise ValueError(f'Ganadería incompleta: {uid}')
             if k == 'v':
                 if not all(r.get(f) for f in ('cat', 'country', 'cap', 'capSource', 'acts')) or type(r['cat']) is not int:

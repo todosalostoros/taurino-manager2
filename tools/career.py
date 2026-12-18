@@ -63,7 +63,7 @@ def run(seed=2027, calibration=False):
                 relevo:Object.keys(S.roster||{}).length,novillos_libres_agosto:august,year:S.year,plazas:accounts,propios:S.journal.length,programados:S.events.length,
                 rivales:S.rivals.filter(e=>e.status==='Celebrado').length,
                 sin_cartel_rival:S.rivalQueue.filter(e=>e.status==='No celebrado').length,
-                compromisos:bookings.length,toros:stockLeft('toros'),novillos:stockLeft('novillos'),
+                compromisos:bookings.length,toros:stockLeft('toros'),rejones:stockLeft('rejones'),novillos:stockLeft('novillos'),
                 bytes:new Blob([JSON.stringify(S)]).size,avisos:warnings.splice(0)};
             }""")
             if row['year'] != year or errors:

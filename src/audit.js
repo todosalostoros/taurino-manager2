@@ -200,7 +200,8 @@ function auditSave(x) {
         const g = G[l.gid];
         check(
           known(G, l.gid) &&
-            herdOK(g, e.type) &&
+            (herdOK(g, e.type) ||
+              (q.inventoryVersion === undefined && e.type === "Rejones" && g.kind === "toros")) &&
             Number.isInteger(l.res) &&
             l.res > 0,
           "Ganadería incompatible",

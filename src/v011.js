@@ -1,6 +1,5 @@
 /* Taurino Manager v0.11: incremental extensions. Historical DB remains read-only. */
 const v011OldFee = fee;
-const v011OldStock = stock;
 const v011OldValidate = validate;
 const v011OldPlay = play;
 const v011OldNextYear = nextYear;
@@ -52,12 +51,6 @@ fee = function(p,v,r,type) {
   const venueFactor = ({1:1,2:.66,3:.44})[v.cat] || .44;
   const formatFactor = type === "Festival" ? .22 * r : r / 2;
   return Math.max(minFee(p,v,r,type),Math.round(reference*venueFactor*formatFactor*(S?.mult?.[p.id] || 1)));
-};
-stock = function(g) {
-  // Explicit documented 2027 availability overrides the old estimated cap.
-  const n = g?.availability2027;
-  if (Number.isSafeInteger(n) && n >= 0) return n;
-  return Number.isSafeInteger(g?.res) && g.res >= 0 ? g.res : v011OldStock(g);
 };
 response = function(d,e) {
   if (!comeback(d)) return "";

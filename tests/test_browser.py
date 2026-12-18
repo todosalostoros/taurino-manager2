@@ -42,7 +42,7 @@ class Game(unittest.TestCase):
         js('window.last=draftOf(S.events.at(-1));window.original=last.price; last.price=301')
         self.assertEqual(js('[commitFair(true).signed,reserved(),fairDrafts().length]'), [0,0,27])
         js('last.price=original;window.planned=fairDrafts().reduce((n,e)=>n+quote(draftOf(e),e).cost,0)')
-        self.assertEqual(js('planned'),6983026)
+        self.assertEqual(js('planned'),6563800)
         self.page.get_by_text('Firmar borradores', exact=True).first.click()
         self.assertEqual(js('[S.events.filter(e=>e.contract).length,reserved()]'), [27,js('planned')])
         self.page.reload()
@@ -154,10 +154,10 @@ class Game(unittest.TestCase):
             fee:x=>{x.events[0].contract.feeLines[0].fee++},
             lot:x=>{x.events[0].contract.lots[0].res++},
             stock:x=>{
-              const g=DB.g.find(g=>g.kind==='toros' && stock(g)<6);
-              const q=x.events.find(e=>e.type==='Corrida').contract;
+              const g=DB.g.find(g=>g.kind==='toros' && stock(g)===6);
+              for(const {contract:q} of x.events.filter(e=>e.type==='Corrida').slice(0,2)){
               const delta=lot(g,V[madrid],6)-lot(G[q.gid],V[madrid],6);
-              q.gid=g.id;q.lots=[{gid:g.id,res:6}];q.cost+=delta;q.profit-=delta;
+              q.gid=g.id;q.lots=[{gid:g.id,res:6}];q.cost+=delta;q.profit-=delta;}
             },
             duplicate:x=>{
               const e=x.events[0], q=e.contract;

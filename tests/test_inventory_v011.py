@@ -47,3 +47,19 @@ class InventoryImport(unittest.TestCase):
             self.assertEqual(read_inventory(path,[new]),{'gan-test':0})
             with self.assertRaises(ValueError):
                 read_inventory(path,[dict(new,kind='toros')])
+
+    def test_confirmed_catalog(self):
+        import json
+        from import_inventory import norm
+        base = json.loads((ROOT/'data/market.json').read_text(encoding='utf8'))['g']
+        inv = json.loads((ROOT/'data/inventory_2027.json').read_text(encoding='utf8'))
+        rows = base + inv['additions']
+        qty = inv['availability']
+        self.assertEqual(len(rows),611)
+        self.assertEqual(len({(g['kind'],norm(g['name'])) for g in rows}),611)
+        self.assertEqual(set(qty),{g['id'] for g in rows})
+        for kind, expected in [('toros',(282,6881,13,219)),('novillos',(190,3574,0,185)),('rejones',(139,2284,139,0))]:
+            pool = [g for g in rows if g['kind']==kind]
+            self.assertEqual((len(pool),sum(qty[g['id']] for g in pool),
+                              sum('res' not in g for g in pool),
+                              sum('res' in g and g['res']!=qty[g['id']] for g in pool)),expected)

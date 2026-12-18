@@ -197,6 +197,7 @@ function quote(d, e) {
     f = riskForecast(d, e),
     income = f.attendance * f.price;
   return {
+    inventoryVersion: 3,
     tariff:11,
     cost,
     res: resCount(d),

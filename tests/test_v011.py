@@ -104,10 +104,10 @@ class V011(unittest.TestCase):
           const jul=DB.p.find(p=>p.name==="El Juli");
           const g=DB.g.find(g=>g.kind==="toros"&&g.res>100);
           const old=stock(g);g.availability2027=141;
-          const explicit=stock(g);delete g.availability2027;
+          const explicit=stock(g);g.availability2027=old;
           return [fee(jt,{cat:1},2,"Corrida"),fee(jul,{cat:1},2,"Corrida"),
                   fee(jt,{cat:1},1,"Festival"),old,explicit];
-        }"""), [600000, 425000, 132000, self.js("DB.g.find(g=>g.kind==='toros'&&g.res>100).res"), 141])
+        }"""), [600000, 425000, 132000, 114, 141])
 
     def test_historical_report_and_generations(self):
         self.assertTrue(self.js("""() => {
@@ -155,4 +155,24 @@ class V011(unittest.TestCase):
           const promoted=S.rivals.filter(e=>e.candidate);
           return promoted.some(e=>e.type==='Corrida') && promoted.some(e=>e.type==='Novillada picada') &&
            promoted.every(e=>e.result && professional(e.candidate).cat===e.type)&&validSave(S);
+        }"""))
+
+    def test_inventory_by_modality(self):
+        self.assertEqual(self.js("""()=>['toros','novillos','rejones'].map(k=>{
+          const pool=DB.g.filter(g=>g.kind===k);
+          return [pool.length,pool.reduce((n,g)=>n+stock(g),0)];
+        })"""),[[282,6881],[190,3574],[139,2284]])
+        self.assertTrue(self.js("""()=>{
+          const e=S.events.find(e=>e.vid===mad);
+          const d={...draftFor(e),type:'Rejones'};
+          d.ids=options(d,e).slice(0,3).map(p=>p.id);
+          const cattle=DB.g.find(g=>g.kind==='toros' && stock(g)-used(g.id)>=6 &&
+            DB.g.some(h=>h.kind==='rejones'&&h.name===g.name&&stock(h)-used(h.id)>=6));
+          const mounted=DB.g.find(h=>h.kind==='rejones'&&h.name===cattle.name);
+          const previous=used(mounted.id),other=used(cattle.id);
+          if(!validate({...d,gid:cattle.id},e)||!sign({...d,gid:mounted.id},true))return false;
+          if(used(mounted.id)!==previous+6||used(cattle.id)!==other||!validSave(S))return false;
+          cancel(e.id);
+          return used(mounted.id)===previous && used(cattle.id)===other &&
+            S.rivals.every(x=>x.lots.every(l=>herdOK(G[l.gid],x.type)));
         }"""))
