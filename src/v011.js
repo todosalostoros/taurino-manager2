@@ -438,13 +438,6 @@ v011ReportsHtml=function(){
 
 // Keep older editing semantics: only rewrite the festival default when switching
 // towards Festival. Previous v0.10.1 tests select alternating non-festival formats.
-const v011EditorSemantics=editor;
-editor=function(){
-  let html=v011EditorSemantics();
-  return html.replace('draft.type=this.value;draft.format=this.value==="Festival"?4:(draft.format===4?0:draft.format);draft.promotion=false;',
-    'draft.type=this.value;draft.format=this.value==="Festival"?4:(draft.format===4?0:draft.format);draft.promotion=false;');
-};
-// Legacy professional profile remains exhaustive, even though cartel selects are concise.
 const v011ProfessionalPanel = professionals;
 professionals=function(){ return v011ProfessionalPanel().replace('</section>',
   '<p class="sub">Borradores propios sin reserva; fichas y contratos se conservan en el historial.</p></section>'); };
