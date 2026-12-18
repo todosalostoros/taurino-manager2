@@ -200,7 +200,7 @@ function v011TransferUI(){
 validate=function(d,e){
   if(d?.format===4&&d.type!=="Festival")return "El formato de seis espadas es exclusivo de festivales";
   const err=v011OldValidate(d,e);
-  if(err!=="Capital disponible insuficiente")return err;
+  if(err && err!=="Capital disponible insuficiente")return err;
   if(!e||!S.accounts[e.vid])return err;
   const q=quote(d,e),proj=v011Projected(e.vid,{date:e.date,q});
   return proj.solvent?"":"Tesorería insuficiente en el escenario prudente: "+(proj.rows.find(x=>x.shortfall)?.date||e.date);
@@ -328,4 +328,14 @@ settleRivals=function(date){
     ((S.promotions??={})[e.candidate]??=[]).push({event:e.id,vid:e.vid,date:e.date,from:p.cat,to:e.type,rank:Math.max(1,Math.round((p.rank||50)*1.3+12))});
     e.promotionRecorded=true;
   }
+};
+
+countText=function(id,e){
+  const cycle=e?.cycle||cycleFilter,vid=e?.vid||scope;
+  const fair=S.events.filter(x=>x.vid===vid&&x.cycle===cycle&&x.status==="Firmado"&&x.contract?.ids.includes(id)).length;
+  const own=S.events.filter(x=>x.contract?.ids.includes(id));
+  const others=S.rivals.filter(x=>x.ids.includes(id));
+  const season=own.filter(x=>x.status==="Celebrado").length+others.filter(x=>x.status==="Celebrado").length;
+  const pending=own.filter(x=>x.status==="Firmado").length+others.filter(x=>x.status==="Firmado").length;
+  return "Temporada: "+season+" · Feria: "+fair+" · Pendientes: "+pending;
 };
