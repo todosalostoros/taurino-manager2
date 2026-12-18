@@ -56,7 +56,7 @@ class V011(unittest.TestCase):
     def test_festival_six_and_no_duplicates(self):
         self.assertTrue(self.js("""() => {
           const e=S.events.find(x=>x.vid===mad&&x.status==="Pendiente");
-          e.type="Festival";const d=draftFor(e);
+          e.type=e.initialType="Festival";const d=draftFor(e);
           const pool=options(d,e).filter(p=>p.cat==="Corrida").sort((a,b)=>a.rank-b.rank);
           d.ids=pool.slice(8,14).map(p=>p.id);
           d.gid=DB.g.find(g=>g.kind==="toros"&&stock(g)-used(g.id)>=6).id;
