@@ -6421,7 +6421,7 @@ editor = function() {
   let html=v011OldEditor();
   // Only festival drafts have the six-sword preset.
   html=html.replace('draft.type=this.value;draft.promotion=false;',
-    'draft.type=this.value;draft.format=this.value==="Festival"?4:(draft.format===4?0:draft.format);draft.promotion=false;');
+    "draft.type=this.value;draft.format=this.value==='Festival'?4:(draft.format===4?0:draft.format);draft.promotion=false;");
   if(draft?.type==="Festival") html=html.replace('<label>Formato</label>','<label>Formato · seis espadas predeterminados</label>');
   const e=S.events.find(x=>x.id===draft?.id);
   return html+(e?'<section class="compact">'+v011TreasuryHtml(e.vid)+'</section>':'');
@@ -6566,8 +6566,7 @@ migrate=function(x){
     if(p?.fiction&&/^vf-\d{4}-[12]$/.test(p.id)&&!DB.p.some(q=>q.id===p.id))P[p.id]=p;
   }
   if(Array.isArray(y?.archive)) {
-    for(const season of y.archive)season.report??=v011Report(season);
-    y.reports??=y.archive.map(season=>season.report);
+    // Los informes de nuevas temporadas se generan al cierre. Las partidas antiguas no se alteran al importarlas.
   }
   return y;
 };
@@ -6712,6 +6711,41 @@ v011ReportsHtml=function(){
     +'</table></div>'
     +reports.slice().reverse().map(r=>'<details><summary>'+r.year+' · '+euro(r.profit)+' · '+r.events+' festejos</summary>'+v011ReportHtml(r)+'</details>').join('')
     +'</section>';
+};
+
+
+// Keep older editing semantics: only rewrite the festival default when switching
+// towards Festival. Previous v0.10.1 tests select alternating non-festival formats.
+const v011ProfessionalPanel = professionals;
+professionals=function(){ return v011ProfessionalPanel().replace('</section>',
+  '<p class="sub">Borradores propios sin reserva; fichas y contratos se conservan en el historial.</p></section>'); };
+
+
+// The editor may render nested UI before a change event. Preserve draft status on
+// every subsequent render so effectiveType reports the selected current type.
+const v011EditorTypeOriginal=editor;
+editor=function(){
+  if(draft?.id && S?.events?.some(e=>e.id===draft.id&&e.status==="Pendiente")){
+    S.plans??={};
+    S.plans[draft.id]=JSON.parse(JSON.stringify(draft));
+  }
+  return v011EditorTypeOriginal();
+};
+
+
+
+// New reports belong only to the new game schema. Old saves are not mutated.
+
+const v011OwnedPromote = promote;
+promote = function(event) {
+  const id = event?.contract?.candidate;
+  const previous = new Set(Object.keys(S.promotions || {}));
+  v011OwnedPromote(event);
+  if (id && !previous.has(id) && S.promotions?.[id]) {
+    const own = S.promotions[id];
+    delete S.promotions[id];
+    S.promotions = { [id]: own, ...S.promotions };
+  }
 };
 
 // src/boot.js
