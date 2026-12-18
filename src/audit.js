@@ -237,6 +237,9 @@ function auditSave(x) {
           q.feeLines.length === q.ids.length,
         "Formato o precio incorrecto",
       );
+      if(q.festivalPremium !== undefined)
+        check(q.type==="Festival" && [10,15,20].includes(q.festivalPremium)
+          && v011FestivalAgreed(q,e),"Festival de leyendas sin acuerdo");
       if (comeback(q))
         check(
           q.premium === premium(q) && agreed(q, e, q.feeLines),
