@@ -31,4 +31,4 @@ No promover a main hasta verificar pruebas y aprobar la entrega.
 - [ ] Validación económica y ajuste fino de Jerez, Illescas y Sotillo con resultados de varias semillas.
 - [ ] Importar un Excel **que incluya existencias explícitas 2027**; el Excel disponible contiene reses lidiadas 2026, no cupos 2027.
 - [ ] Revisar en navegador la regresión completa sobre una partida real de v0.10.1.
-- [ ] Resolver cualquier incidencia de GitHub Actions antes de solicitar el merge.
+- [x] GitHub Actions: compilación reproducible, 33 pruebas y tres simulaciones de cinco temporadas (semillas 2027, 17 y 907).
