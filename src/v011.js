@@ -449,3 +449,15 @@ editor=function(){
 const v011ProfessionalPanel = professionals;
 professionals=function(){ return v011ProfessionalPanel().replace('</section>',
   '<p class="sub">Borradores propios sin reserva; fichas y contratos se conservan en el historial.</p></section>'); };
+
+
+// The editor may render nested UI before a change event. Preserve draft status on
+// every subsequent render so effectiveType reports the selected current type.
+const v011EditorTypeOriginal=editor;
+editor=function(){
+  if(draft?.id && S?.events?.some(e=>e.id===draft.id&&e.status==="Pendiente")){
+    S.plans??={};
+    S.plans[draft.id]=JSON.parse(JSON.stringify(draft));
+  }
+  return v011EditorTypeOriginal();
+};
