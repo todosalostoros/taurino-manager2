@@ -18,3 +18,17 @@ Referencias de la simulación anterior al ajuste de las ventanas feriales.
 - [ ] Auditar íntegramente los Excel originales cuando estén disponibles y comparar las versiones antes de sustituir columnas. No publicar originales sin autorización.
 
 No promover a main hasta verificar pruebas y aprobar la entrega.
+
+
+## Iteración v0.11 — comprobaciones pendientes de aceptación
+
+- [x] Agenda global multiplaza con filtros y edición de pendientes.
+- [x] Festival de seis espadas y una res con alternativa de formatos.
+- [x] Tesorería cronológica prudente, sin cobro anticipado; alertas de insolvencia y transferencias bilaterales.
+- [x] Informe anual y comparación de ejercicios.
+- [x] Diferenciación inicial del mercado de leyendas y promociones rivales deterministas.
+- [x] Importador de disponibilidad explícita con rechazo de «reses lidiadas» como inventario.
+- [ ] Validación económica y ajuste fino de Jerez, Illescas y Sotillo con resultados de varias semillas.
+- [ ] Importar un Excel **que incluya existencias explícitas 2027**; el Excel disponible contiene reses lidiadas 2026, no cupos 2027.
+- [ ] Revisar en navegador la regresión completa sobre una partida real de v0.10.1.
+- [ ] Resolver cualquier incidencia de GitHub Actions antes de solicitar el merge.
