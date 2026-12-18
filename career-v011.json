@@ -1,0 +1,634 @@
+[
+  {
+    "seed": 17,
+    "calibration": true,
+    "seasons": [
+      {
+        "alternativas": 6,
+        "debuts": 2,
+        "relevo": 0,
+        "novillos_libres_agosto": 301,
+        "year": 2027,
+        "plazas": [
+          {
+            "plaza": "Las Ventas",
+            "celebrados": 59,
+            "espectadores": 202178,
+            "ocupacion_pct": 14.4,
+            "taquilla": 10594288,
+            "coste": 8563300,
+            "resultado": 2030988,
+            "retorno_pct": 23.72,
+            "caja": 12030988
+          },
+          {
+            "plaza": "Jerez de la Frontera",
+            "celebrados": 3,
+            "espectadores": 14136,
+            "ocupacion_pct": 67.31,
+            "taquilla": 603661,
+            "coste": 312426,
+            "resultado": 291235,
+            "retorno_pct": 93.22,
+            "caja": 641235
+          },
+          {
+            "plaza": "Illescas",
+            "celebrados": 2,
+            "espectadores": 6971,
+            "ocupacion_pct": 66.01,
+            "taquilla": 261676,
+            "coste": 136931,
+            "resultado": 124745,
+            "retorno_pct": 91.1,
+            "caja": 304745
+          },
+          {
+            "plaza": "Sotillo de la Adrada",
+            "celebrados": 4,
+            "espectadores": 8436,
+            "ocupacion_pct": 60.26,
+            "taquilla": 293544,
+            "coste": 207763,
+            "resultado": 85781,
+            "retorno_pct": 41.29,
+            "caja": 265781
+          }
+        ],
+        "propios": 68,
+        "programados": 68,
+        "rivales": 647,
+        "sin_cartel_rival": 110,
+        "compromisos": 2145,
+        "toros": 1709,
+        "novillos": 301,
+        "bytes": 578606,
+        "avisos": []
+      },
+      {
+        "alternativas": 6,
+        "debuts": 2,
+        "relevo": 2,
+        "novillos_libres_agosto": 445,
+        "year": 2028,
+        "plazas": [
+          {
+            "plaza": "Las Ventas",
+            "celebrados": 59,
+            "espectadores": 213636,
+            "ocupacion_pct": 15.22,
+            "taquilla": 10012315,
+            "coste": 7718230,
+            "resultado": 2294085,
+            "retorno_pct": 29.72,
+            "caja": 14325073
+          },
+          {
+            "plaza": "Jerez de la Frontera",
+            "celebrados": 3,
+            "espectadores": 13223,
+            "ocupacion_pct": 62.97,
+            "taquilla": 560410,
+            "coste": 293994,
+            "resultado": 266416,
+            "retorno_pct": 90.62,
+            "caja": 907651
+          },
+          {
+            "plaza": "Illescas",
+            "celebrados": 2,
+            "espectadores": 7087,
+            "ocupacion_pct": 67.11,
+            "taquilla": 266001,
+            "coste": 132104,
+            "resultado": 133897,
+            "retorno_pct": 101.36,
+            "caja": 438642
+          },
+          {
+            "plaza": "Sotillo de la Adrada",
+            "celebrados": 4,
+            "espectadores": 9246,
+            "ocupacion_pct": 66.04,
+            "taquilla": 318990,
+            "coste": 211520,
+            "resultado": 107470,
+            "retorno_pct": 50.81,
+            "caja": 373251
+          }
+        ],
+        "propios": 68,
+        "programados": 68,
+        "rivales": 626,
+        "sin_cartel_rival": 131,
+        "compromisos": 2082,
+        "toros": 1691,
+        "novillos": 445,
+        "bytes": 1150833,
+        "avisos": []
+      },
+      {
+        "alternativas": 6,
+        "debuts": 2,
+        "relevo": 4,
+        "novillos_libres_agosto": 553,
+        "year": 2029,
+        "plazas": [
+          {
+            "plaza": "Las Ventas",
+            "celebrados": 59,
+            "espectadores": 209962,
+            "ocupacion_pct": 14.95,
+            "taquilla": 9870693,
+            "coste": 7899874,
+            "resultado": 1970819,
+            "retorno_pct": 24.95,
+            "caja": 16295892
+          },
+          {
+            "plaza": "Jerez de la Frontera",
+            "celebrados": 3,
+            "espectadores": 11864,
+            "ocupacion_pct": 56.5,
+            "taquilla": 486266,
+            "coste": 285066,
+            "resultado": 201200,
+            "retorno_pct": 70.58,
+            "caja": 1108851
+          },
+          {
+            "plaza": "Illescas",
+            "celebrados": 2,
+            "espectadores": 7589,
+            "ocupacion_pct": 71.87,
+            "taquilla": 280134,
+            "coste": 130789,
+            "resultado": 149345,
+            "retorno_pct": 114.19,
+            "caja": 587987
+          },
+          {
+            "plaza": "Sotillo de la Adrada",
+            "celebrados": 4,
+            "espectadores": 9770,
+            "ocupacion_pct": 69.79,
+            "taquilla": 361751,
+            "coste": 236690,
+            "resultado": 125061,
+            "retorno_pct": 52.84,
+            "caja": 498312
+          }
+        ],
+        "propios": 68,
+        "programados": 68,
+        "rivales": 617,
+        "sin_cartel_rival": 140,
+        "compromisos": 2055,
+        "toros": 1637,
+        "novillos": 553,
+        "bytes": 1713333,
+        "avisos": []
+      },
+      {
+        "alternativas": 6,
+        "debuts": 2,
+        "relevo": 6,
+        "novillos_libres_agosto": 601,
+        "year": 2030,
+        "plazas": [
+          {
+            "plaza": "Las Ventas",
+            "celebrados": 59,
+            "espectadores": 203625,
+            "ocupacion_pct": 14.5,
+            "taquilla": 9325615,
+            "coste": 7189380,
+            "resultado": 2136235,
+            "retorno_pct": 29.71,
+            "caja": 18432127
+          },
+          {
+            "plaza": "Jerez de la Frontera",
+            "celebrados": 3,
+            "espectadores": 13359,
+            "ocupacion_pct": 63.61,
+            "taquilla": 557045,
+            "coste": 294194,
+            "resultado": 262851,
+            "retorno_pct": 89.35,
+            "caja": 1371702
+          },
+          {
+            "plaza": "Illescas",
+            "celebrados": 2,
+            "espectadores": 7855,
+            "ocupacion_pct": 74.38,
+            "taquilla": 305682,
+            "coste": 157993,
+            "resultado": 147689,
+            "retorno_pct": 93.48,
+            "caja": 735676
+          },
+          {
+            "plaza": "Sotillo de la Adrada",
+            "celebrados": 4,
+            "espectadores": 11182,
+            "ocupacion_pct": 79.87,
+            "taquilla": 453250,
+            "coste": 279190,
+            "resultado": 174060,
+            "retorno_pct": 62.34,
+            "caja": 672372
+          }
+        ],
+        "propios": 68,
+        "programados": 68,
+        "rivales": 619,
+        "sin_cartel_rival": 139,
+        "compromisos": 2061,
+        "toros": 1577,
+        "novillos": 601,
+        "bytes": 2276804,
+        "avisos": []
+      },
+      {
+        "alternativas": 6,
+        "debuts": 2,
+        "relevo": 8,
+        "novillos_libres_agosto": 583,
+        "year": 2031,
+        "plazas": [
+          {
+            "plaza": "Las Ventas",
+            "celebrados": 59,
+            "espectadores": 212836,
+            "ocupacion_pct": 15.16,
+            "taquilla": 9888007,
+            "coste": 7366353,
+            "resultado": 2521654,
+            "retorno_pct": 34.23,
+            "caja": 20953781
+          },
+          {
+            "plaza": "Jerez de la Frontera",
+            "celebrados": 3,
+            "espectadores": 12739,
+            "ocupacion_pct": 60.66,
+            "taquilla": 539073,
+            "coste": 269092,
+            "resultado": 269981,
+            "retorno_pct": 100.33,
+            "caja": 1641683
+          },
+          {
+            "plaza": "Illescas",
+            "celebrados": 2,
+            "espectadores": 7696,
+            "ocupacion_pct": 72.88,
+            "taquilla": 264404,
+            "coste": 107575,
+            "resultado": 156829,
+            "retorno_pct": 145.79,
+            "caja": 892505
+          },
+          {
+            "plaza": "Sotillo de la Adrada",
+            "celebrados": 4,
+            "espectadores": 11393,
+            "ocupacion_pct": 81.38,
+            "taquilla": 469147,
+            "coste": 280907,
+            "resultado": 188240,
+            "retorno_pct": 67.01,
+            "caja": 860612
+          }
+        ],
+        "propios": 68,
+        "programados": 68,
+        "rivales": 628,
+        "sin_cartel_rival": 130,
+        "compromisos": 2088,
+        "toros": 1541,
+        "novillos": 583,
+        "bytes": 2844672,
+        "avisos": []
+      }
+    ]
+  },
+  {
+    "seed": 907,
+    "calibration": true,
+    "seasons": [
+      {
+        "alternativas": 6,
+        "debuts": 2,
+        "relevo": 0,
+        "novillos_libres_agosto": 295,
+        "year": 2027,
+        "plazas": [
+          {
+            "plaza": "Las Ventas",
+            "celebrados": 59,
+            "espectadores": 218735,
+            "ocupacion_pct": 15.58,
+            "taquilla": 11481840,
+            "coste": 8563300,
+            "resultado": 2918540,
+            "retorno_pct": 34.08,
+            "caja": 12918540
+          },
+          {
+            "plaza": "Jerez de la Frontera",
+            "celebrados": 3,
+            "espectadores": 11609,
+            "ocupacion_pct": 55.28,
+            "taquilla": 494614,
+            "coste": 312426,
+            "resultado": 182188,
+            "retorno_pct": 58.31,
+            "caja": 532188
+          },
+          {
+            "plaza": "Illescas",
+            "celebrados": 2,
+            "espectadores": 6805,
+            "ocupacion_pct": 64.44,
+            "taquilla": 249676,
+            "coste": 136931,
+            "resultado": 112745,
+            "retorno_pct": 82.34,
+            "caja": 292745
+          },
+          {
+            "plaza": "Sotillo de la Adrada",
+            "celebrados": 4,
+            "espectadores": 8671,
+            "ocupacion_pct": 61.94,
+            "taquilla": 301747,
+            "coste": 207763,
+            "resultado": 93984,
+            "retorno_pct": 45.24,
+            "caja": 273984
+          }
+        ],
+        "propios": 68,
+        "programados": 68,
+        "rivales": 648,
+        "sin_cartel_rival": 109,
+        "compromisos": 2148,
+        "toros": 1709,
+        "novillos": 295,
+        "bytes": 578990,
+        "avisos": []
+      },
+      {
+        "alternativas": 6,
+        "debuts": 2,
+        "relevo": 2,
+        "novillos_libres_agosto": 355,
+        "year": 2028,
+        "plazas": [
+          {
+            "plaza": "Las Ventas",
+            "celebrados": 59,
+            "espectadores": 204295,
+            "ocupacion_pct": 14.55,
+            "taquilla": 9497709,
+            "coste": 8329271,
+            "resultado": 1168438,
+            "retorno_pct": 14.03,
+            "caja": 14086978
+          },
+          {
+            "plaza": "Jerez de la Frontera",
+            "celebrados": 3,
+            "espectadores": 11559,
+            "ocupacion_pct": 55.04,
+            "taquilla": 478422,
+            "coste": 299685,
+            "resultado": 178737,
+            "retorno_pct": 59.64,
+            "caja": 710925
+          },
+          {
+            "plaza": "Illescas",
+            "celebrados": 2,
+            "espectadores": 6980,
+            "ocupacion_pct": 66.1,
+            "taquilla": 260668,
+            "coste": 136273,
+            "resultado": 124395,
+            "retorno_pct": 91.28,
+            "caja": 417140
+          },
+          {
+            "plaza": "Sotillo de la Adrada",
+            "celebrados": 4,
+            "espectadores": 9496,
+            "ocupacion_pct": 67.83,
+            "taquilla": 346680,
+            "coste": 222047,
+            "resultado": 124633,
+            "retorno_pct": 56.13,
+            "caja": 398617
+          }
+        ],
+        "propios": 68,
+        "programados": 68,
+        "rivales": 643,
+        "sin_cartel_rival": 114,
+        "compromisos": 2133,
+        "toros": 1679,
+        "novillos": 355,
+        "bytes": 1159748,
+        "avisos": []
+      },
+      {
+        "alternativas": 6,
+        "debuts": 2,
+        "relevo": 4,
+        "novillos_libres_agosto": 517,
+        "year": 2029,
+        "plazas": [
+          {
+            "plaza": "Las Ventas",
+            "celebrados": 59,
+            "espectadores": 247891,
+            "ocupacion_pct": 17.66,
+            "taquilla": 11811056,
+            "coste": 7757110,
+            "resultado": 4053946,
+            "retorno_pct": 52.26,
+            "caja": 18140924
+          },
+          {
+            "plaza": "Jerez de la Frontera",
+            "celebrados": 3,
+            "espectadores": 12834,
+            "ocupacion_pct": 61.11,
+            "taquilla": 530714,
+            "coste": 289972,
+            "resultado": 240742,
+            "retorno_pct": 83.02,
+            "caja": 951667
+          },
+          {
+            "plaza": "Illescas",
+            "celebrados": 2,
+            "espectadores": 7244,
+            "ocupacion_pct": 68.6,
+            "taquilla": 270152,
+            "coste": 135704,
+            "resultado": 134448,
+            "retorno_pct": 99.07,
+            "caja": 551588
+          },
+          {
+            "plaza": "Sotillo de la Adrada",
+            "celebrados": 4,
+            "espectadores": 9971,
+            "ocupacion_pct": 71.22,
+            "taquilla": 367385,
+            "coste": 229453,
+            "resultado": 137932,
+            "retorno_pct": 60.11,
+            "caja": 536549
+          }
+        ],
+        "propios": 68,
+        "programados": 68,
+        "rivales": 624,
+        "sin_cartel_rival": 133,
+        "compromisos": 2076,
+        "toros": 1631,
+        "novillos": 517,
+        "bytes": 1724818,
+        "avisos": []
+      },
+      {
+        "alternativas": 6,
+        "debuts": 2,
+        "relevo": 6,
+        "novillos_libres_agosto": 607,
+        "year": 2030,
+        "plazas": [
+          {
+            "plaza": "Las Ventas",
+            "celebrados": 59,
+            "espectadores": 255635,
+            "ocupacion_pct": 18.21,
+            "taquilla": 12367384,
+            "coste": 8159111,
+            "resultado": 4208273,
+            "retorno_pct": 51.58,
+            "caja": 22349197
+          },
+          {
+            "plaza": "Jerez de la Frontera",
+            "celebrados": 3,
+            "espectadores": 13459,
+            "ocupacion_pct": 64.09,
+            "taquilla": 546201,
+            "coste": 269981,
+            "resultado": 276220,
+            "retorno_pct": 102.31,
+            "caja": 1227887
+          },
+          {
+            "plaza": "Illescas",
+            "celebrados": 2,
+            "espectadores": 7331,
+            "ocupacion_pct": 69.42,
+            "taquilla": 268998,
+            "coste": 128389,
+            "resultado": 140609,
+            "retorno_pct": 109.52,
+            "caja": 692197
+          },
+          {
+            "plaza": "Sotillo de la Adrada",
+            "celebrados": 4,
+            "espectadores": 10117,
+            "ocupacion_pct": 72.26,
+            "taquilla": 459374,
+            "coste": 324190,
+            "resultado": 135184,
+            "retorno_pct": 41.7,
+            "caja": 671733
+          }
+        ],
+        "propios": 68,
+        "programados": 68,
+        "rivales": 620,
+        "sin_cartel_rival": 138,
+        "compromisos": 2064,
+        "toros": 1565,
+        "novillos": 607,
+        "bytes": 2287693,
+        "avisos": []
+      },
+      {
+        "alternativas": 6,
+        "debuts": 2,
+        "relevo": 8,
+        "novillos_libres_agosto": 649,
+        "year": 2031,
+        "plazas": [
+          {
+            "plaza": "Las Ventas",
+            "celebrados": 59,
+            "espectadores": 294725,
+            "ocupacion_pct": 20.99,
+            "taquilla": 15241696,
+            "coste": 10310093,
+            "resultado": 4931603,
+            "retorno_pct": 47.83,
+            "caja": 27280800
+          },
+          {
+            "plaza": "Jerez de la Frontera",
+            "celebrados": 3,
+            "espectadores": 12437,
+            "ocupacion_pct": 59.22,
+            "taquilla": 513451,
+            "coste": 280745,
+            "resultado": 232706,
+            "retorno_pct": 82.89,
+            "caja": 1460593
+          },
+          {
+            "plaza": "Illescas",
+            "celebrados": 2,
+            "espectadores": 6862,
+            "ocupacion_pct": 64.98,
+            "taquilla": 233836,
+            "coste": 120451,
+            "resultado": 113385,
+            "retorno_pct": 94.13,
+            "caja": 805582
+          },
+          {
+            "plaza": "Sotillo de la Adrada",
+            "celebrados": 4,
+            "espectadores": 10760,
+            "ocupacion_pct": 76.86,
+            "taquilla": 475067,
+            "coste": 310909,
+            "resultado": 164158,
+            "retorno_pct": 52.8,
+            "caja": 835891
+          }
+        ],
+        "propios": 68,
+        "programados": 68,
+        "rivales": 615,
+        "sin_cartel_rival": 143,
+        "compromisos": 2049,
+        "toros": 1553,
+        "novillos": 649,
+        "bytes": 2848716,
+        "avisos": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,1379 @@
+{
+  "year": 2027,
+  "availability": {
+    "g1": 114,
+    "g4": 115,
+    "g2": 95,
+    "g3": 114,
+    "g5": 95,
+    "g7": 75,
+    "g10": 69,
+    "g6": 69,
+    "g13": 66,
+    "g9": 66,
+    "g22": 60,
+    "g8": 60,
+    "g11": 60,
+    "g12": 60,
+    "g14": 78,
+    "g20": 66,
+    "g17": 66,
+    "g24": 66,
+    "g15": 66,
+    "g16": 66,
+    "g18": 66,
+    "g35": 66,
+    "g19": 66,
+    "g32": 60,
+    "g21": 60,
+    "g30": 60,
+    "g23": 60,
+    "g25": 60,
+    "g26": 60,
+    "g39": 60,
+    "g33": 60,
+    "g27": 60,
+    "g28": 60,
+    "g48": 60,
+    "g29": 60,
+    "g38": 60,
+    "g31": 60,
+    "g68": 60,
+    "g40": 48,
+    "g54": 48,
+    "g41": 48,
+    "g66": 48,
+    "g34": 48,
+    "g36": 48,
+    "g37": 48,
+    "g47": 48,
+    "g46": 48,
+    "g50": 48,
+    "g42": 42,
+    "g58": 42,
+    "g61": 42,
+    "g43": 42,
+    "g44": 42,
+    "g45": 42,
+    "g103": 42,
+    "g49": 42,
+    "g101": 42,
+    "g51": 42,
+    "gan-toros-2d0617e7d07c4109": 42,
+    "g52": 42,
+    "g90": 36,
+    "g53": 36,
+    "g55": 36,
+    "g56": 36,
+    "g74": 36,
+    "g57": 36,
+    "g71": 36,
+    "gan-toros-414490dfbe1336ef": 36,
+    "g59": 36,
+    "g60": 36,
+    "g62": 36,
+    "g63": 36,
+    "g64": 36,
+    "g65": 36,
+    "g119": 36,
+    "g67": 36,
+    "g80": 36,
+    "g84": 36,
+    "g69": 30,
+    "g70": 30,
+    "g72": 30,
+    "g73": 30,
+    "g75": 30,
+    "g76": 30,
+    "g77": 30,
+    "g78": 30,
+    "g79": 30,
+    "g81": 30,
+    "g82": 30,
+    "g83": 30,
+    "g85": 24,
+    "g86": 24,
+    "g87": 24,
+    "g88": 22,
+    "g89": 22,
+    "g91": 20,
+    "g92": 20,
+    "g93": 20,
+    "g94": 19,
+    "g95": 19,
+    "g117": 19,
+    "g96": 19,
+    "g97": 18,
+    "g98": 18,
+    "g99": 17,
+    "g100": 16,
+    "g102": 15,
+    "g104": 14,
+    "g105": 14,
+    "g106": 11,
+    "g107": 11,
+    "g108": 10,
+    "g184": 9,
+    "g153": 18,
+    "g109": 18,
+    "g110": 18,
+    "g111": 18,
+    "g158": 18,
+    "g112": 18,
+    "g113": 18,
+    "g114": 18,
+    "g115": 18,
+    "g116": 18,
+    "g118": 18,
+    "g120": 18,
+    "g121": 18,
+    "g122": 18,
+    "g123": 18,
+    "g124": 18,
+    "g125": 18,
+    "g126": 18,
+    "g127": 18,
+    "g128": 18,
+    "g129": 18,
+    "g130": 18,
+    "g131": 18,
+    "g132": 18,
+    "g133": 18,
+    "g134": 18,
+    "g135": 18,
+    "g136": 18,
+    "g137": 18,
+    "g138": 18,
+    "g167": 18,
+    "g139": 18,
+    "g140": 18,
+    "g141": 18,
+    "g142": 18,
+    "g143": 18,
+    "g144": 18,
+    "g145": 18,
+    "g146": 18,
+    "g147": 18,
+    "g148": 18,
+    "g149": 18,
+    "g150": 18,
+    "gan-toros-26a7cc25d7c9ce02": 18,
+    "g151": 18,
+    "gan-toros-a33ae116a6e616c5": 18,
+    "g152": 12,
+    "g154": 12,
+    "g155": 12,
+    "g156": 12,
+    "g157": 12,
+    "g159": 12,
+    "g160": 12,
+    "g201": 12,
+    "g161": 12,
+    "g162": 12,
+    "g163": 12,
+    "g164": 12,
+    "g165": 12,
+    "g166": 12,
+    "g168": 12,
+    "g169": 12,
+    "g170": 12,
+    "g171": 12,
+    "g172": 12,
+    "g173": 12,
+    "g174": 12,
+    "g175": 12,
+    "g176": 12,
+    "g177": 12,
+    "g178": 12,
+    "g179": 12,
+    "g180": 12,
+    "g181": 12,
+    "g182": 12,
+    "gan-toros-96a0cabdaadcf83c": 12,
+    "g183": 12,
+    "g185": 12,
+    "g186": 12,
+    "g187": 12,
+    "g188": 12,
+    "g189": 12,
+    "g190": 12,
+    "g191": 12,
+    "g267": 12,
+    "g192": 12,
+    "g193": 12,
+    "g194": 12,
+    "g195": 12,
+    "g196": 12,
+    "g197": 12,
+    "gan-toros-409def1c73449768": 12,
+    "g198": 12,
+    "gan-toros-7577c62075a4f833": 12,
+    "g199": 12,
+    "g200": 6,
+    "g202": 6,
+    "g203": 6,
+    "g204": 6,
+    "g205": 6,
+    "g206": 6,
+    "g207": 6,
+    "g208": 6,
+    "g209": 6,
+    "g210": 6,
+    "g211": 6,
+    "g212": 6,
+    "g213": 6,
+    "g214": 6,
+    "g215": 6,
+    "g216": 6,
+    "g217": 6,
+    "g218": 6,
+    "g219": 6,
+    "g220": 6,
+    "g221": 6,
+    "g222": 6,
+    "gan-toros-f7fc9c5e5f5be73f": 6,
+    "g223": 6,
+    "g224": 6,
+    "g225": 6,
+    "g226": 6,
+    "g227": 6,
+    "g228": 6,
+    "g229": 6,
+    "g230": 6,
+    "g231": 6,
+    "g232": 6,
+    "g233": 6,
+    "g234": 6,
+    "g235": 6,
+    "g236": 6,
+    "g237": 6,
+    "g238": 6,
+    "g239": 6,
+    "g240": 6,
+    "g241": 6,
+    "g242": 6,
+    "g243": 6,
+    "g244": 6,
+    "g245": 6,
+    "g246": 6,
+    "g247": 6,
+    "gan-toros-fde96b54fe4cd95e": 6,
+    "g248": 6,
+    "g249": 6,
+    "g250": 6,
+    "g251": 6,
+    "g252": 6,
+    "g253": 6,
+    "g254": 6,
+    "g255": 6,
+    "g256": 6,
+    "g257": 6,
+    "g258": 6,
+    "g259": 6,
+    "g260": 6,
+    "g261": 6,
+    "g262": 6,
+    "gan-toros-336f5cf5b7007480": 6,
+    "g263": 6,
+    "g264": 6,
+    "gan-toros-5f3df19da30e1735": 6,
+    "g265": 6,
+    "gan-toros-a024eba0f43ef118": 6,
+    "g266": 6,
+    "g268": 6,
+    "g269": 6,
+    "gan-toros-cb1575d8d377f5cb": 6,
+    "n1": 60,
+    "n9": 60,
+    "n2": 54,
+    "n3": 54,
+    "n4": 48,
+    "n6": 48,
+    "n5": 48,
+    "n11": 48,
+    "n7": 48,
+    "n8": 48,
+    "n13": 48,
+    "n48": 48,
+    "n50": 48,
+    "n55": 46,
+    "n56": 46,
+    "n18": 46,
+    "n10": 46,
+    "n12": 46,
+    "n14": 46,
+    "n15": 46,
+    "n28": 36,
+    "n59": 36,
+    "n16": 36,
+    "n17": 36,
+    "n35": 36,
+    "n19": 36,
+    "n20": 36,
+    "n42": 36,
+    "n21": 36,
+    "n40": 36,
+    "n22": 36,
+    "n23": 30,
+    "n24": 30,
+    "n80": 30,
+    "n25": 30,
+    "n85": 30,
+    "n26": 30,
+    "n46": 30,
+    "n96": 30,
+    "n97": 30,
+    "n98": 30,
+    "n27": 30,
+    "n105": 30,
+    "n106": 30,
+    "n107": 30,
+    "n29": 30,
+    "n30": 30,
+    "n31": 30,
+    "n32": 30,
+    "n33": 24,
+    "n34": 24,
+    "n36": 24,
+    "n37": 24,
+    "n38": 24,
+    "n39": 24,
+    "n41": 24,
+    "n43": 24,
+    "n44": 24,
+    "n75": 24,
+    "n45": 24,
+    "n91": 24,
+    "n47": 24,
+    "n49": 24,
+    "n51": 24,
+    "n52": 18,
+    "n53": 18,
+    "n86": 18,
+    "n54": 18,
+    "n57": 18,
+    "n58": 18,
+    "n114": 18,
+    "n60": 18,
+    "n61": 18,
+    "n62": 18,
+    "n127": 18,
+    "n63": 18,
+    "n64": 18,
+    "n65": 18,
+    "n66": 18,
+    "n67": 18,
+    "n68": 18,
+    "n69": 18,
+    "n70": 18,
+    "n71": 18,
+    "n72": 18,
+    "n73": 12,
+    "n74": 12,
+    "n76": 12,
+    "n77": 12,
+    "n136": 12,
+    "n78": 12,
+    "n79": 12,
+    "n150": 12,
+    "n81": 12,
+    "n82": 12,
+    "n83": 12,
+    "n84": 12,
+    "n155": 12,
+    "n87": 12,
+    "n88": 12,
+    "n89": 12,
+    "n90": 12,
+    "n92": 12,
+    "n93": 12,
+    "n94": 12,
+    "n95": 12,
+    "n99": 12,
+    "n100": 12,
+    "n101": 12,
+    "n102": 12,
+    "n103": 12,
+    "n104": 12,
+    "n171": 12,
+    "n179": 12,
+    "n181": 12,
+    "n186": 12,
+    "n188": 12,
+    "n190": 12,
+    "n108": 12,
+    "n109": 12,
+    "n110": 12,
+    "n111": 12,
+    "n112": 12,
+    "n113": 12,
+    "n115": 12,
+    "n116": 12,
+    "n117": 12,
+    "n118": 12,
+    "n119": 12,
+    "n120": 12,
+    "n121": 12,
+    "n122": 12,
+    "n123": 12,
+    "n124": 6,
+    "n125": 6,
+    "n126": 6,
+    "n128": 6,
+    "n129": 6,
+    "n130": 6,
+    "n131": 6,
+    "n132": 6,
+    "n133": 6,
+    "n134": 6,
+    "n135": 6,
+    "n137": 6,
+    "n138": 6,
+    "n139": 6,
+    "n140": 6,
+    "n141": 6,
+    "n142": 6,
+    "n143": 6,
+    "n144": 6,
+    "n145": 6,
+    "n146": 6,
+    "n147": 6,
+    "n148": 6,
+    "n149": 6,
+    "n151": 6,
+    "n152": 6,
+    "n153": 6,
+    "n154": 6,
+    "n156": 6,
+    "n157": 6,
+    "n158": 6,
+    "n159": 6,
+    "n160": 6,
+    "n161": 6,
+    "n162": 6,
+    "n163": 6,
+    "n164": 6,
+    "n165": 6,
+    "n166": 6,
+    "n167": 6,
+    "n168": 6,
+    "n169": 6,
+    "n170": 6,
+    "n172": 6,
+    "n173": 6,
+    "n174": 6,
+    "n175": 6,
+    "n176": 6,
+    "n177": 6,
+    "n178": 6,
+    "n180": 6,
+    "n182": 6,
+    "n183": 6,
+    "n184": 6,
+    "n185": 6,
+    "n187": 6,
+    "n189": 6,
+    "gan-rejones-83f9cae6a03edcb7": 40,
+    "gan-rejones-fc94a53d12ebbc08": 54,
+    "gan-rejones-08cf8f60be20b217": 54,
+    "gan-rejones-16429275bb26d69f": 54,
+    "gan-rejones-2999f0a88d4d8d25": 54,
+    "gan-rejones-8d3d5053942adc6c": 48,
+    "gan-rejones-d7c2242b13f38deb": 48,
+    "gan-rejones-7fdd2a0a30e5cac2": 42,
+    "gan-rejones-b446ffef87814647": 42,
+    "gan-rejones-049afb7400f92e1a": 36,
+    "gan-rejones-64c9e46b04aff5b4": 36,
+    "gan-rejones-667b47a11bc7d26a": 36,
+    "gan-rejones-2845fd3f8a4cda30": 36,
+    "gan-rejones-4f3b3ddc246bccd1": 36,
+    "gan-rejones-f64c5c218c966efe": 36,
+    "gan-rejones-6f289bde2d1b0207": 36,
+    "gan-rejones-7fd5b6d0f432aef5": 36,
+    "gan-rejones-a648f0964e51a053": 36,
+    "gan-rejones-7ab3e037c1763d5b": 36,
+    "gan-rejones-60b6260d71599de5": 36,
+    "gan-rejones-ba5f5f0bdf1b48e1": 36,
+    "gan-rejones-6afb18cf541bfbb0": 30,
+    "gan-rejones-ae93e26436b4ec55": 30,
+    "gan-rejones-44c2974a8282f202": 30,
+    "gan-rejones-812d555589e2fa42": 30,
+    "gan-rejones-552e60e0f7ca0ce1": 30,
+    "gan-rejones-b6109d658101080c": 30,
+    "gan-rejones-701ba412f4f240e6": 30,
+    "gan-rejones-ef62ee7c3271b9a4": 30,
+    "gan-rejones-cc699e96b78b211f": 24,
+    "gan-rejones-9201bd5452f51164": 24,
+    "gan-rejones-82de0fdb3d180419": 24,
+    "gan-rejones-a965af0e99588a9a": 24,
+    "gan-rejones-e848339b4df52615": 24,
+    "gan-rejones-daab735972ce25e6": 24,
+    "gan-rejones-9fc2bc7d2f57511b": 24,
+    "gan-rejones-e3c4152b469513af": 24,
+    "gan-rejones-0b1e33d9f08cd49d": 24,
+    "gan-rejones-ea4286a5ca1675a8": 24,
+    "gan-rejones-ac09cf8117a6032d": 24,
+    "gan-rejones-b9662eaec36dcf68": 24,
+    "gan-rejones-812ee860138d367a": 18,
+    "gan-rejones-9ae34a33d22c256d": 18,
+    "gan-rejones-a61e136a3fc04dea": 18,
+    "gan-rejones-12693a6c8b0a2d54": 18,
+    "gan-rejones-8bfae421e4ab881c": 18,
+    "gan-rejones-f088c9f6e6f268a8": 18,
+    "gan-rejones-0ad4d2ea83ddee66": 18,
+    "gan-rejones-b9f4566e08f42092": 18,
+    "gan-rejones-c633d7800e5e1dd1": 18,
+    "gan-rejones-8c0d3d8325d0a409": 18,
+    "gan-rejones-2a60327079af4c21": 18,
+    "gan-rejones-190d3669ebf647a7": 18,
+    "gan-rejones-f14a5660ebfaba24": 18,
+    "gan-rejones-df63bf9ec2cb57b7": 18,
+    "gan-rejones-66a46cb3e8050efa": 12,
+    "gan-rejones-8cfb9d9e30dbfd92": 12,
+    "gan-rejones-cb3ecd1fa14ac294": 12,
+    "gan-rejones-10fd3ac2edc0a3af": 12,
+    "gan-rejones-dbf0c6e6cce3854c": 12,
+    "gan-rejones-238485c864ebddf2": 12,
+    "gan-rejones-c03b77f2eac41962": 12,
+    "gan-rejones-2ea05f35c9143f0a": 12,
+    "gan-rejones-1459fa964bb41913": 12,
+    "gan-rejones-020e2bf7fb3f5824": 12,
+    "gan-rejones-80847863d761135f": 12,
+    "gan-rejones-ca4301543e66aae3": 12,
+    "gan-rejones-91f903670d8b19fe": 12,
+    "gan-rejones-90fe0777f513a92f": 12,
+    "gan-rejones-eb2ab37c48a7243e": 12,
+    "gan-rejones-eb2391f0c5f7a724": 12,
+    "gan-rejones-57b90639c366687d": 12,
+    "gan-rejones-77d0aabc80eadea3": 12,
+    "gan-rejones-7ebc2b3bb085d452": 12,
+    "gan-rejones-d4b9a30d5ca160e5": 12,
+    "gan-rejones-581037cb8ee269d4": 12,
+    "gan-rejones-750af2c7fa200cda": 12,
+    "gan-rejones-45cb87f2aa27e1db": 6,
+    "gan-rejones-7e806f17d5ecf956": 6,
+    "gan-rejones-ff18efc7a5a4af89": 6,
+    "gan-rejones-6ed52e7913d6363f": 6,
+    "gan-rejones-3a93441a783ed232": 6,
+    "gan-rejones-7f4aac9227565ea9": 6,
+    "gan-rejones-dc2b4394f2b07c18": 6,
+    "gan-rejones-175c562747cdb3e1": 6,
+    "gan-rejones-5b8a204188e38920": 6,
+    "gan-rejones-ad3e77d88314b9d7": 6,
+    "gan-rejones-aff3780e37f2dbae": 6,
+    "gan-rejones-c1e21ce873957cb7": 6,
+    "gan-rejones-a7c9777156bb5d72": 6,
+    "gan-rejones-2dc726ca20ceb3d4": 6,
+    "gan-rejones-485ac115f4e7846b": 6,
+    "gan-rejones-eddfb95b308ae184": 6,
+    "gan-rejones-240ee4c678af0248": 6,
+    "gan-rejones-723ad381f59b02fe": 6,
+    "gan-rejones-898ee198026cea75": 6,
+    "gan-rejones-7c06f88678f205fc": 6,
+    "gan-rejones-e5eb260f89c00aae": 6,
+    "gan-rejones-3a36336660932aeb": 6,
+    "gan-rejones-bab3f46ea20a2a2a": 6,
+    "gan-rejones-5f22f6a0446e93ea": 6,
+    "gan-rejones-f6a94d0518d4aa86": 6,
+    "gan-rejones-5465a487b2bdf04b": 6,
+    "gan-rejones-1f2f51b0f0d6cba4": 6,
+    "gan-rejones-4d4c3cfec134fcd0": 6,
+    "gan-rejones-df57aceb07f3bd2a": 6,
+    "gan-rejones-3e0b59ddee6516d5": 6,
+    "gan-rejones-ff5d0c21b20f036a": 6,
+    "gan-rejones-98292e01297517f2": 6,
+    "gan-rejones-88534824b88e717a": 6,
+    "gan-rejones-2fb20049639ded81": 6,
+    "gan-rejones-f51eea1777ff1653": 6,
+    "gan-rejones-8fcae9b32fb6582c": 6,
+    "gan-rejones-5867cfe5b6c4ee3e": 6,
+    "gan-rejones-d3e717b5cf3c0b22": 6,
+    "gan-rejones-e5b985eed2d5e56b": 6,
+    "gan-rejones-a6587a4576d5ba3a": 6,
+    "gan-rejones-498f288ebc9fc994": 6,
+    "gan-rejones-467ecfe6ca0645bd": 6,
+    "gan-rejones-4519f31ecf12013d": 6,
+    "gan-rejones-547685a1c5cf48dd": 6,
+    "gan-rejones-ec21c4b0b0016bac": 6,
+    "gan-rejones-2c31b4802e9187ac": 6,
+    "gan-rejones-94385a82af54c343": 6,
+    "gan-rejones-58e9418bb2ab80c3": 6,
+    "gan-rejones-02d11de79389927d": 6,
+    "gan-rejones-e3953c0cfa5b23c4": 6,
+    "gan-rejones-8f5abb2a912a48c2": 6,
+    "gan-rejones-434d04f87968b978": 6,
+    "gan-rejones-0487d88eef67e455": 6,
+    "gan-rejones-20ba664e6430cf73": 6,
+    "gan-rejones-ce351453a164f65c": 6,
+    "gan-rejones-4fb5f149b06773ed": 6,
+    "gan-rejones-146d58befb037955": 6,
+    "gan-rejones-c6fd98d77ad549d5": 6,
+    "gan-rejones-2993ac10e9414d74": 6,
+    "gan-rejones-4b7e2874a681d1b5": 6,
+    "gan-rejones-c6150650763a7e8d": 6,
+    "gan-rejones-b8b84aeb1ae0b389": 6
+  },
+  "additions": [
+    {
+      "id": "gan-toros-2d0617e7d07c4109",
+      "kind": "toros",
+      "name": "Pages-Mailhan"
+    },
+    {
+      "id": "gan-toros-414490dfbe1336ef",
+      "kind": "toros",
+      "name": "Robert Margé"
+    },
+    {
+      "id": "gan-toros-26a7cc25d7c9ce02",
+      "kind": "toros",
+      "name": "Olivier Fernay"
+    },
+    {
+      "id": "gan-toros-a33ae116a6e616c5",
+      "kind": "toros",
+      "name": "Tardieu Frères"
+    },
+    {
+      "id": "gan-toros-96a0cabdaadcf83c",
+      "kind": "toros",
+      "name": "San Sebastián"
+    },
+    {
+      "id": "gan-toros-409def1c73449768",
+      "kind": "toros",
+      "name": "Luc et Marc Jalabert"
+    },
+    {
+      "id": "gan-toros-7577c62075a4f833",
+      "kind": "toros",
+      "name": "Philippe y Marie Pierre Callet (Málaga)"
+    },
+    {
+      "id": "gan-toros-f7fc9c5e5f5be73f",
+      "kind": "toros",
+      "name": "Aimé Gallon e Hijos"
+    },
+    {
+      "id": "gan-toros-fde96b54fe4cd95e",
+      "kind": "toros",
+      "name": "Valverde"
+    },
+    {
+      "id": "gan-toros-336f5cf5b7007480",
+      "kind": "toros",
+      "name": "Alain y Frédérique Tardieu"
+    },
+    {
+      "id": "gan-toros-5f3df19da30e1735",
+      "kind": "toros",
+      "name": "Hdros. de Christophe Yonnet"
+    },
+    {
+      "id": "gan-toros-a024eba0f43ef118",
+      "kind": "toros",
+      "name": "Hubert Yonnet"
+    },
+    {
+      "id": "gan-toros-cb1575d8d377f5cb",
+      "kind": "toros",
+      "name": "Raphaël Chaubet"
+    },
+    {
+      "id": "gan-rejones-83f9cae6a03edcb7",
+      "kind": "rejones",
+      "name": "Sesmarias Velhas do Guadiana"
+    },
+    {
+      "id": "gan-rejones-fc94a53d12ebbc08",
+      "kind": "rejones",
+      "name": "Passanha"
+    },
+    {
+      "id": "gan-rejones-08cf8f60be20b217",
+      "kind": "rejones",
+      "name": "David Ribeiro Telles"
+    },
+    {
+      "id": "gan-rejones-16429275bb26d69f",
+      "kind": "rejones",
+      "name": "Casa Prudêncio"
+    },
+    {
+      "id": "gan-rejones-2999f0a88d4d8d25",
+      "kind": "rejones",
+      "name": "Manuel Santiago Corvo (El Canario)"
+    },
+    {
+      "id": "gan-rejones-8d3d5053942adc6c",
+      "kind": "rejones",
+      "name": "Hdros. de Sommer D\\'Andrade"
+    },
+    {
+      "id": "gan-rejones-d7c2242b13f38deb",
+      "kind": "rejones",
+      "name": "María Guiomar Cortés Moura"
+    },
+    {
+      "id": "gan-rejones-7fdd2a0a30e5cac2",
+      "kind": "rejones",
+      "name": "Paulo Caetano"
+    },
+    {
+      "id": "gan-rejones-b446ffef87814647",
+      "kind": "rejones",
+      "name": "Soto de la Fuente"
+    },
+    {
+      "id": "gan-rejones-049afb7400f92e1a",
+      "kind": "rejones",
+      "name": "Carlos Fale Filipe"
+    },
+    {
+      "id": "gan-rejones-64c9e46b04aff5b4",
+      "kind": "rejones",
+      "name": "Jaime Herculano"
+    },
+    {
+      "id": "gan-rejones-667b47a11bc7d26a",
+      "kind": "rejones",
+      "name": "Jódar y Ruchena"
+    },
+    {
+      "id": "gan-rejones-2845fd3f8a4cda30",
+      "kind": "rejones",
+      "name": "Antonio José da Veiga Teixeira"
+    },
+    {
+      "id": "gan-rejones-4f3b3ddc246bccd1",
+      "kind": "rejones",
+      "name": "Pinto Barreiros"
+    },
+    {
+      "id": "gan-rejones-f64c5c218c966efe",
+      "kind": "rejones",
+      "name": "Jorge de Carvalho"
+    },
+    {
+      "id": "gan-rejones-6f289bde2d1b0207",
+      "kind": "rejones",
+      "name": "Sociedad Agrícola Couto de Fornilhos"
+    },
+    {
+      "id": "gan-rejones-7fd5b6d0f432aef5",
+      "kind": "rejones",
+      "name": "António Coelho Charrua"
+    },
+    {
+      "id": "gan-rejones-a648f0964e51a053",
+      "kind": "rejones",
+      "name": "Jorge Mendes"
+    },
+    {
+      "id": "gan-rejones-7ab3e037c1763d5b",
+      "kind": "rejones",
+      "name": "Canas Vigouroux"
+    },
+    {
+      "id": "gan-rejones-60b6260d71599de5",
+      "kind": "rejones",
+      "name": "Hdros. de Alberto Cunhal Patricio"
+    },
+    {
+      "id": "gan-rejones-ba5f5f0bdf1b48e1",
+      "kind": "rejones",
+      "name": "Brito Paes"
+    },
+    {
+      "id": "gan-rejones-6afb18cf541bfbb0",
+      "kind": "rejones",
+      "name": "Antonio Patricio Silva"
+    },
+    {
+      "id": "gan-rejones-ae93e26436b4ec55",
+      "kind": "rejones",
+      "name": "Fermín Bohórquez"
+    },
+    {
+      "id": "gan-rejones-44c2974a8282f202",
+      "kind": "rejones",
+      "name": "Hdros. de José Francisco Varela Crujo"
+    },
+    {
+      "id": "gan-rejones-812d555589e2fa42",
+      "kind": "rejones",
+      "name": "Murteira Grave"
+    },
+    {
+      "id": "gan-rejones-552e60e0f7ca0ce1",
+      "kind": "rejones",
+      "name": "Sao Martinho"
+    },
+    {
+      "id": "gan-rejones-b6109d658101080c",
+      "kind": "rejones",
+      "name": "Fernando Dos Santos"
+    },
+    {
+      "id": "gan-rejones-701ba412f4f240e6",
+      "kind": "rejones",
+      "name": "Santos Silva"
+    },
+    {
+      "id": "gan-rejones-ef62ee7c3271b9a4",
+      "kind": "rejones",
+      "name": "San Marcos"
+    },
+    {
+      "id": "gan-rejones-cc699e96b78b211f",
+      "kind": "rejones",
+      "name": "Los Espartales"
+    },
+    {
+      "id": "gan-rejones-9201bd5452f51164",
+      "kind": "rejones",
+      "name": "Higinio Soveral"
+    },
+    {
+      "id": "gan-rejones-82de0fdb3d180419",
+      "kind": "rejones",
+      "name": "Hdros. de Paulino da Cunha e Silva"
+    },
+    {
+      "id": "gan-rejones-a965af0e99588a9a",
+      "kind": "rejones",
+      "name": "Hdros. de Bernardino Píriz Carvallo"
+    },
+    {
+      "id": "gan-rejones-e848339b4df52615",
+      "kind": "rejones",
+      "name": "Cuevas Bajas"
+    },
+    {
+      "id": "gan-rejones-daab735972ce25e6",
+      "kind": "rejones",
+      "name": "Santa María"
+    },
+    {
+      "id": "gan-rejones-9fc2bc7d2f57511b",
+      "kind": "rejones",
+      "name": "De Santiago"
+    },
+    {
+      "id": "gan-rejones-e3c4152b469513af",
+      "kind": "rejones",
+      "name": "Ascensao Vaz"
+    },
+    {
+      "id": "gan-rejones-0b1e33d9f08cd49d",
+      "kind": "rejones",
+      "name": "Vale do Sorraia"
+    },
+    {
+      "id": "gan-rejones-ea4286a5ca1675a8",
+      "kind": "rejones",
+      "name": "João Branco Nuncio"
+    },
+    {
+      "id": "gan-rejones-ac09cf8117a6032d",
+      "kind": "rejones",
+      "name": "Manuel Veiga"
+    },
+    {
+      "id": "gan-rejones-b9662eaec36dcf68",
+      "kind": "rejones",
+      "name": "Rodolfo André Proença"
+    },
+    {
+      "id": "gan-rejones-812ee860138d367a",
+      "kind": "rejones",
+      "name": "Hnos. Serrano"
+    },
+    {
+      "id": "gan-rejones-9ae34a33d22c256d",
+      "kind": "rejones",
+      "name": "São Torcato"
+    },
+    {
+      "id": "gan-rejones-a61e136a3fc04dea",
+      "kind": "rejones",
+      "name": "Romão Tenorio"
+    },
+    {
+      "id": "gan-rejones-12693a6c8b0a2d54",
+      "kind": "rejones",
+      "name": "Herdade de Camarate"
+    },
+    {
+      "id": "gan-rejones-8bfae421e4ab881c",
+      "kind": "rejones",
+      "name": "San Pelayo"
+    },
+    {
+      "id": "gan-rejones-f088c9f6e6f268a8",
+      "kind": "rejones",
+      "name": "Fontembro"
+    },
+    {
+      "id": "gan-rejones-0ad4d2ea83ddee66",
+      "kind": "rejones",
+      "name": "Casa Agrícola José Albino Fernandes"
+    },
+    {
+      "id": "gan-rejones-b9f4566e08f42092",
+      "kind": "rejones",
+      "name": "El Capea (antes Pedro y Verónica Gutiérrez Lorenzo)"
+    },
+    {
+      "id": "gan-rejones-c633d7800e5e1dd1",
+      "kind": "rejones",
+      "name": "Luc et Marc Jalabert"
+    },
+    {
+      "id": "gan-rejones-8c0d3d8325d0a409",
+      "kind": "rejones",
+      "name": "José Benítez Cubero"
+    },
+    {
+      "id": "gan-rejones-2a60327079af4c21",
+      "kind": "rejones",
+      "name": "José Luis Pascual"
+    },
+    {
+      "id": "gan-rejones-190d3669ebf647a7",
+      "kind": "rejones",
+      "name": "La Castilleja"
+    },
+    {
+      "id": "gan-rejones-f14a5660ebfaba24",
+      "kind": "rejones",
+      "name": "Quinta Mata-o-Demo (Antes Irmãos Carreira)"
+    },
+    {
+      "id": "gan-rejones-df63bf9ec2cb57b7",
+      "kind": "rejones",
+      "name": "El Tomillar (Pablo Hermoso de Mendoza)"
+    },
+    {
+      "id": "gan-rejones-66a46cb3e8050efa",
+      "kind": "rejones",
+      "name": "Eladio Vegas"
+    },
+    {
+      "id": "gan-rejones-8cfb9d9e30dbfd92",
+      "kind": "rejones",
+      "name": "Guadajira"
+    },
+    {
+      "id": "gan-rejones-cb3ecd1fa14ac294",
+      "kind": "rejones",
+      "name": "Hdros. de Lopes Branco"
+    },
+    {
+      "id": "gan-rejones-10fd3ac2edc0a3af",
+      "kind": "rejones",
+      "name": "Luis Rocha"
+    },
+    {
+      "id": "gan-rejones-dbf0c6e6cce3854c",
+      "kind": "rejones",
+      "name": "Rego Botelho"
+    },
+    {
+      "id": "gan-rejones-238485c864ebddf2",
+      "kind": "rejones",
+      "name": "Francisco Galache de Hernandinos"
+    },
+    {
+      "id": "gan-rejones-c03b77f2eac41962",
+      "kind": "rejones",
+      "name": "Hnos. Torres Gallego"
+    },
+    {
+      "id": "gan-rejones-2ea05f35c9143f0a",
+      "kind": "rejones",
+      "name": "Joao Ramalho"
+    },
+    {
+      "id": "gan-rejones-1459fa964bb41913",
+      "kind": "rejones",
+      "name": "José Samuel Pereira Lupi"
+    },
+    {
+      "id": "gan-rejones-020e2bf7fb3f5824",
+      "kind": "rejones",
+      "name": "Tomás Sánchez Cajo"
+    },
+    {
+      "id": "gan-rejones-80847863d761135f",
+      "kind": "rejones",
+      "name": "João Gaspar (Antes Hermanos Toste)"
+    },
+    {
+      "id": "gan-rejones-ca4301543e66aae3",
+      "kind": "rejones",
+      "name": "Palha"
+    },
+    {
+      "id": "gan-rejones-91f903670d8b19fe",
+      "kind": "rejones",
+      "name": "Mario y Hdros. de Manuel Vinhas"
+    },
+    {
+      "id": "gan-rejones-90fe0777f513a92f",
+      "kind": "rejones",
+      "name": "Casa Agrícola Avó"
+    },
+    {
+      "id": "gan-rejones-eb2ab37c48a7243e",
+      "kind": "rejones",
+      "name": "El Risco"
+    },
+    {
+      "id": "gan-rejones-eb2391f0c5f7a724",
+      "kind": "rejones",
+      "name": "Eliseo Morán Gómez"
+    },
+    {
+      "id": "gan-rejones-57b90639c366687d",
+      "kind": "rejones",
+      "name": "Ernesto Louro Fernández de Castro"
+    },
+    {
+      "id": "gan-rejones-77d0aabc80eadea3",
+      "kind": "rejones",
+      "name": "Eugenio Frías Piqueras"
+    },
+    {
+      "id": "gan-rejones-7ebc2b3bb085d452",
+      "kind": "rejones",
+      "name": "Hdros. del Conde de la Corte"
+    },
+    {
+      "id": "gan-rejones-d4b9a30d5ca160e5",
+      "kind": "rejones",
+      "name": "Julio A. de la Puerta y Castro"
+    },
+    {
+      "id": "gan-rejones-581037cb8ee269d4",
+      "kind": "rejones",
+      "name": "Manuel Rafael Cary"
+    },
+    {
+      "id": "gan-rejones-750af2c7fa200cda",
+      "kind": "rejones",
+      "name": "Monte Cadema"
+    },
+    {
+      "id": "gan-rejones-45cb87f2aa27e1db",
+      "kind": "rejones",
+      "name": "Monteviejo"
+    },
+    {
+      "id": "gan-rejones-7e806f17d5ecf956",
+      "kind": "rejones",
+      "name": "Nuno Casquinha"
+    },
+    {
+      "id": "gan-rejones-ff18efc7a5a4af89",
+      "kind": "rejones",
+      "name": "Rosa Rodrigues"
+    },
+    {
+      "id": "gan-rejones-6ed52e7913d6363f",
+      "kind": "rejones",
+      "name": "Valdealcalde"
+    },
+    {
+      "id": "gan-rejones-3a93441a783ed232",
+      "kind": "rejones",
+      "name": "El Pizarral (Hijos de D. Juan Pedro Fernández)"
+    },
+    {
+      "id": "gan-rejones-7f4aac9227565ea9",
+      "kind": "rejones",
+      "name": "Agropecuaria Andaluza (Castillo de Montizón)"
+    },
+    {
+      "id": "gan-rejones-dc2b4394f2b07c18",
+      "kind": "rejones",
+      "name": "Aldeanueva"
+    },
+    {
+      "id": "gan-rejones-175c562747cdb3e1",
+      "kind": "rejones",
+      "name": "Antonio Madeira"
+    },
+    {
+      "id": "gan-rejones-5b8a204188e38920",
+      "kind": "rejones",
+      "name": "El Cubo"
+    },
+    {
+      "id": "gan-rejones-ad3e77d88314b9d7",
+      "kind": "rejones",
+      "name": "Emilio Galán Trilla"
+    },
+    {
+      "id": "gan-rejones-aff3780e37f2dbae",
+      "kind": "rejones",
+      "name": "Fraguas, S.C."
+    },
+    {
+      "id": "gan-rejones-c1e21ce873957cb7",
+      "kind": "rejones",
+      "name": "Ganadería de San Martín"
+    },
+    {
+      "id": "gan-rejones-a7c9777156bb5d72",
+      "kind": "rejones",
+      "name": "Hnos. Marcén Romero"
+    },
+    {
+      "id": "gan-rejones-2dc726ca20ceb3d4",
+      "kind": "rejones",
+      "name": "Hnos. Quintas Parras"
+    },
+    {
+      "id": "gan-rejones-485ac115f4e7846b",
+      "kind": "rejones",
+      "name": "Hnos. Sánchez Herrero"
+    },
+    {
+      "id": "gan-rejones-eddfb95b308ae184",
+      "kind": "rejones",
+      "name": "José Pereira Palha"
+    },
+    {
+      "id": "gan-rejones-240ee4c678af0248",
+      "kind": "rejones",
+      "name": "Los Millares"
+    },
+    {
+      "id": "gan-rejones-723ad381f59b02fe",
+      "kind": "rejones",
+      "name": "Manuel de Assunçao Coimbra"
+    },
+    {
+      "id": "gan-rejones-898ee198026cea75",
+      "kind": "rejones",
+      "name": "María Antonia de la Serna Ferrer"
+    },
+    {
+      "id": "gan-rejones-7c06f88678f205fc",
+      "kind": "rejones",
+      "name": "Rui Gonçalves"
+    },
+    {
+      "id": "gan-rejones-e5eb260f89c00aae",
+      "kind": "rejones",
+      "name": "Saltillo"
+    },
+    {
+      "id": "gan-rejones-3a36336660932aeb",
+      "kind": "rejones",
+      "name": "Tardieu Frères"
+    },
+    {
+      "id": "gan-rejones-bab3f46ea20a2a2a",
+      "kind": "rejones",
+      "name": "Toros de Ayuso"
+    },
+    {
+      "id": "gan-rejones-5f22f6a0446e93ea",
+      "kind": "rejones",
+      "name": "Toros de La Plata"
+    },
+    {
+      "id": "gan-rejones-f6a94d0518d4aa86",
+      "kind": "rejones",
+      "name": "Álvaro Amorante"
+    },
+    {
+      "id": "gan-rejones-5465a487b2bdf04b",
+      "kind": "rejones",
+      "name": "Carmen Lorenzo Carrasco"
+    },
+    {
+      "id": "gan-rejones-1f2f51b0f0d6cba4",
+      "kind": "rejones",
+      "name": "Diego Ventura"
+    },
+    {
+      "id": "gan-rejones-4d4c3cfec134fcd0",
+      "kind": "rejones",
+      "name": "Río Frío"
+    },
+    {
+      "id": "gan-rejones-df57aceb07f3bd2a",
+      "kind": "rejones",
+      "name": "Voltalegre"
+    },
+    {
+      "id": "gan-rejones-3e0b59ddee6516d5",
+      "kind": "rejones",
+      "name": "Alcurrucén"
+    },
+    {
+      "id": "gan-rejones-ff5d0c21b20f036a",
+      "kind": "rejones",
+      "name": "Antonio Bañuelos"
+    },
+    {
+      "id": "gan-rejones-98292e01297517f2",
+      "kind": "rejones",
+      "name": "Antonio Sánchez Sánchez"
+    },
+    {
+      "id": "gan-rejones-88534824b88e717a",
+      "kind": "rejones",
+      "name": "Antonio Valente"
+    },
+    {
+      "id": "gan-rejones-2fb20049639ded81",
+      "kind": "rejones",
+      "name": "Aurelio Hernando"
+    },
+    {
+      "id": "gan-rejones-f51eea1777ff1653",
+      "kind": "rejones",
+      "name": "Barcial"
+    },
+    {
+      "id": "gan-rejones-8fcae9b32fb6582c",
+      "kind": "rejones",
+      "name": "Brígida Díaz Guerra"
+    },
+    {
+      "id": "gan-rejones-5867cfe5b6c4ee3e",
+      "kind": "rejones",
+      "name": "Carlos Núñez"
+    },
+    {
+      "id": "gan-rejones-d3e717b5cf3c0b22",
+      "kind": "rejones",
+      "name": "Condessa de Sobral"
+    },
+    {
+      "id": "gan-rejones-e5b985eed2d5e56b",
+      "kind": "rejones",
+      "name": "Dehesa del Guadarrama"
+    },
+    {
+      "id": "gan-rejones-a6587a4576d5ba3a",
+      "kind": "rejones",
+      "name": "Ezequiel Rodrigues"
+    },
+    {
+      "id": "gan-rejones-498f288ebc9fc994",
+      "kind": "rejones",
+      "name": "Hdros. de Alfonso Sánchez-Fabrés"
+    },
+    {
+      "id": "gan-rejones-467ecfe6ca0645bd",
+      "kind": "rejones",
+      "name": "Hdros. de Ángel Sánchez y Sánchez"
+    },
+    {
+      "id": "gan-rejones-4519f31ecf12013d",
+      "kind": "rejones",
+      "name": "Isabel Sánchez de Alva y Merencio"
+    },
+    {
+      "id": "gan-rejones-547685a1c5cf48dd",
+      "kind": "rejones",
+      "name": "José Cruz Iribarren Ajuriaguerra"
+    },
+    {
+      "id": "gan-rejones-ec21c4b0b0016bac",
+      "kind": "rejones",
+      "name": "La Campana"
+    },
+    {
+      "id": "gan-rejones-2c31b4802e9187ac",
+      "kind": "rejones",
+      "name": "Las Monjas"
+    },
+    {
+      "id": "gan-rejones-94385a82af54c343",
+      "kind": "rejones",
+      "name": "Murube"
+    },
+    {
+      "id": "gan-rejones-58e9418bb2ab80c3",
+      "kind": "rejones",
+      "name": "Pallarés"
+    },
+    {
+      "id": "gan-rejones-02d11de79389927d",
+      "kind": "rejones",
+      "name": "Pégoras"
+    },
+    {
+      "id": "gan-rejones-e3953c0cfa5b23c4",
+      "kind": "rejones",
+      "name": "Ruferser de Peñaranda"
+    },
+    {
+      "id": "gan-rejones-8f5abb2a912a48c2",
+      "kind": "rejones",
+      "name": "Tomás Prieto de la Cal"
+    },
+    {
+      "id": "gan-rejones-434d04f87968b978",
+      "kind": "rejones",
+      "name": "Chamaco (Antes Carmen Borrero)"
+    },
+    {
+      "id": "gan-rejones-0487d88eef67e455",
+      "kind": "rejones",
+      "name": "El Vaqueril de Casasola"
+    },
+    {
+      "id": "gan-rejones-20ba664e6430cf73",
+      "kind": "rejones",
+      "name": "Francisco Sousa"
+    },
+    {
+      "id": "gan-rejones-ce351453a164f65c",
+      "kind": "rejones",
+      "name": "Hdros. de José Cebada Gago"
+    },
+    {
+      "id": "gan-rejones-4fb5f149b06773ed",
+      "kind": "rejones",
+      "name": "Hnos. Dias"
+    },
+    {
+      "id": "gan-rejones-146d58befb037955",
+      "kind": "rejones",
+      "name": "Juan Pedro Domecq"
+    },
+    {
+      "id": "gan-rejones-c6fd98d77ad549d5",
+      "kind": "rejones",
+      "name": "Los Maños"
+    },
+    {
+      "id": "gan-rejones-2993ac10e9414d74",
+      "kind": "rejones",
+      "name": "Sagrario Moreno"
+    },
+    {
+      "id": "gan-rejones-4b7e2874a681d1b5",
+      "kind": "rejones",
+      "name": "Soc. Agro-Pecuária Gregório Oliveira"
+    },
+    {
+      "id": "gan-rejones-c6150650763a7e8d",
+      "kind": "rejones",
+      "name": "Toros de Sobral (antes Hdras. de Bohórquez)"
+    },
+    {
+      "id": "gan-rejones-b8b84aeb1ae0b389",
+      "kind": "rejones",
+      "name": "Ángel Gómez Núñez"
+    }
+  ],
+  "source": "Reses lidiadas · cupos 2027 confirmados por dirección"
+}

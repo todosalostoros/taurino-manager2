@@ -86,7 +86,7 @@ function auditSave(x) {
     );
     const current = s === x;
     const pending = new Map(
-      s.events
+      [...s.events,...s.rivals].map(e=>e.contract?e:{...e,contract:e})
         .filter((e) => e.status === "Firmado" && e.contract?.candidate)
         .map((e) => [e.contract.candidate, e.date]),
     );
@@ -138,8 +138,7 @@ function auditSave(x) {
       );
       if (q.candidate) {
         check(
-          !rival &&
-            q.format === 0 &&
+          q.format === 0 &&
             feeder[q.type] &&
             q.ids[2] === q.candidate &&
             q.ids
@@ -201,7 +200,8 @@ function auditSave(x) {
         const g = G[l.gid];
         check(
           known(G, l.gid) &&
-            herdOK(g, e.type) &&
+            (herdOK(g, e.type) ||
+              (q.inventoryVersion === undefined && e.type === "Rejones" && g.kind === "toros")) &&
             Number.isInteger(l.res) &&
             l.res > 0,
           "Ganadería incompatible",
@@ -210,7 +210,7 @@ function auditSave(x) {
         check(used <= stock(g), "Inventario excedido");
         inventory.set(l.gid, used);
         animals += l.res;
-        cattleCost += lot(g, V[e.vid], l.res);
+        cattleCost += lot(g, V[e.vid], l.res,q.tariff===11?q.type:null);
       }
       check(animals === total, "Número de reses incorrecto");
       if (played)
@@ -229,7 +229,7 @@ function auditSave(x) {
       check(
         q.type === e.type &&
           Number.isInteger(q.format) &&
-          fmt[q.format] &&
+          fmt[q.format] && (q.format!==4 || q.type==="Festival") &&
           q.res === total &&
           money(q.price) &&
           q.price >= 1 &&
@@ -238,6 +238,9 @@ function auditSave(x) {
           q.feeLines.length === q.ids.length,
         "Formato o precio incorrecto",
       );
+      if(q.festivalPremium !== undefined)
+        check(q.type==="Festival" && [10,15,20].includes(q.festivalPremium)
+          && v011FestivalAgreed(q,e),"Festival de leyendas sin acuerdo");
       if (comeback(q))
         check(
           q.premium === premium(q) && agreed(q, e, q.feeLines),
@@ -280,6 +283,15 @@ function auditSave(x) {
     }
     for (const e of s.events) event(e, false);
     for (const e of s.rivals) event(e, true);
+    for(const t of s.transfers ?? []) {
+      check(t && own.has(t.from) && own.has(t.to) && t.from !== t.to
+        && Number.isSafeInteger(t.amount) && t.amount>0
+        && calendarDate(t.date) && t.date.startsWith(s.year+"-") && t.date<=date,
+        "Transferencia incompatible");
+      balances.set(t.from,balances.get(t.from)-t.amount);
+      balances.set(t.to,balances.get(t.to)+t.amount);
+    }
+    if(s.report)check(JSON.stringify(s.report)===JSON.stringify(v011Report(s)),"Informe anual no reconciliado");
     const announced = new Set(s.rivals.map((e) => e.id)),
       queue = new Set();
     for (const e of s.rivalQueue ?? []) {
@@ -318,11 +330,12 @@ function auditSave(x) {
     let cash = 0;
     for (const id of own) {
       const a = s.accounts[id];
+      const shortfall=s.events.filter(e=>e.vid===id&&e.result).reduce((sum,e)=>sum+Math.max(0,(e.contract.forecast?.low||0)*e.contract.price-e.result.income),0);
       check(
         money(a.cash) &&
           same(a.initial, x.accounts[id].initial) &&
           same(a.cash, balances.get(id)) &&
-          a.cash + 0.005 >= (reserved.get(id) || 0),
+          (a.cash + 0.005 >= (reserved.get(id) || 0) || (s.treasuryPolicy === "v011" && v011Projected(id,null,null,s).minimum>=-shortfall-0.005)),
         "Caja o compromisos incoherentes",
       );
       cash += a.cash;
@@ -336,7 +349,7 @@ function auditSave(x) {
           [...x.archive, x].some((s) =>
             s.events.some(
               (e) => e.id === step.event && e.contract?.candidate === id,
-            ),
+            ) || s.rivals.some((e) => e.id===step.event && e.candidate===id),
           ),
         "Ascenso sin festejo",
       );

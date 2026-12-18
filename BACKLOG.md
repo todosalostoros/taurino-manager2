@@ -14,7 +14,22 @@ Referencias de la simulación anterior al ajuste de las ventanas feriales.
 
 - [ ] Contrastar la nueva calibración de Madrid con más estrategias y semillas. El caso anterior superaba los 101 millones en cinco temporadas.
 - [ ] Investigar los 94–105 festejos competidores anuales sin contratación viable.
-- [ ] Diferenciar cachés y condiciones de contratación de las leyendas.
+- [x] Diferenciar cachés y condiciones de contratación de las leyendas.
 - [ ] Auditar íntegramente los Excel originales cuando estén disponibles y comparar las versiones antes de sustituir columnas. No publicar originales sin autorización.
 
 No promover a main hasta verificar pruebas y aprobar la entrega.
+
+
+## Iteración v0.11 — comprobaciones pendientes de aceptación
+
+- [x] Agenda global multiplaza con filtros y edición de pendientes.
+- [x] Festival de seis espadas y una res con alternativa de formatos.
+- [x] Tesorería cronológica prudente, sin cobro anticipado; alertas de insolvencia y transferencias bilaterales.
+- [x] Informe anual y comparación de ejercicios.
+- [x] Diferenciación inicial del mercado de leyendas y promociones rivales deterministas.
+- [x] Importador de disponibilidad explícita con rechazo de «reses lidiadas» como inventario.
+- [x] Medir Madrid, Jerez, Illescas y Sotillo con dos semillas.
+- [ ] Contrastar los retornos de la selección automática con la siguiente partida manual.
+- [x] Importar 611 cupos de corridas, novilladas y rejones confirmados por dirección.
+- [x] Abrir en navegador una partida creada con el HTML de v0.10.1 y liquidar el siguiente contrato.
+- [x] GitHub Actions de la iteración anterior con 33 pruebas y tres simulaciones de cinco temporadas (semillas 2027, 17 y 907).

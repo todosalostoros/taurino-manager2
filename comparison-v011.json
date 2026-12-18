@@ -1,0 +1,162 @@
+[
+  {
+    "plaza": "Las Ventas",
+    "fecha": "2027-03-07",
+    "cartel": "figuras",
+    "precio": 83,
+    "coste": 743649,
+    "asistencia": 11328,
+    "beneficio_previsto": 196575,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Las Ventas",
+    "fecha": "2027-03-07",
+    "cartel": "modesto",
+    "precio": 28,
+    "coste": 103815,
+    "asistencia": 3243,
+    "beneficio_previsto": -13011,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Las Ventas",
+    "fecha": "2027-03-07",
+    "cartel": "festival",
+    "precio": 22,
+    "coste": 85905,
+    "asistencia": 2956,
+    "beneficio_previsto": -20873,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Las Ventas",
+    "fecha": "2027-03-07",
+    "cartel": "festival mixto",
+    "precio": 28,
+    "coste": 47145,
+    "asistencia": 3699,
+    "beneficio_previsto": 56427,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Jerez de la Frontera",
+    "fecha": "2027-05-01",
+    "cartel": "figuras",
+    "precio": 69,
+    "coste": 479372,
+    "asistencia": 5408,
+    "beneficio_previsto": -106220,
+    "restriccion": "Tesorería insuficiente en el escenario prudente: 2027-05-01"
+  },
+  {
+    "plaza": "Jerez de la Frontera",
+    "fecha": "2027-05-01",
+    "cartel": "modesto",
+    "precio": 27,
+    "coste": 83216,
+    "asistencia": 3898,
+    "beneficio_previsto": 22030,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Jerez de la Frontera",
+    "fecha": "2027-05-01",
+    "cartel": "festival",
+    "precio": 23,
+    "coste": 68561,
+    "asistencia": 3753,
+    "beneficio_previsto": 17758,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Jerez de la Frontera",
+    "fecha": "2027-05-01",
+    "cartel": "festival mixto",
+    "precio": 27,
+    "coste": 35005,
+    "asistencia": 4025,
+    "beneficio_previsto": 73670,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Illescas",
+    "fecha": "2027-03-08",
+    "cartel": "figuras",
+    "precio": 48,
+    "coste": 265299,
+    "asistencia": 3869,
+    "beneficio_previsto": -79587,
+    "restriccion": "Tesorería insuficiente en el escenario prudente: 2027-03-08"
+  },
+  {
+    "plaza": "Illescas",
+    "fecha": "2027-03-08",
+    "cartel": "modesto",
+    "precio": 23,
+    "coste": 67751,
+    "asistencia": 2647,
+    "beneficio_previsto": -6870,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Illescas",
+    "fecha": "2027-03-08",
+    "cartel": "festival",
+    "precio": 20,
+    "coste": 55428,
+    "asistencia": 2538,
+    "beneficio_previsto": -4668,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Illescas",
+    "fecha": "2027-03-08",
+    "cartel": "festival mixto",
+    "precio": 22,
+    "coste": 25799,
+    "asistencia": 3041,
+    "beneficio_previsto": 41103,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Sotillo de la Adrada",
+    "fecha": "2027-05-30",
+    "cartel": "figuras",
+    "precio": 66,
+    "coste": 265299,
+    "asistencia": 2737,
+    "beneficio_previsto": -84657,
+    "restriccion": "Tesorería insuficiente en el escenario prudente: 2027-05-30"
+  },
+  {
+    "plaza": "Sotillo de la Adrada",
+    "fecha": "2027-05-30",
+    "cartel": "modesto",
+    "precio": 27,
+    "coste": 67751,
+    "asistencia": 1958,
+    "beneficio_previsto": -14885,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Sotillo de la Adrada",
+    "fecha": "2027-05-30",
+    "cartel": "festival",
+    "precio": 22,
+    "coste": 55428,
+    "asistencia": 1967,
+    "beneficio_previsto": -12154,
+    "restriccion": ""
+  },
+  {
+    "plaza": "Sotillo de la Adrada",
+    "fecha": "2027-05-30",
+    "cartel": "festival mixto",
+    "precio": 28,
+    "coste": 25799,
+    "asistencia": 2303,
+    "beneficio_previsto": 38685,
+    "restriccion": ""
+  }
+]

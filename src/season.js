@@ -180,6 +180,7 @@ function settleRivals(date) {
   for (let e of S.rivals) {
     if (e.date > date || e.status === "Celebrado") continue;
     let q = {
+      sequence:e.sequence,
       gid: e.gid,
       lots: e.lots,
       feeLines: e.ids.map((id) => ({ id, res: 2 })),
