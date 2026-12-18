@@ -229,7 +229,7 @@ function editor() {
           )
           .map(
             (p) =>
-              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)}${p.cat === "Leyenda" ? " · Leyenda" : ""} · ${euro(fee(p, v, r, d.type))}${p.cat === "Corrida" ? (p.date ? "" : " · antigüedad pendiente") + (p.confirm === true || S.confirmed?.[p.id] ? " · Confirmado" : p.confirm === false ? " · Sin confirmar" : " · Confirmación desconocida") : ""} · ${countText(p.id, e)}</option>`,
+              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)} · ${euro(fee(p, v, r, d.type))}</option>`,
           )
           .join(
             "",
