@@ -154,6 +154,7 @@ function rivalBook(e, state) {
       (p) =>
         p.cat === e.type &&
         !pendingPromotion(p.id, e.date) &&
+        !S.rivals.some(x => x.candidate === p.id && x.date <= e.date && e.type === feeder[x.type]) &&
         active(p) &&
         !set.has(p.id) &&
         !(p.cat === "Corrida" && p.rank <= 5 && v.cat >= 3) &&
