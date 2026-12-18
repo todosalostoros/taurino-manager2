@@ -461,3 +461,20 @@ editor=function(){
   }
   return v011EditorTypeOriginal();
 };
+
+
+// The optional historical report reconstruction must not rewrite a v0.10.1 save
+// that is already an internally consistent JSON snapshot. Generate reports at
+// year close, not during import of prior snapshots.
+const v011OldImportMigrate = migrate;
+migrate = function(x) {
+  const hasHistoricalReports = Object.prototype.hasOwnProperty.call(x||{},"reports");
+  const originalArchive = x?.archive?.map(s=>({report:s.report})) || [];
+  const y=v011OldImportMigrate(x);
+  if(!hasHistoricalReports && y)delete y.reports;
+  for(let i=0;i<originalArchive.length;i++)
+    if(!Object.prototype.hasOwnProperty.call(originalArchive[i],"report"))
+      delete y.archive[i].report;
+  return y;
+};
+// Keep the profile detail under Professionals; the cartel select stays succinct.
