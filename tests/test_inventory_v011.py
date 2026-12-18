@@ -33,3 +33,17 @@ class InventoryImport(unittest.TestCase):
             wb.save(path)
             with self.assertRaisesRegex(ValueError, "No hay disponibilidades explícitas"):
                 read_inventory(path)
+
+    def test_new_herd(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'new.xlsx'
+            wb = Workbook()
+            ws = wb.active
+            ws.title = 'Novillos'
+            ws.append(['Hierro','Disponibles 2027'])
+            ws.append(['Ficha sintética', 0])
+            wb.save(path)
+            new = dict(id='gan-test', name='Ficha sintética',kind='novillos')
+            self.assertEqual(read_inventory(path,[new]),{'gan-test':0})
+            with self.assertRaises(ValueError):
+                read_inventory(path,[dict(new,kind='toros')])

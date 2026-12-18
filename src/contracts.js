@@ -186,11 +186,12 @@ function used(id) {
     0,
   );
 }
-function lot(g, v, r) {
+function lot(g, v, r, type) {
   if (!g) return 0;
   return Math.round(
     (1800 + Math.min(9000, (g.res || 0) * 65)) *
       r *
+      (type === "Festival" ? 0.63 : type && v.cat > 1 ? 0.88 : 1) *
       ({ 1: 1, 2: 0.8, 3: 0.65 }[v.cat] || 1),
   );
 }

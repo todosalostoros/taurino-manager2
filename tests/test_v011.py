@@ -107,7 +107,7 @@ class V011(unittest.TestCase):
           const explicit=stock(g);delete g.availability2027;
           return [fee(jt,{cat:1},2,"Corrida"),fee(jul,{cat:1},2,"Corrida"),
                   fee(jt,{cat:1},1,"Festival"),old,explicit];
-        }"""), [600000, 425000, 132000, 90, 141])
+        }"""), [600000, 425000, 132000, self.js("DB.g.find(g=>g.kind==='toros'&&g.res>100).res"), 141])
 
     def test_historical_report_and_generations(self):
         self.assertTrue(self.js("""() => {
@@ -128,3 +128,31 @@ class V011(unittest.TestCase):
         }"""))
         self.p.reload()
         self.assertTrue(self.js("validSave(S) && S.reports.length===1"))
+
+    def test_local_memory_and_office(self):
+        self.assertTrue(self.js("""()=>{
+          const e=S.events.find(x=>x.vid===sot);
+          const d=proposalCandidates({...draftFor(e),type:"Festival",format:4},e)[0].d;
+          S.plans[e.id]=d;
+          if(!officeActions(e).includes("directSign")||!directSign(e.id))return false;
+          const before=S.cash;
+          play(e.id);
+          const r=v011Report();
+          if(!validSave(S)||S.cash-before!==r.profit||r.events!==1)return false;
+          const stored=JSON.stringify(reputation(sot));
+          if(!d.ids.every(id=>reputation(sot)[id]?.n===1&&!reputation(mad)[id]))return false;
+          nextYear();
+          return stored===JSON.stringify(reputation(sot))&&trackRecord(sot).includes(V[sot].name)&&validSave(S);
+        }"""))
+        self.p.reload()
+        self.assertTrue(self.js('Object.keys(reputation(S.venues[3])).length===6 && validSave(S)'))
+
+    def test_transition_and_promotion(self):
+        self.assertTrue(self.js("""()=>{
+          advanceBy('week');
+          if(!document.querySelector('.datepass')||S.date!=='2027-01-08')return false;
+          advanceDate('2027-12-31');
+          const promoted=S.rivals.filter(e=>e.candidate);
+          return promoted.some(e=>e.type==='Corrida') && promoted.some(e=>e.type==='Novillada picada') &&
+           promoted.every(e=>e.result && professional(e.candidate).cat===e.type)&&validSave(S);
+        }"""))

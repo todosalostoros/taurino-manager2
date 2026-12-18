@@ -86,7 +86,7 @@ function auditSave(x) {
     );
     const current = s === x;
     const pending = new Map(
-      s.events
+      [...s.events,...s.rivals].map(e=>e.contract?e:{...e,contract:e})
         .filter((e) => e.status === "Firmado" && e.contract?.candidate)
         .map((e) => [e.contract.candidate, e.date]),
     );
@@ -209,7 +209,7 @@ function auditSave(x) {
         check(used <= stock(g), "Inventario excedido");
         inventory.set(l.gid, used);
         animals += l.res;
-        cattleCost += lot(g, V[e.vid], l.res);
+        cattleCost += lot(g, V[e.vid], l.res,q.tariff===11?q.type:null);
       }
       check(animals === total, "Número de reses incorrecto");
       if (played)
@@ -228,7 +228,7 @@ function auditSave(x) {
       check(
         q.type === e.type &&
           Number.isInteger(q.format) &&
-          fmt[q.format] &&
+          fmt[q.format] && (q.format!==4 || q.type==="Festival") &&
           q.res === total &&
           money(q.price) &&
           q.price >= 1 &&
@@ -329,11 +329,12 @@ function auditSave(x) {
     let cash = 0;
     for (const id of own) {
       const a = s.accounts[id];
+      const shortfall=s.events.filter(e=>e.vid===id&&e.result).reduce((sum,e)=>sum+Math.max(0,(e.contract.forecast?.low||0)*e.contract.price-e.result.income),0);
       check(
         money(a.cash) &&
           same(a.initial, x.accounts[id].initial) &&
           same(a.cash, balances.get(id)) &&
-          (a.cash + 0.005 >= (reserved.get(id) || 0) || s.treasuryPolicy === "v011"),
+          (a.cash + 0.005 >= (reserved.get(id) || 0) || (s.treasuryPolicy === "v011" && v011Projected(id,null,null,s).minimum>=-shortfall-0.005)),
         "Caja o compromisos incoherentes",
       );
       cash += a.cash;

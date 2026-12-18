@@ -81,11 +81,12 @@ function prepareFair(silent = false) {
             Math.max(0.1, rem)) *
             0.99,
         ),
-        ps = proposalCandidates(draftOf(e), e, cap),
-        pick =
-          ps.find((x) => x.name === "Margen empresarial") ||
-          ps.find((x) => x.name === "Riesgo contenido") ||
-          ps[0];
+        ps = proposalCandidates(draftOf(e), e, cap);
+      if (!ps.length) ps = proposalCandidates(draftOf(e), e);
+      let pick =
+        ps.find((x) => x.name === "Margen empresarial") ||
+        ps.find((x) => x.name === "Riesgo contenido") ||
+        ps[0];
       if (!pick) {
         failed.push(e.date);
         continue;

@@ -70,8 +70,8 @@ response = function(d,e) {
 
     const prestige=v.cat===1?28:v.cat===2?13:0;
     const eventInterest=(hash(id+"|"+e.vid+"|"+d.ids.join(",")+"|"+lotsOf(d).map(l=>l.gid).join(","))%31)-15;
-    const score=prestige+peerScore*.24+Math.min(12,herdScore*.13)+eventInterest+premium(d)*1.5-(high>=300000?18:0)-(p.name==="José Tomás"&&v.cat!==1?12:0);
-    if(score < 40) return p.name+" rechaza el acontecimiento, independientemente de la prima actual.";
+    const score=(d.format===0?3:0)+(e.cycle==="San Isidro"?3:0)+prestige+peerScore*.24+Math.min(12,herdScore*.13)+eventInterest+premium(d)*1.5-(high>=300000?18:0)-(p.name==="José Tomás"&&v.cat!==1?12:0);
+    if((d.format===2 && high>=300000 && eventInterest<0)||score < 40) return p.name+" rechaza el acontecimiento, independientemente de la prima actual.";
     if(score < 50) return p.name+" solicita una contraoferta o modificar compañeros, plaza o ganadería.";
   }
   return "";
@@ -106,7 +106,13 @@ function v011Open(id) {
   if(e.status==="Pendiente") edit(e.id);
   else {tab="Calendario";calView="Semana";weekAnchor=e.date;render();}
 }
+function officeActions(e){
+ const action=e.status==="Pendiente"?"Editar cartel":"Ver";
+ return `<button class="alt" onclick="v011Open('${e.id}')">${action}</button>` +
+   (e.status==="Pendiente"&&S.plans?.[e.id]&&complete(S.plans[e.id])?`<button onclick="scope='${e.vid}';directSign('${e.id}')">Contratar</button>`:"");
+}
 function v011AgendaHtml() {
+  if(v011Agenda.venue&&!S.venues.includes(v011Agenda.venue))v011Agenda.venue="";
   const from=v011Agenda.mode==="Semana"?v011DateStart(v011Agenda.period||S.date):(v011Agenda.period||S.date).slice(0,7)+"-01";
   const until=v011Agenda.mode==="Semana"?add(from,6):add(add((()=>{const z=new Date(from+"T12:00:00Z");z.setUTCMonth(z.getUTCMonth()+1);return z.toISOString().slice(0,10)})(),-1),0);
   const filtered=S.events.filter(e=>(!v011Agenda.venue||e.vid===v011Agenda.venue)
@@ -114,14 +120,14 @@ function v011AgendaHtml() {
     &&(v011Agenda.mode==="Lista"||(e.date>=from&&e.date<=until)))
     .sort((a,b)=>a.date.localeCompare(b.date)||a.vid.localeCompare(b.vid));
   const select=(value,choices,call)=>'<select onchange="'+call+'">'+choices.map(x=>'<option value="'+esc(x[0])+'" '+(x[0]===value?'selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select>';
-  const list=filtered.map(e=>'<tr><td>'+dateLabel(e.date)+'</td><td>'+esc(V[e.vid].name)+'</td><td>'+esc(e.cycle||"—")+'</td><td>'+esc(effectiveType(e))+'</td><td>'+esc(e.status)+(S.plans?.[e.id]&&e.status==="Pendiente"?' · borrador':'')+'</td><td><button class="alt" onclick="v011Open('+JSON.stringify(e.id).replace(/"/g,"&quot;")+')">'+(e.status==="Pendiente"?"Contratar":"Ver")+'</button></td></tr>').join('');
+  const list=filtered.map(e=>'<tr><td>'+dateLabel(e.date)+'</td><td>'+esc(V[e.vid].name)+'</td><td>'+esc(e.cycle||"—")+'</td><td>'+esc(effectiveType(e))+'</td><td>'+esc(e.status)+(S.plans?.[e.id]&&e.status==="Pendiente"?' · borrador':'')+'</td><td>'+officeActions(e)+'</td></tr>').join('');
   let body='<div class="scroll"><table><tr><th>Fecha</th><th>Plaza</th><th>Feria</th><th>Festejo</th><th>Estado</th><th></th></tr>'+list+'</table></div>';
   if(v011Agenda.mode!=="Lista") {
     const first=v011Agenda.mode==="Semana"?from:v011DateStart(from),last=v011Agenda.mode==="Semana"?until:add(v011DateStart(until),6);
     let cells=[];
     for(let d=first;d<=last;d=add(d,1)) {
       const events=filtered.filter(e=>e.date===d);
-      cells.push('<div class="datecell '+(events.some(e=>e.status==="Firmado")?"signed":"pending")+'"><strong>'+d.slice(8)+'</strong>'+events.map(e=>'<small>'+esc(V[e.vid].name)+'</small><small>'+esc(effectiveType(e))+' · '+esc(e.status)+'</small><button class="alt" onclick="v011Open('+JSON.stringify(e.id).replace(/"/g,"&quot;")+')">Abrir</button>').join('')+'</div>');
+      cells.push('<div class="datecell '+(events.some(e=>e.status==="Firmado")?"signed":"pending")+'"><strong>'+d.slice(8)+'</strong>'+events.map(e=>'<small>'+esc(V[e.vid].name)+'</small><small>'+esc(effectiveType(e))+' · '+esc(e.status)+'</small>'+officeActions(e)).join('')+'</div>');
     }
     body='<div class="calendarwrap"><div class="monthgrid">'+["L","M","X","J","V","S","D"].map(x=>'<div class="dayhead">'+x+'</div>').join('')+cells.join('')+'</div></div>'+body;
   }
@@ -129,7 +135,7 @@ function v011AgendaHtml() {
   const pending=S.events.filter(e=>e.status==="Pendiente"&&e.date>=S.date&&e.date<=add(S.date,30)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
   return '<section><div class="eyebrow">EMPRESA MULTIPLAZA · v0.11</div><h3>Agenda global y contratación</h3><div class="bar">'
     +select(v011Agenda.mode,["Lista","Mes","Semana"].map(x=>[x,x]),'v011Agenda.mode=this.value;render()')
-    +select(v011Agenda.venue,[["","Todas las plazas"],...S.venues.map(id=>[id,V[id].name])],'v011Agenda.venue=this.value;render()')
+    +select(v011Agenda.venue,[["","Todas las plazas"],...S.venues.map(id=>[id,V[id].name])],'v011Agenda.venue=this.value;if(this.value)scope=this.value;render()')
     +select(v011Agenda.status,["Todos","Pendiente","Firmado","Celebrado","No celebrado"].map(x=>[x,x]),'v011Agenda.status=this.value;render()')
     +(v011Agenda.mode==="Lista"?'':'<button class="alt" onclick="v011AgendaMove(-1)">‹</button><button class="alt" onclick="v011Agenda.period=S.date;render()">Hoy</button><button class="alt" onclick="v011AgendaMove(1)">›</button>')
     +'</div>'+body+'<h3>Capital y compromisos por plaza</h3><div class="scroll"><table><tr><th>Plaza</th><th>Capital líquido</th><th>Costes firmados</th><th>Mínimo de caja proyectado</th></tr>'+sums+'</table></div>'
@@ -209,7 +215,9 @@ play=function(id){
   const e=S.events.find(x=>x.id===id);
   if(e?.status==="Firmado"&&S.accounts[e.vid].cash+0.005<e.contract.cost)
     return notify("Pago imposible en "+V[e.vid].name+": faltan "+euro(e.contract.cost-S.accounts[e.vid].cash)+". Transfiere capital o rescinde contratos.");
-  return v011OldPlay(id);
+  const result=v011OldPlay(id);
+  if(e?.result&&!v011Projected(e.vid).solvent)notify("La taquilla deja pagos futuros sin cobertura en "+V[e.vid].name+". Transfiere fondos o revisa los contratos.");
+  return result;
 };
 
 function v011Report(game=S){
@@ -241,14 +249,14 @@ function v011Report(game=S){
 function v011ReportHtml(r){
   return '<div class="kpis">'+[["Festejos",r.events],["Espectadores",r.attendance.toLocaleString("es-ES")],["Ocupación",pct(r.occupancy)],["Resultado",euro(r.profit)]].map(([n,v])=>kpi(n,v)).join('')+'</div>'
    +'<p>Taquilla: '+euro(r.income)+' · Costes: '+euro(r.cost)+' · Alternativas: '+r.alternatives+' · Debuts con picadores: '+r.debuts+'</p>'
-   +'<div class="scroll"><table><tr><th>Plaza</th><th>Festejos</th><th>Asistencia</th><th>Ocupación</th><th>Ingresos</th><th>Coste</th><th>Beneficio</th><th>Margen</th></tr>'
-   +r.venues.map(v=>'<tr><td>'+esc(V[v.id].name)+'</td><td>'+v.events+'</td><td>'+v.attendance.toLocaleString("es-ES")+'</td><td>'+pct(v.occupancy)+'</td><td>'+euro(v.income)+'</td><td>'+euro(v.cost)+'</td><td>'+gain(v.profit)+'</td><td>'+(v.margin===null?"—":pct(v.margin))+'</td></tr>').join('')+'</table></div>'
+   +'<div class="scroll"><table><tr><th>Plaza</th><th>Festejos</th><th>Asistencia</th><th>Ocupación</th><th>Ingresos</th><th>Coste</th><th>Beneficio</th><th>Margen</th><th>Retorno sobre coste</th></tr>'
+   +r.venues.map(v=>'<tr><td>'+esc(V[v.id].name)+'</td><td>'+v.events+'</td><td>'+v.attendance.toLocaleString("es-ES")+'</td><td>'+pct(v.occupancy)+'</td><td>'+euro(v.income)+'</td><td>'+euro(v.cost)+'</td><td>'+gain(v.profit)+'</td><td>'+(v.margin===null?"—":pct(v.margin))+'</td><td>'+(v.cost?pct(v.profit/v.cost):'—')+'</td></tr>').join('')+'</table></div>'
    +'<p>Tipos: '+Object.entries(r.typeCounts).map(([type,n])=>esc(type)+": "+n).join(' · ')
    +'</p><p>Más contratados: '+r.professionals.map(x=>esc(P[x.id]?.name)+" ("+x.total+")").join(' · ')
    +'</p><p>Ganaderías por reses: '+r.herds.map(x=>esc(G[x.id]?.name)+" ("+x.total+")").join(' · ')+'</p>';
 }
 function v011ReportsHtml(){
-  const reports=S.reports||[];
+  const reports=S.archive.map(s=>s.report||v011Report(s));
   return reports.length?'<section><h3>Informes empresariales históricos</h3>'+reports.slice().reverse().map(r=>'<details><summary>'+r.year+' · '+euro(r.profit)+' · '+r.events+' festejos</summary>'+v011ReportHtml(r)+'</details>').join('')+'</section>':'';
 }
 closingReport=function(){
@@ -268,6 +276,7 @@ nextYear=function(additions=[]){
   old.transfers=transfers;
   old.treasuryPolicy=policy;
   S.transfers=[];
+  v011Agenda.period="";
   v011AddCantera();
   save();
   render();
@@ -295,7 +304,8 @@ migrate=function(x){
 // Autonomous promotion: a signed rival cartel is changed only before announcing it.
 // The promotion is materialized by settleRivals(), never at reservation time.
 function v011PromotionQuota(type){
-  return Math.round(DB.p.filter(p=>p.cat===feeder[type]).length*.05);
+  const start=day(S.year,1,1);
+  return Math.round(peopleNow().filter(p=>{const initial=professional(p.id,S,start);return initial.cat===feeder[type]&&active(initial)}).length*.05);
 }
 function v011PromotionCount(type){
   return S.events.filter(e=>e.contract?.candidate&&e.type===type&&["Firmado","Celebrado"].includes(e.status)).length+
@@ -306,11 +316,12 @@ rivalBook=function(e,state){
   if(err||!feeder[e.type]||e.date.slice(5,7)<"05"||v011PromotionCount(e.type)>=v011PromotionQuota(e.type))return err;
   const slot=S.rivals.find(x=>x.id===e.id);
   if(!slot||slot.ids.length!==3)return err;
+  const merit=p=> (p.acts||0)*.3+(S.stats[p.id]?.acts||0)+2*(S.stats[p.id]?.ears||0)+8*(S.mult[p.id]||1);
   const pool=peopleNow().filter(p=>p.cat===feeder[e.type]&&active(p)
     &&!state.booked.get(e.date)?.has(p.id)&&!pendingPromotion(p.id,e.date)
     &&!promotionConflict(p.id,e)
     &&!S.rivals.some(x=>x.candidate===p.id))
-    .sort((a,b)=>(b.acts||0)-(a.acts||0)|| (b.ears||0)-(a.ears||0)||(a.rank||9999)-(b.rank||9999)||a.id.localeCompare(b.id));
+    .sort((a,b)=>merit(b)-merit(a)|| (b.ears||0)-(a.ears||0)||(a.rank||9999)-(b.rank||9999)||a.id.localeCompare(b.id));
   const candidate=pool[0];if(!candidate)return err;
   const old=slot.ids[2],dayLoads=state.loads[old]||[];
   const idx=dayLoads.indexOf(e.date);if(idx>=0)dayLoads.splice(idx,1);
@@ -329,6 +340,7 @@ settleRivals=function(date){
   for(const e of S.rivals.filter(e=>e.candidate&&e.status==="Celebrado"&&!e.promotionRecorded)){
     const p=professional(e.candidate);
     ((S.promotions??={})[e.candidate]??=[]).push({event:e.id,vid:e.vid,date:e.date,from:p.cat,to:e.type,rank:Math.max(1,Math.round((p.rank||50)*1.3+12))});
+    S.stats[e.candidate].categoryActs=1;
     e.promotionRecorded=true;
   }
 };
@@ -361,7 +373,7 @@ function v011FestivalResponse(d,e) {
     const p=P[id],ref=V011_LEGEND_FEES[p.name]||90000;
     const interest=hash([id,e.vid,e.date,...d.ids,...lotsOf(d).map(l=>l.gid)].join("|"))%42;
     const prestige=v.cat===1?24:v.cat===2?14:7;
-    const score=interest+prestige+v011FestivalPremium(d)*1.1-(ref>=300000?22:ref>=180000?10:0);
+    const score=(d.format===4?4:0)+interest+prestige+v011FestivalPremium(d)*1.1-(ref>=300000?22:ref>=180000?10:0);
     if(score<28)return p.name+" declina este festival aun con la oferta actual.";
     if(score<42)return p.name+" presenta contraoferta: incrementa la prima o cambia el cartel.";
   }
@@ -426,7 +438,7 @@ commitFair=function(silent=false){
   return result;
 };
 v011ReportsHtml=function(){
-  const reports=S.reports||[];
+  const reports=S.archive.map(s=>s.report||v011Report(s));
   if(!reports.length)return "";
   return '<section><h3>Comparativa de temporadas</h3><div class="scroll"><table><tr><th>Año</th><th>Plazas</th><th>Festejos</th><th>Espectadores</th><th>Ocupación</th><th>Taquilla</th><th>Costes</th><th>Beneficio</th></tr>'
     +reports.map(r=>'<tr><td>'+r.year+'</td><td>'+r.venues.length+'</td><td>'+r.events+'</td><td>'+r.attendance.toLocaleString("es-ES")+'</td><td>'+pct(r.occupancy)+'</td><td>'+euro(r.income)+'</td><td>'+euro(r.cost)+'</td><td>'+gain(r.profit)+'</td></tr>').join('')

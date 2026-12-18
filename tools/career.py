@@ -55,7 +55,12 @@ def run(seed=2027, calibration=False):
               },0);
               if(new Set(bookings).size!==bookings.length || reserved() || !validSave(S))
                 throw Error('Estado incoherente '+S.year);
-              return {year:S.year,plazas:accounts,propios:S.journal.length,programados:S.events.length,
+              const promoted=all.filter(e=>e.result&&(e.contract||e).candidate);
+              const august=DB.g.filter(g=>g.kind==='novillos').reduce((n,g)=>n+stock(g),0)-
+                all.filter(e=>e.date<=day(S.year,8,31)||e.contract||e.announced<=day(S.year,8,31)).flatMap(eventLots).reduce((n,l)=>n+(G[l.gid].kind==='novillos'?l.res:0),0);
+              if(v011Report().profit!==accounts.reduce((n,a)=>n+a.resultado,0))throw Error('Informe incorrecto');
+              return {alternativas:promoted.filter(e=>e.type==='Corrida').length,debuts:promoted.filter(e=>e.type==='Novillada picada').length,
+                relevo:Object.keys(S.roster||{}).length,novillos_libres_agosto:august,year:S.year,plazas:accounts,propios:S.journal.length,programados:S.events.length,
                 rivales:S.rivals.filter(e=>e.status==='Celebrado').length,
                 sin_cartel_rival:S.rivalQueue.filter(e=>e.status==='No celebrado').length,
                 compromisos:bookings.length,toros:stockLeft('toros'),novillos:stockLeft('novillos'),

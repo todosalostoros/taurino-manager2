@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
 MODULES = """legacy progression legends contracts season audit storage calendar demand desk circuit
-settlement fees schedule settings fair timeline v011 boot""".split()
+settlement fees schedule settings fair timeline reputation v011 boot""".split()
 
 
 def read(path):
@@ -37,6 +37,12 @@ def build(private=False):
                 if inv.get('year') != 2027 or not isinstance(inv.get('availability'), dict):
                     raise ValueError('Inventario 2027 inválido')
                 lookup = {g['id']: g for g in data['g']}
+                for item in inv.get("additions", []):
+                    uid = item["id"]
+                    if uid in lookup or uid not in inv["availability"] or item["kind"] not in ("toros","novillos"):
+                        raise ValueError("Alta ganadera incoherente")
+                    lookup[uid] = dict(id=uid, name=item["name"], kind=item["kind"], res=None, acts=None)
+                    data["g"].append(lookup[uid])
                 for id_, value in inv['availability'].items():
                     if id_ not in lookup or isinstance(value, bool) or not isinstance(value, int) or value < 0:
                         raise ValueError(f'Cupo no documentado o inválido: {id_}')

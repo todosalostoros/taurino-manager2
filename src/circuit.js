@@ -149,12 +149,13 @@ function rivalBook(e, state) {
   state.booked.set(e.date, set);
   let rankTarget = v.cat === 1 ? 12 : v.cat === 2 ? 36 : 78,
     catIndex = Math.min(3, Math.max(1, v.cat)) - 1;
+  const changing = new Set(S.rivals.filter(x=>x.candidate && x.date<=e.date && e.type===feeder[x.type]).map(x=>x.candidate));
   let pool = peopleNow()
     .filter(
       (p) =>
         p.cat === e.type &&
-        !pendingPromotion(p.id, e.date) &&
-        !S.rivals.some(x => x.candidate === p.id && x.date <= e.date && e.type === feeder[x.type]) &&
+        !pendingPromotion(p.id, e.date,null,true) &&
+        !changing.has(p.id) &&
         active(p) &&
         !set.has(p.id) &&
         !(p.cat === "Corrida" && p.rank <= 5 && v.cat >= 3) &&
@@ -163,7 +164,7 @@ function rivalBook(e, state) {
     .map((p) => {
       let dates = state.loads[p.id] || [],
         prior = dates.filter((d) => d <= e.date).length,
-        annual = Math.max(1, Number(p.acts) || 1),
+        annual = Math.max(p.virtual?6:1, Number(p.acts) || 1,S.archive.at(-1)?.stats?.[p.id]?.categoryActs||0),
         limit = Math.max(1, Math.ceil(annual * fraction));
       if (p.rank > 15 && annual < 10) limit = Math.max(limit, 1);
       let annLimit = Math.max(1, Math.ceil(annual * (p.rank <= 15 ? 1 : 1.15))),

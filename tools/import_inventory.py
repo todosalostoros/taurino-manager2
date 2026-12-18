@@ -22,11 +22,17 @@ def norm(value):
     return re.sub(r"\s+", " ", "".join(ch for ch in text if not unicodedata.combining(ch)).strip())
 
 
-def read_inventory(path):
+def read_inventory(path, additions=()):
     book = load_workbook(path, read_only=True, data_only=True)
     market = json.loads((ROOT / "data" / "market.json").read_text(encoding="utf-8"))
     by_name = {}
-    for g in market["g"]:
+    ids = {g["id"] for g in market["g"]}
+    for item in additions:
+        uid = item["id"]
+        if not re.fullmatch(r"gan-[a-z0-9-]+", uid) or uid in ids or item["kind"] not in ("toros", "novillos") or not norm(item["name"]):
+            raise ValueError(f"Alta inválida: {uid}")
+        ids.add(uid)
+    for g in market["g"] + list(additions):
         by_name.setdefault((norm(g["name"]), g["kind"]), []).append(g)
     found, ignored, processed = {}, [], 0
     try:
@@ -72,14 +78,18 @@ def read_inventory(path):
         raise ValueError("No hay disponibilidades explícitas de 2027. La columna 'Reses lidiadas' no es inventario.")
     if ignored:
         raise ValueError("Coincidencias ambiguas o desconocidas; no se escribe un inventario parcial: " + "; ".join(ignored[:12]))
+    if any(item["id"] not in found for item in additions):
+        raise ValueError("Alta sin existencias documentadas")
     return found
 
 
 def main():
-    if len(sys.argv) != 2:
-        raise SystemExit("Uso: python tools/import_inventory.py ARCHIVO.xlsx")
-    rows = read_inventory(Path(sys.argv[1]))
-    OUT.write_text(json.dumps({"year": 2027, "availability": rows}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if len(sys.argv) not in (2,3):
+        raise SystemExit("Uso: python tools/import_inventory.py ARCHIVO.xlsx [ALTAS.json]")
+    additions = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")) if len(sys.argv)==3 else []
+    additions = [{k: item[k] for k in ("id","kind","name")} for item in additions]
+    rows = read_inventory(Path(sys.argv[1]), additions)
+    OUT.write_text(json.dumps({"year": 2027, "availability": rows, "additions": additions}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(rows)} cupos documentados: {OUT}. No se ha modificado la base histórica.")
 
 

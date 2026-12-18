@@ -124,7 +124,8 @@ function fee(p, v, r, type) {
   return Math.max(
     minFee(p, v, r, type),
     Math.round(
-      ((f * ({ 1: 1, 2: 0.72, 3: 0.45 }[v.cat] || 0.45) * r) / 2) *
+      ((f * ({ 1: 1, 2: 0.64, 3: 0.34 }[v.cat] || 0.45) * r) / 2) *
+        (type === "Festival" ? 0.42 : 1) *
         (S?.mult[p.id] || 1),
     ),
   );
@@ -247,7 +248,7 @@ function editor() {
     )
     .map(
       (g) =>
-        `<option value="${g.id}" ${d.gid === g.id ? "selected" : ""}>${esc(g.name)} · ${euro(lot(g, v, resCount(d)))} · ${stock(g) - used(g.id)} disponibles</option>`,
+        `<option value="${g.id}" ${d.gid === g.id ? "selected" : ""}>${esc(g.name)} · ${euro(lot(g, v, resCount(d),d.type))} · ${stock(g) - used(g.id)} disponibles</option>`,
     )
     .join(
       "",
