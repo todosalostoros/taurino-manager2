@@ -138,8 +138,7 @@ function auditSave(x) {
       );
       if (q.candidate) {
         check(
-          !rival &&
-            q.format === 0 &&
+          q.format === 0 &&
             feeder[q.type] &&
             q.ids[2] === q.candidate &&
             q.ids
@@ -280,6 +279,15 @@ function auditSave(x) {
     }
     for (const e of s.events) event(e, false);
     for (const e of s.rivals) event(e, true);
+    for(const t of s.transfers ?? []) {
+      check(t && own.has(t.from) && own.has(t.to) && t.from !== t.to
+        && Number.isSafeInteger(t.amount) && t.amount>0
+        && calendarDate(t.date) && t.date.startsWith(s.year+"-") && t.date<=date,
+        "Transferencia incompatible");
+      balances.set(t.from,balances.get(t.from)-t.amount);
+      balances.set(t.to,balances.get(t.to)+t.amount);
+    }
+    if(s.report)check(JSON.stringify(s.report)===JSON.stringify(v011Report(s)),"Informe anual no reconciliado");
     const announced = new Set(s.rivals.map((e) => e.id)),
       queue = new Set();
     for (const e of s.rivalQueue ?? []) {
@@ -322,7 +330,7 @@ function auditSave(x) {
         money(a.cash) &&
           same(a.initial, x.accounts[id].initial) &&
           same(a.cash, balances.get(id)) &&
-          a.cash + 0.005 >= (reserved.get(id) || 0),
+          (a.cash + 0.005 >= (reserved.get(id) || 0) || s.treasuryPolicy === "v011"),
         "Caja o compromisos incoherentes",
       );
       cash += a.cash;
@@ -336,7 +344,7 @@ function auditSave(x) {
           [...x.archive, x].some((s) =>
             s.events.some(
               (e) => e.id === step.event && e.contract?.candidate === id,
-            ),
+            ) || s.rivals.some((e) => e.id===step.event && e.candidate===id),
           ),
         "Ascenso sin festejo",
       );
