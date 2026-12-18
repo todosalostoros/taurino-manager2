@@ -167,8 +167,8 @@ function quote(d, e) {
       res: alloc[d.ids.indexOf(id)] || 0,
       fee: Math.round(
         fee(professional(id), v, alloc[d.ids.indexOf(id)] || 0, d.type) *
-          (d.type === "Corrida" && P[id].cat === "Leyenda"
-            ? 1 + premium(d) / 100
+          ((d.type === "Corrida" || d.type === "Festival") && P[id].cat === "Leyenda"
+            ? 1 + (d.type === "Festival" ? v011FestivalPremium(d) : premium(d)) / 100
             : 1),
       ),
     }));
@@ -205,6 +205,7 @@ function quote(d, e) {
     type: d.type,
     feeLines,
     ...(comeback(d) ? { premium: premium(d), agreement: d.agreement } : {}),
+    ...(v011FestivalWithLegend(d) ? { festivalPremium: v011FestivalPremium(d), festivalAgreement: d.festivalAgreement } : {}),
     breakEven: cost / (v.cap * f.price),
     forecast: f,
     lowProfit: f.low * f.price - cost,
