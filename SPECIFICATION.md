@@ -26,3 +26,8 @@ HTML autónomo publicable en Pages; módulos progresivos si aportan valor. Guard
 ## Prueba A de San Isidro · v0.10.1
 
 El contrato firmado prevalece sobre el borrador y este sobre la programación inicial. Una rescisión devuelve el cartel a borrador sin reserva. Las promociones se producen al celebrar la terna correspondiente, con el mismo ID e historial. Los contratos incompatibles impiden firmar. La cartera puede ampliarse al cierre con caja inicial independiente. San Isidro permite continuar al año siguiente.
+
+
+## Gestión empresarial v0.11 (ampliación)
+
+La agenda del Despacho debe agrupar todas las plazas sin alterar su autonomía presupuestaria. Los festivales de seis espadas lidian una res cada uno y permiten otros formatos compatibles; la negociación de leyendas es específica por formato. Para contratar a plazo se comprueba que la tesorería conservadora cubra los pagos en orden cronológico, con todos los pagos del día antes de sus taquillas. Las previsiones nunca aumentan los saldos reales. Las transferencias voluntarias quedan registradas y compensadas entre plazas. Los informes anuales se recalculan de festejos celebrados y se archivan, manteniendo el modelo v8 compatible con v0.10.1. Las existencias 2027 deben proceder de datos explícitos y no de la columna histórica «Reses lidiadas».
