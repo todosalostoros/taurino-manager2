@@ -339,3 +339,95 @@ countText=function(id,e){
   const pending=own.filter(x=>x.status==="Firmado").length+others.filter(x=>x.status==="Firmado").length;
   return "Temporada: "+season+" · Feria: "+fair+" · Pendientes: "+pending;
 };
+
+
+// Festival and corrida use separate negotiations; legacy signed festivals remain valid.
+function v011FestivalWithLegend(d) {
+  return d?.type === "Festival" && d.ids?.some(id=>P[id]?.cat==="Leyenda");
+}
+function v011FestivalPremium(d) {
+  return [10,15,20].includes(d?.festivalPremium)?d.festivalPremium:10;
+}
+function v011FestivalTerms(d,e,q) {
+  return JSON.stringify([e.id,"Festival",v011FestivalPremium(d),d.price,order(d.ids),
+    lotsOf(d).map(l=>[l.gid,l.res]),q.feeLines.map(l=>[l.id,l.fee])]);
+}
+function v011FestivalResponse(d,e) {
+  const v=V[e.vid],ids=d.ids.filter(id=>P[id]?.cat==="Leyenda");
+  for(const id of ids){
+    const p=P[id],ref=V011_LEGEND_FEES[p.name]||90000;
+    const interest=hash([id,e.vid,e.date,...d.ids,...lotsOf(d).map(l=>l.gid)].join("|"))%42;
+    const prestige=v.cat===1?24:v.cat===2?14:7;
+    const score=interest+prestige+v011FestivalPremium(d)*1.1-(ref>=300000?22:ref>=180000?10:0);
+    if(score<28)return p.name+" declina este festival aun con la oferta actual.";
+    if(score<42)return p.name+" presenta contraoferta: incrementa la prima o cambia el cartel.";
+  }
+  return "";
+}
+function v011FestivalAgreed(d,e) {
+  if(!v011FestivalWithLegend(d))return true;
+  if(!d.festivalAgreement)return false;
+  const q=quote(d,e);
+  return !v011FestivalResponse(d,e)&&d.festivalAgreement===v011FestivalTerms(d,e,q);
+}
+function v011FestivalNegotiate(){
+  const e=S.events.find(x=>x.id===draft?.id);
+  if(!e||!complete(draft)||!v011FestivalWithLegend(draft))return;
+  const rejection=v011FestivalResponse(draft,e);
+  draft.festivalAgreement=rejection?null:v011FestivalTerms(draft,e,quote(draft,e));
+  render();
+  notify(rejection||"Acuerdo de festival aceptado. Queda pendiente de firma.");
+}
+function v011FestivalPanel(d,e){
+  if(!v011FestivalWithLegend(d))return "";
+  return '<section><h3>Oferta a leyendas · festival</h3><p class="sub">Caché reducido por una sola res. La aceptación también depende de la plaza, compañeros y ganadería.</p>'
+    +'<label>Prima de negociación <select onchange="draft.festivalPremium=Number(this.value);draft.festivalAgreement=null;render()">'
+    +[10,15,20].map(n=>'<option value="'+n+'" '+(n===v011FestivalPremium(d)?"selected":"")+'>'+n+' %</option>').join('')
+    +'</select></label>'
+    +(v011FestivalAgreed(d,e)?'<strong>Oferta aceptada</strong>':'<button onclick="v011FestivalNegotiate()" '+(complete(d)?"":"disabled")+'>Presentar oferta</button>')
+    +'</section>';
+}
+const v011FestivalValidate=validate;
+validate=function(d,e){
+  const err=v011FestivalValidate(d,e);
+  if(err)return err;
+  if(v011FestivalWithLegend(d)&&!v011FestivalAgreed(d,e))return "Negocia y acepta el festival con leyendas antes de firmar";
+  return "";
+};
+const v011FestivalEditor=editor;
+editor=function(){
+  let html=v011FestivalEditor(),e=S.events.find(x=>x.id===draft?.id);
+  if(draft?.type!=="Festival")html=html.replace(/<option value="4"[^>]*>Seis espadas · una res cada uno<\/option>/,"");
+  if(e&&v011FestivalWithLegend(draft)) {
+    const panel=v011FestivalPanel(draft,e),button='<button onclick="sign(draft)">';
+    const pos=html.indexOf(button);
+    html=pos>=0?html.slice(0,pos)+panel+html.slice(pos):html+panel;
+  }
+  return html;
+};
+const v011OldSign=sign;
+sign=function(d,silent=false){
+  const e=S.events.find(x=>x.id===d?.id);
+  const ok=v011OldSign(d,silent);
+  if(ok&&e&&reserved(e.vid)>S.accounts[e.vid].cash){
+    S.treasuryPolicy="v011";save();
+  }
+  return ok;
+};
+const v011OldCommitFair=commitFair;
+commitFair=function(silent=false){
+  const result=v011OldCommitFair(silent);
+  if(result?.signed && S.venues.some(id=>reserved(id)>S.accounts[id].cash)){
+    S.treasuryPolicy="v011";save();
+  }
+  return result;
+};
+v011ReportsHtml=function(){
+  const reports=S.reports||[];
+  if(!reports.length)return "";
+  return '<section><h3>Comparativa de temporadas</h3><div class="scroll"><table><tr><th>Año</th><th>Plazas</th><th>Festejos</th><th>Espectadores</th><th>Ocupación</th><th>Taquilla</th><th>Costes</th><th>Beneficio</th></tr>'
+    +reports.map(r=>'<tr><td>'+r.year+'</td><td>'+r.venues.length+'</td><td>'+r.events+'</td><td>'+r.attendance.toLocaleString("es-ES")+'</td><td>'+pct(r.occupancy)+'</td><td>'+euro(r.income)+'</td><td>'+euro(r.cost)+'</td><td>'+gain(r.profit)+'</td></tr>').join('')
+    +'</table></div>'
+    +reports.slice().reverse().map(r=>'<details><summary>'+r.year+' · '+euro(r.profit)+' · '+r.events+' festejos</summary>'+v011ReportHtml(r)+'</details>').join('')
+    +'</section>';
+};
