@@ -288,8 +288,7 @@ migrate=function(x){
     if(p?.fiction&&/^vf-\d{4}-[12]$/.test(p.id)&&!DB.p.some(q=>q.id===p.id))P[p.id]=p;
   }
   if(Array.isArray(y?.archive)) {
-    for(const season of y.archive)season.report??=v011Report(season);
-    y.reports??=y.archive.map(season=>season.report);
+    // Los informes de nuevas temporadas se generan al cierre. Las partidas antiguas no se alteran al importarlas.
   }
   return y;
 };
@@ -463,18 +462,3 @@ editor=function(){
 };
 
 
-// The optional historical report reconstruction must not rewrite a v0.10.1 save
-// that is already an internally consistent JSON snapshot. Generate reports at
-// year close, not during import of prior snapshots.
-const v011OldImportMigrate = migrate;
-migrate = function(x) {
-  const hasHistoricalReports = Object.prototype.hasOwnProperty.call(x||{},"reports");
-  const originalArchive = x?.archive?.map(s=>({report:s.report})) || [];
-  const y=v011OldImportMigrate(x);
-  if(!hasHistoricalReports && y)delete y.reports;
-  for(let i=0;i<originalArchive.length;i++)
-    if(!Object.prototype.hasOwnProperty.call(originalArchive[i],"report"))
-      delete y.archive[i].report;
-  return y;
-};
-// Keep the profile detail under Professionals; the cartel select stays succinct.
