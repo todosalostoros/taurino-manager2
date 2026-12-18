@@ -287,6 +287,10 @@ migrate=function(x){
   for(const p of Object.values(y?.roster||{})) {
     if(p?.fiction&&/^vf-\d{4}-[12]$/.test(p.id)&&!DB.p.some(q=>q.id===p.id))P[p.id]=p;
   }
+  if(Array.isArray(y?.archive)) {
+    for(const season of y.archive)season.report??=v011Report(season);
+    y.reports??=y.archive.map(season=>season.report);
+  }
   return y;
 };
 // Autonomous promotion: a signed rival cartel is changed only before announcing it.
