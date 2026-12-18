@@ -462,3 +462,5 @@ editor=function(){
 };
 
 
+
+// New reports belong only to the new game schema. Old saves are not mutated.
