@@ -143,7 +143,7 @@ editor = function() {
   let html=v011OldEditor();
   // Only festival drafts have the six-sword preset.
   html=html.replace('draft.type=this.value;draft.promotion=false;',
-    'draft.type=this.value;draft.format=this.value==="Festival"?4:(draft.format===4?0:draft.format);draft.promotion=false;');
+    "draft.type=this.value;draft.format=this.value==='Festival'?4:(draft.format===4?0:draft.format);draft.promotion=false;");
   if(draft?.type==="Festival") html=html.replace('<label>Formato</label>','<label>Formato · seis espadas predeterminados</label>');
   const e=S.events.find(x=>x.id===draft?.id);
   return html+(e?'<section class="compact">'+v011TreasuryHtml(e.vid)+'</section>':'');
@@ -457,3 +457,15 @@ editor=function(){
 
 
 // New reports belong only to the new game schema. Old saves are not mutated.
+
+const v011OwnedPromote = promote;
+promote = function(event) {
+  const id = event?.contract?.candidate;
+  const previous = new Set(Object.keys(S.promotions || {}));
+  v011OwnedPromote(event);
+  if (id && !previous.has(id) && S.promotions?.[id]) {
+    const own = S.promotions[id];
+    delete S.promotions[id];
+    S.promotions = { [id]: own, ...S.promotions };
+  }
+};
