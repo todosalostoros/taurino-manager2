@@ -367,7 +367,7 @@ function v011FestivalResponse(d,e) {
 function v011FestivalAgreed(d,e) {
   if(!v011FestivalWithLegend(d))return true;
   if(!d.festivalAgreement)return false;
-  const q=quote(d,e);
+  const q=d.feeLines?d:quote(d,e);
   return !v011FestivalResponse(d,e)&&d.festivalAgreement===v011FestivalTerms(d,e,q);
 }
 function v011FestivalNegotiate(){
