@@ -2574,7 +2574,8 @@ const count = [3, 2, 1, 4];
 const reses = [2, 2, 2, 2];
 const stableKey = "taurino-manager-08";
 const previousKey = "taurino-manager-dev-010";
-const key = "taurino-manager-dev-0101";
+const v0101Key = "taurino-manager-dev-0101";
+const key = "taurino-manager-dev-011";
 let S = null,
   tab = "Despacho",
   draft = null,
@@ -6564,6 +6565,10 @@ migrate=function(x){
   for(const p of Object.values(y?.roster||{})) {
     if(p?.fiction&&/^vf-\d{4}-[12]$/.test(p.id)&&!DB.p.some(q=>q.id===p.id))P[p.id]=p;
   }
+  if(Array.isArray(y?.archive)) {
+    for(const season of y.archive)season.report??=v011Report(season);
+    y.reports??=y.archive.map(season=>season.report);
+  }
   return y;
 };
 // Autonomous promotion: a signed rival cartel is changed only before announcing it.
@@ -6714,6 +6719,7 @@ try {
   // La partida estable queda como copia original de solo lectura.
   const saved =
     localStorage.getItem(key) ??
+    localStorage.getItem(v0101Key) ??
     localStorage.getItem(previousKey) ??
     localStorage.getItem(stableKey);
   if (saved) {
