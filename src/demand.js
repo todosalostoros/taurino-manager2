@@ -45,6 +45,8 @@ function riskForecast(d, e) {
       p.cat === "Leyenda"
         ? 0.88
         : Math.max(0.06, 1 - Math.log(1 + p.rank) / 5.5);
+    if (type === "Festival" && p.cat.startsWith("Novillada"))
+      base *= p.cat === "Novillada sin picar" ? 0.29 : 0.6;
     return clamp(base * Math.pow(S.mult[p.id] || 1, 0.38), 0.05, 1);
   };
   let popular = people.map(fame).sort((a, b) => b - a),
@@ -111,8 +113,24 @@ function riskForecast(d, e) {
     Math.max(0, dense - 1) * 0.021 + repeated * 0.04 + rivalNearby * 0.018,
   );
   const occasion =
-    (weekend ? 0.065 : friday ? 0.03 : 0) + fair * 0.075 - pressure;
-  const premium = v.cat === 1 ? 1 : v.cat === 2 ? 0.76 : 0.6;
+    localAppeal(e, ids) +
+    (v.cat > 1 ? (type === "Festival" ? 0.16 : 0.09) : 0) +
+    (weekend ? 0.065 : friday ? 0.03 : 0) +
+    fair * 0.075 -
+    pressure;
+  // La demanda local de entradas caras crece menos que el aforo disponible.
+  const premium =
+    v.cat === 1
+      ? 1
+      : v.cat === 2
+        ? 0.76
+        : 0.72 - 0.27 * clamp((v.cap - 3500) / 1800, 0, 1);
+  const localLimit =
+    v.cat === 1
+      ? 1
+      : 1 -
+        clamp((v.cap - 3500) / 1800, 0, 1) *
+          clamp((appeal - 0.28) * 0.43, 0, 0.2);
   const reference = clamp(
     (17 + premium * (12 * appeal + 76 * appeal ** 2) + occasion * 18) *
       formatPrice,
@@ -127,6 +145,7 @@ function riskForecast(d, e) {
         occasion -
         0.032 * crowd +
         0.04 * affinity) *
+      localLimit *
       (novice ? 0.78 : type === "Festival" ? 0.9 : 1),
     0.065,
     0.995,
@@ -167,17 +186,19 @@ function quote(d, e) {
       res: alloc[d.ids.indexOf(id)] || 0,
       fee: Math.round(
         fee(professional(id), v, alloc[d.ids.indexOf(id)] || 0, d.type) *
-          (d.type === "Corrida" && P[id].cat === "Leyenda"
-            ? 1 + premium(d) / 100
+          ((d.type === "Corrida" || d.type === "Festival") && P[id].cat === "Leyenda"
+            ? 1 + (d.type === "Festival" ? v011FestivalPremium(d) : premium(d)) / 100
             : 1),
       ),
     }));
   let cost =
       feeLines.reduce((a, l) => a + l.fee, 0) +
-      ls.reduce((a, l) => a + lot(G[l.gid], v, l.res || 0), 0),
+      ls.reduce((a, l) => a + lot(G[l.gid], v, l.res || 0,d.type), 0),
     f = riskForecast(d, e),
     income = f.attendance * f.price;
   return {
+    inventoryVersion: 3,
+    tariff:11,
     cost,
     res: resCount(d),
     attendance: f.attendance,
@@ -205,6 +226,7 @@ function quote(d, e) {
     type: d.type,
     feeLines,
     ...(comeback(d) ? { premium: premium(d), agreement: d.agreement } : {}),
+    ...(v011FestivalWithLegend(d) ? { festivalPremium: v011FestivalPremium(d), festivalAgreement: d.festivalAgreement } : {}),
     breakEven: cost / (v.cap * f.price),
     forecast: f,
     lowProfit: f.low * f.price - cost,

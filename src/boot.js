@@ -2,6 +2,7 @@ try {
   // La partida estable queda como copia original de solo lectura.
   const saved =
     localStorage.getItem(key) ??
+    localStorage.getItem(v0101Key) ??
     localStorage.getItem(previousKey) ??
     localStorage.getItem(stableKey);
   if (saved) {

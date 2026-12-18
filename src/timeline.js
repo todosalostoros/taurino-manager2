@@ -74,6 +74,7 @@ function advanceBy(unit) {
   return advanceDate(d > day(S.year, 12, 31) ? day(S.year, 12, 31) : d);
 }
 function advanceDate(d = $("advanceTo").value) {
+  const from = S.date;
   if (!calendarDate(d) || d < S.date || !d.startsWith(S.year + "-"))
     return notify("Fecha inválida");
   const stop = S.events
@@ -108,6 +109,7 @@ function advanceDate(d = $("advanceTo").value) {
   }
   advanceCircuit(d);
   S.date = d;
+  transitionDays(from, d);
   const newEvents =
     S.rivals.filter((x) => x.status === "Celebrado").length - done;
   const stockTaken =
@@ -132,6 +134,7 @@ function advanceDate(d = $("advanceTo").value) {
   save();
   render();
 }
+
 function timeBar() {
   return `<section class="compact timebar"><div class="bar"><b>Avanzar</b>
   <button class="alt" onclick="advanceBy('day')">1 día</button>
@@ -179,4 +182,24 @@ function closingReport() {
   document.body.append(dialog);
   dialog.onclose = () => dialog.remove();
   dialog.showModal();
+}
+function transitionDays(from, to) {
+  const banner = document.createElement("aside");
+  banner.className = "datepass";
+  const dates = S.rivals.filter(
+    (e) => e.date > from && e.date <= to && e.result,
+  );
+  banner.textContent =
+    dateLabel(from) +
+    " → " +
+    dateLabel(to) +
+    " · " +
+    dates.length +
+    " festejos celebrados " +
+    dates
+      .slice(-3)
+      .map((e) => V[e.vid].name)
+      .join(" · ");
+  document.body.append(banner);
+  setTimeout(() => banner.remove(), 2600);
 }

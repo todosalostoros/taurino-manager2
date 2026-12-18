@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run():
+def run(seed=2027, calibration=False):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
         p = browser.new_page()
@@ -16,13 +16,15 @@ def run():
         p.on('dialog', lambda d: d.accept())
         p.route('http://localhost/', lambda r: r.fulfill(path=ROOT / 'index.html'))
         p.goto('http://localhost/')
-        p.evaluate("""()=>{
-          let seed=2027;
+        places = (["Las Ventas", "Jerez de la Frontera", "Illescas", "Sotillo de la Adrada"]
+                  if calibration else ["Las Ventas", "Ávila", "Segovia", "Sotillo de la Adrada", "Cenicientos"])
+        p.evaluate("""params=>{
+          let seed=params.seed;
           Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
           window.warnings=[];
           notify=m=>warnings.push(m);
-          fresh('career','2027-01-01',['Las Ventas','Ávila','Segovia','Sotillo de la Adrada','Cenicientos'].map(n=>venue(n).id),10000000);
-        }""")
+          fresh('career','2027-01-01',params.places.map(n=>venue(n).id),10000000);
+        }""", {"seed": seed, "places": places})
         seasons = []
         for year in range(2027, 2032):
             row = p.evaluate("""()=>{
@@ -38,7 +40,12 @@ def run():
                 const events=S.events.filter(e=>e.vid===id && e.status==='Celebrado');
                 const cost=events.reduce((a,e)=>a+e.contract.cost,0);
                 const profit=events.reduce((a,e)=>a+e.result.profit,0);
-                return {plaza:V[id].name,celebrados:events.length,coste:cost,resultado:profit,
+                const taquilla=events.reduce((a,e)=>a+e.result.income,0);
+                const espectadores=events.reduce((a,e)=>a+e.result.attendance,0);
+                const aforo=events.reduce((a,e)=>a+V[id].cap,0);
+                return {plaza:V[id].name,celebrados:events.length,espectadores,
+                  ocupacion_pct:aforo?+(100*espectadores/aforo).toFixed(2):0,
+                  taquilla,coste:cost,resultado:profit,
                   retorno_pct:cost?+(profit*100/cost).toFixed(2):null,caja:S.accounts[id].cash};
               });
               const all=[...S.events.filter(e=>e.contract),...S.rivals];
@@ -48,10 +55,15 @@ def run():
               },0);
               if(new Set(bookings).size!==bookings.length || reserved() || !validSave(S))
                 throw Error('Estado incoherente '+S.year);
-              return {year:S.year,plazas:accounts,propios:S.journal.length,programados:S.events.length,
+              const promoted=all.filter(e=>e.result&&(e.contract||e).candidate);
+              const august=DB.g.filter(g=>g.kind==='novillos').reduce((n,g)=>n+stock(g),0)-
+                all.filter(e=>e.date<=day(S.year,8,31)||e.contract||e.announced<=day(S.year,8,31)).flatMap(eventLots).reduce((n,l)=>n+(G[l.gid].kind==='novillos'?l.res:0),0);
+              if(v011Report().profit!==accounts.reduce((n,a)=>n+a.resultado,0))throw Error('Informe incorrecto');
+              return {alternativas:promoted.filter(e=>e.type==='Corrida').length,debuts:promoted.filter(e=>e.type==='Novillada picada').length,
+                relevo:Object.keys(S.roster||{}).length,novillos_libres_agosto:august,year:S.year,plazas:accounts,propios:S.journal.length,programados:S.events.length,
                 rivales:S.rivals.filter(e=>e.status==='Celebrado').length,
                 sin_cartel_rival:S.rivalQueue.filter(e=>e.status==='No celebrado').length,
-                compromisos:bookings.length,toros:stockLeft('toros'),novillos:stockLeft('novillos'),
+                compromisos:bookings.length,toros:stockLeft('toros'),rejones:stockLeft('rejones'),novillos:stockLeft('novillos'),
                 bytes:new Blob([JSON.stringify(S)]).size,avisos:warnings.splice(0)};
             }""")
             if row['year'] != year or errors:
@@ -67,4 +79,11 @@ def run():
 
 
 if __name__ == '__main__':
-    print(json.dumps(run(), ensure_ascii=False, indent=2))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seed", type=int, default=2027)
+    parser.add_argument("--calibration", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps({"seed": args.seed, "calibration": args.calibration,
+                      "seasons": run(seed=args.seed, calibration=args.calibration)},
+                     ensure_ascii=False, indent=2))

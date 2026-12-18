@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
 MODULES = """legacy progression legends contracts season audit storage calendar demand desk circuit
-settlement fees schedule settings fair timeline boot""".split()
+settlement fees schedule settings fair timeline reputation v011 boot""".split()
 
 
 def read(path):
@@ -29,6 +29,25 @@ def build(private=False):
             legends=data['legends']
             if len(legends)!=len(set(legends)) or not set(legends)<={p['id'] for p in data['p']}:
                 raise ValueError('Catálogo de leyendas incoherente')
+        if var == 'DB':
+            # Integrar solo disponibilidades 2027 explícitas, sin alterar market.json.
+            inventory_path = ROOT / 'data' / 'inventory_2027.json'
+            if inventory_path.exists():
+                inv = json.loads(read(inventory_path))
+                if inv.get('year') != 2027 or not isinstance(inv.get('availability'), dict):
+                    raise ValueError('Inventario 2027 inválido')
+                lookup = {g['id']: g for g in data['g']}
+                for item in inv.get("additions", []):
+                    uid = item["id"]
+                    if uid in lookup or uid not in inv["availability"] or item["kind"] not in ("toros","novillos","rejones"):
+                        raise ValueError("Alta ganadera incoherente")
+                    lookup[uid] = dict(id=uid, name=item["name"], kind=item["kind"], res=None, acts=None)
+                    data["g"].append(lookup[uid])
+                for id_, value in inv['availability'].items():
+                    if id_ not in lookup or isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                        raise ValueError(f'Cupo no documentado o inválido: {id_}')
+                    lookup[id_]['availability2027'] = value
+                raw = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
         code.append(f'const {var} = {raw};')
     for name in MODULES:
         code.append(f'// src/{name}.js\n' + read(SRC / (name + '.js')).strip())

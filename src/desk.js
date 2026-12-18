@@ -156,7 +156,7 @@ function home() {
       "Tu despacho",
       `Toma el pulso a la temporada. ${esc(v.name)} es tu plaza activa.`,
     ) +
-    portfolio() +
+    portfolio() + trackRecord(scope) +
     `<div class="kpis">${kpi("Tesorería", euro(a.cash), "Capital de la plaza")}${kpi("Disponible", euro(available(scope)), `${euro(reserved(scope))} comprometidos`, "accent")}${kpi("Resultado realizado", gain(s.real), `${s.done.length} festejos celebrados`)}${kpi("Previsión vigente", gain(s.expected), `Escenario bajo: ${euro(s.low)}`)}</div><div class="deskcols"><section><div class="eyebrow">AGENDA DE DECISIONES</div><h3>Tu próxima jugada</h3>${first ? `<div class="decision"><div><span class="pill caution">Sin contratar</span><h3>${dateLabel(first.date)} · ${esc(effectiveType(first))}</h3><p>${esc(first.cycle)} · ${ensurePlan()[first.id] ? "Borrador guardado" : "Cartel por diseñar"}</p></div>${eventLink(first)}</div>` : "<p>No tienes festejos pendientes en esta plaza.</p>"}${urgent.length ? `<div class="insight danger">${urgent.length} fechas sin contratar en los próximos 21 días.</div>` : ""}${risky.length ? `<div class="insight caution">${risky.length} contratos podrían entrar en pérdidas si baja la asistencia.</div>` : ""}${s.planCost > available(scope) ? '<div class="insight danger">El coste conjunto de los borradores supera el disponible.</div>' : ""}<div class="bar"><button onclick="change('Calendario')">Abrir planificador</button><button class="alt" onclick="nextEvent()" ${next ? "" : "disabled"}>Celebrar siguiente firmado</button></div><div class="sub">${next ? `Siguiente contrato de la empresa: ${dateLabel(next.date)} · ${esc(V[next.vid].name)}` : "Sin contratos por celebrar"}</div></section><section><div class="eyebrow">CONTROL DE TEMPORADA</div><h3>${esc(v.name)}</h3><div class="big">${s.signed.length + s.done.length} <span class="sub">/ ${total} fechas cubiertas</span></div>${progress(s.signed.length + s.done.length, total)}<div class="split"><span>Por contratar</span><b>${s.pending.length}</b></div><div class="split"><span>Borradores completos</span><b>${s.plans.length}</b></div><div class="split"><span>Firmados</span><b>${s.signed.length}</b></div><div class="split"><span>Celebrados</span><b>${s.done.length}</b></div><div class="split"><span>Coste de borradores</span><b>${euro(s.planCost)}</b></div><button class="alt" onclick="change('Calendario')">Ver todos los ciclos</button></section></div><div class="deskcols"><section><div class="eyebrow">CIRCUITO EN DIRECTO</div><h3>Lo que viene</h3>${rivals.map((e) => `<div class="feedline"><span class="datechip">${dateLabel(e.date)}</span><div><b>${esc(V[e.vid].name)}</b><small>${e.ids.map((i) => esc(P[i].name)).join(" · ")}</small><small>${esc(herdNames(e))}</small></div></div>`).join("") || "<p>Sin próximos festejos.</p>"}<button class="alt" onclick="change('Próximos festejos')">Agenda general →</button></section><section><div class="eyebrow">ÚLTIMOS RESULTADOS</div><h3>El pulso del mercado</h3>${latest.map((e) => `<div class="feedline"><span class="datechip">${dateLabel(e.date)}</span><div><b>${esc(V[e.vid].name)}</b><small>${(e.result?.lines || []).map((l) => esc(P[l.id].name) + " · " + l.ear + " orejas").join(" / ")}</small>${S.venues.includes(e.vid) ? `<small>Resultado: ${gain(e.result?.profit || 0)}</small>` : ""}</div></div>`).join("") || '<p class="muted">Aún no se han celebrado festejos. Avanza la fecha desde la agenda general.</p>'}<button class="alt" onclick="change('Escalafón')">Ver escalafones →</button></section></div><div class="bar"><button class="alt" onclick="closingReport()">Finalizar temporada</button><span class="sub">Capital consolidado informativo: ${euro(S.cash)}. No es un fondo compartido.</span></div>`
   );
 }
@@ -398,7 +398,7 @@ function proposalCandidates(d, e, budgetLimit = Infinity) {
           let dd = { ...d, ids, gid: g.id, lots: [], price: p },
             q = quote(dd, e);
           if (
-            q.cost <= Math.min(available(e.vid), budgetLimit) &&
+            q.cost <= budgetLimit &&
             !validate(dd, e)
           )
             out.push({ d: dd, q });
@@ -541,7 +541,7 @@ function results() {
       "Revisa cómo se han comportado tus decisiones frente a las previsiones.",
       "RENDIMIENTO",
     ) +
-    portfolio() +
+    portfolio() + trackRecord(scope) +
     `<div class="kpis">${kpi("Resultado realizado", gain(s.real))}${kpi("Taquilla", euro(es.reduce((a, e) => a + e.result.income, 0)))}${kpi("Costes liquidados", euro(es.reduce((a, e) => a + e.contract.cost, 0)))}${kpi("Festejos celebrados", es.length)}</div><section><h3>Cuenta de resultados por festejo</h3><div class="scroll"><table><tr><th>Fecha / ciclo</th><th>Cartel</th><th>Asistencia</th><th>Previsión firmada</th><th>Resultado real</th><th>Desviación</th><th></th></tr>${es.map((e) => `<tr><td>${dateLabel(e.date)} · ${esc(effectiveType(e))}<br>${esc(e.cycle)}</td><td>${e.contract.ids.map((i) => esc(P[i].name)).join(" · ")}<br><small>${esc(herdNames(e.contract))}</small></td><td>${e.result.attendance.toLocaleString("es-ES")}</td><td>${gain(e.contract.profit)}</td><td>${gain(e.result.profit)}</td><td>${gain(e.result.profit - e.contract.profit)}</td><td><button class="alt" onclick="showResult('${e.id}')">Acta</button></td></tr>`).join("") || '<tr><td colspan="7">Aún no has celebrado festejos en esta plaza.</td></tr>'}</table></div></section>`
   );
 }
@@ -658,8 +658,8 @@ function render() {
   };
   $("root").innerHTML =
     (!S
-      ? `<div class="landing"><div class="landingintro"><div class="eyebrow">EDICIÓN DIRECCIÓN DE FERIAS · v0.10.1</div><h2>Una temporada.<br>Mil decisiones.</h2><p>Diseña ferias, domina el mercado y convierte una cartera de plazas en una empresa competitiva.</p><div class="landingstats"><div><b>${DB.v.length}</b><small>Plazas históricas</small></div><div><b>${DB.g.length}</b><small>Registros ganaderos</small></div><div><b>2027</b><small>Temporada inicial</small></div></div></div>${setup()}</div>`
-      : `<div class="app"><aside><div class="brand"><div class="monogram">TM</div><div><b>Taurino Manager</b><small>EDICIÓN v0.10.1</small></div></div><div class="asidevenue"><small>PLAZA ACTIVA</small><strong>${esc(V[scope].name)}</strong><span>${euro(available(scope))} disponibles</span></div>${navGroups.map(([g, ts]) => `<div class="navgroup"><small>${g}</small>${ts.map((t) => `<button class="${tab === t || (t === "Calendario" && tab === "Cartel") ? "active" : ""}" onclick="change('${t}')"><span>${navIcons[t]}</span>${navNames[t] || t}</button>`).join("")}</div>`).join("")}<div class="asidefoot">Partida local · Exporta una copia desde Datos y partida.</div></aside><div class="workspace"><div class="topbar"><div><span class="eyebrow">TEMPORADA ${S.year}</span><b>${dateLabel(S.date)}</b></div><div class="bar"><button class="alt" onclick="change('Próximos festejos')">Agenda</button><button onclick="nextEvent()">Celebrar firmado</button></div></div><article>${timeBar()}${(page[tab] || home)()}</article></div></div>`) +
+      ? `<div class="landing"><div class="landingintro"><div class="eyebrow">EDICIÓN DIRECCIÓN DE FERIAS · v0.11</div><h2>Una temporada.<br>Mil decisiones.</h2><p>Diseña ferias, domina el mercado y convierte una cartera de plazas en una empresa competitiva.</p><div class="landingstats"><div><b>${DB.v.length}</b><small>Plazas históricas</small></div><div><b>${DB.g.length}</b><small>Registros ganaderos</small></div><div><b>2027</b><small>Temporada inicial</small></div></div></div>${setup()}</div>`
+      : `<div class="app"><aside><div class="brand"><div class="monogram">TM</div><div><b>Taurino Manager</b><small>EDICIÓN v0.11</small></div></div><div class="asidevenue"><small>PLAZA ACTIVA</small><strong>${esc(V[scope].name)}</strong><span>${euro(available(scope))} disponibles</span></div>${navGroups.map(([g, ts]) => `<div class="navgroup"><small>${g}</small>${ts.map((t) => `<button class="${tab === t || (t === "Calendario" && tab === "Cartel") ? "active" : ""}" onclick="change('${t}')"><span>${navIcons[t]}</span>${navNames[t] || t}</button>`).join("")}</div>`).join("")}<div class="asidefoot">Partida local · Exporta una copia desde Datos y partida.</div></aside><div class="workspace"><div class="topbar"><div><span class="eyebrow">TEMPORADA ${S.year}</span><b>${dateLabel(S.date)}</b></div><div class="bar"><button class="alt" onclick="change('Próximos festejos')">Agenda</button><button onclick="nextEvent()">Celebrar firmado</button></div></div><article>${timeBar()}${(page[tab] || home)()}</article></div></div>`) +
     `<input hidden type="file" id="imp" accept=".json,application/json" onchange="importGame(this.files[0])">`;
   if (!S) {
     $("mode").onchange = setupBudgets;
@@ -671,7 +671,7 @@ function render() {
 settings = function () {
   return (
     legacySettings() +
-    `<section><h3>Edición v0.10.1</h3><p>La partida se guarda en formato v8. Se admiten partidas v7. Los contratos previos conservan su precio y previsión anterior. La nueva previsión se aplica a nuevos contratos. Los parámetros no son datos económicos reales.</p></section>`
+    `<section><h3>Edición v0.11</h3><p>La partida se guarda en formato v8. Se admiten partidas v7. Los contratos previos conservan su precio y previsión anterior. La nueva previsión se aplica a nuevos contratos. Los parámetros no son datos económicos reales.</p></section>`
   );
 };
 /* Management refinements: full-equivalent herd limits, result variance, and draft rescheduling. */
@@ -679,16 +679,16 @@ function ganaderias() {
   return (
     deskHeader(
       "Mercado ganadero",
-      "Compra lotes de toros o novillos dentro de un inventario anual compartido con todo el circuito.",
+      "Compra lotes de toros, novillos o reses de rejones dentro de un inventario anual compartido con todo el circuito.",
       "CONTRATACIÓN",
     ) +
-    `<section><div class="bar">${filterBox()}<select onchange="herdMarket=this.value;render()">${["Todos", "toros", "novillos"].map((x) => `<option ${x === herdMarket ? "selected" : ""}>${x}</option>`).join("")}</select><span class="sub">No se reponen reses en temporada. 90 toros = 15 corridas completas.</span></div><div class="scroll"><table><tr><th>Ganadería / mercado</th><th>Reses 2026</th><th>Cupo anual</th><th>Reses disponibles</th><th>Corridas completas libres</th><th>Lote 6 · 1ª</th></tr>${DB.g
+    `<section><div class="bar">${filterBox()}<select onchange="herdMarket=this.value;render()">${["Todos", "toros", "novillos", "rejones"].map((x) => `<option ${x === herdMarket ? "selected" : ""}>${x}</option>`).join("")}</select><span class="sub">No se reponen reses en temporada. Se priorizan los cupos explícitos sobre la actividad histórica.</span></div><div class="scroll"><table><tr><th>Ganadería / mercado</th><th>Reses 2026</th><th>Cupo anual</th><th>Reses disponibles</th><th>Lotes de seis libres</th><th>Lote 6 · 1ª</th></tr>${DB.g
       .filter(
         (g) => matches(g) && (herdMarket === "Todos" || g.kind === herdMarket),
       )
       .map((g) => {
         let left = Math.max(0, stock(g) - used(g.id));
-        return `<tr><td><b>${esc(g.name)}</b><br><span class="tag">${g.kind}</span></td><td>${g.res}</td><td>${stock(g)}</td><td><b>${left}</b>${progress(left, stock(g))}</td><td>${Math.floor(left / 6)}</td><td>${euro(lot(g, { cat: 1 }, 6))}</td></tr>`;
+        return `<tr><td><b>${esc(g.name)}</b><br><span class="tag">${g.kind}</span></td><td>${g.res??"—"}</td><td>${stock(g)} · ${g.availability2027!=null?"documentado":"referencia histórica"}</td><td><b>${left}</b>${progress(left, stock(g))}</td><td>${Math.floor(left / 6)}</td><td>${euro(lot(g, { cat: 1 }, 6))}</td></tr>`;
       })
       .join("")}</table></div></section>`
   );

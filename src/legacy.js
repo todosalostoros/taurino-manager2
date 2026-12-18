@@ -13,7 +13,8 @@ const count = [3, 2, 1, 4];
 const reses = [2, 2, 2, 2];
 const stableKey = "taurino-manager-08";
 const previousKey = "taurino-manager-dev-010";
-const key = "taurino-manager-dev-0101";
+const v0101Key = "taurino-manager-dev-0101";
+const key = "taurino-manager-dev-011";
 let S = null,
   tab = "Despacho",
   draft = null,
@@ -123,7 +124,8 @@ function fee(p, v, r, type) {
   return Math.max(
     minFee(p, v, r, type),
     Math.round(
-      ((f * ({ 1: 1, 2: 0.72, 3: 0.45 }[v.cat] || 0.45) * r) / 2) *
+      ((f * ({ 1: 1, 2: 0.64, 3: 0.34 }[v.cat] || 0.45) * r) / 2) *
+        (type === "Festival" ? 0.42 : 1) *
         (S?.mult[p.id] || 1),
     ),
   );
@@ -229,7 +231,7 @@ function editor() {
           )
           .map(
             (p) =>
-              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)}${p.cat === "Leyenda" ? " · Leyenda" : ""} · ${euro(fee(p, v, r, d.type))}${p.cat === "Corrida" ? (p.date ? "" : " · antigüedad pendiente") + (p.confirm === true || S.confirmed?.[p.id] ? " · Confirmado" : p.confirm === false ? " · Sin confirmar" : " · Confirmación desconocida") : ""} · ${countText(p.id, e)}</option>`,
+              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)} · ${euro(fee(p, v, r, d.type))}</option>`,
           )
           .join(
             "",
@@ -246,7 +248,7 @@ function editor() {
     )
     .map(
       (g) =>
-        `<option value="${g.id}" ${d.gid === g.id ? "selected" : ""}>${esc(g.name)} · ${euro(lot(g, v, resCount(d)))} · ${stock(g) - used(g.id)} disponibles</option>`,
+        `<option value="${g.id}" ${d.gid === g.id ? "selected" : ""}>${esc(g.name)} · ${euro(lot(g, v, resCount(d),d.type))} · ${stock(g) - used(g.id)} disponibles</option>`,
     )
     .join(
       "",

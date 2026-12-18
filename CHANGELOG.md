@@ -5,3 +5,10 @@
 - Planificador global, borradores y firma conjunta, escenarios de riesgo, mercado escalonado y pulso del mercado.
 - Conserva presupuestos independientes, calendario, inventarios y escalafón general.
 - Limitaciones declaradas: convenio parcial, calendarios provisionales, rentabilidad por calibrar, migraciones y leyendas por completar.
+
+
+## v0.11 (rama de desarrollo, no publicada)
+- Gestión conjunta de agenda, tesorería cronológica y transferencias.
+- Festivales de seis espadas, selección profesional depurada y ofertas a leyendas.
+- Informes empresariales anuales, promociones autónomas e incorporación ficticia controlada.
+- Compatibilidad progresiva con partidas v0.10.1; inventario 2027 únicamente si hay disponibilidad explícita.

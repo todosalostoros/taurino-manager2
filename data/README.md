@@ -97,3 +97,18 @@ python -m unittest discover -s tests -v
 ```
 
 La hoja «escalafon novilleros sin caball» aporta número y nombre. Se conserva la grafía del libro y se deriva el ID del nombre, independiente del puesto. Un cambio de nombre requiere revisión. Los recuentos y fechas ausentes quedan vacíos. Álvaro Castillo, Alejandro González, Antonio Santana y Roberto Cordero figuran también con picadores y actuaciones registradas. Ante la coincidencia se conserva la ficha con picadores y el puesto de cantera en canteraRank. Si fueran homónimos se necesitará identificación adicional. Las 18 fichas ficticias de legacyProfessionals permiten recuperar compromisos anteriores sin reutilizar sus identificadores. Leyendas incorpora a Frascuelo y excluye a Uceda Leal.
+
+## Inventario 2027
+
+La dirección confirmó expresamente los valores de «Reses lidiadas» de las tres hojas del libro definitivo como cupos virtuales de 2027. Para reproducir esta revisión desde la raíz con las dependencias de desarrollo instaladas, ejecutar
+
+```sh
+python tools/import_inventory.py --director-2027 /ruta/privada/escalafones_investigacion_vcorrecta.xlsx
+python tools/build.py
+python tools/build.py --check
+python -m unittest discover -s tests -v
+```
+
+Ese modo exige los totales confirmados por modalidad y la presencia de todos los identificadores anteriores. El cruce usa nombre normalizado y modalidad. Las altas reciben un ID estable derivado de ambos. El archivo inventory_2027.json aporta los cupos y las altas al ensamblar el juego y conserva los históricos de market.json por separado. [Detalle por ganadería](inventario-cambios.md).
+
+Sin la opción especial, el importador exige una columna de disponibilidad explícita de 2027. El mapa privado opcional de altas sigue usando id, name y kind (toros, novillos o rejones). No subir el Excel ni el mapa privado.

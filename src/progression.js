@@ -30,8 +30,8 @@ function peopleNow() {
 function promotionName(type) {
   return type === "Corrida" ? "Alternativa" : "Debut con picadores";
 }
-function pendingPromotion(id, date, except) {
-  return S.events.some(
+function pendingPromotion(id, date, except, ownOnly=false) {
+  return (!ownOnly && S.rivals.some(e=>e.candidate===id && e.status==="Firmado" && e.date<=date)) || S.events.some(
     (e) =>
       e.id !== except &&
       e.date <= date &&
