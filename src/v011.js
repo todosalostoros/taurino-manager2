@@ -57,7 +57,7 @@ stock = function(g) {
   // Explicit documented 2027 availability overrides the old estimated cap.
   const n = g?.availability2027;
   if (Number.isSafeInteger(n) && n >= 0) return n;
-  return v011OldStock(g);
+  return Number.isSafeInteger(g?.res) && g.res >= 0 ? g.res : v011OldStock(g);
 };
 response = function(d,e) {
   if (!comeback(d)) return "";
@@ -67,10 +67,10 @@ response = function(d,e) {
   const herdScore=lotsOf(d).reduce((n,l)=>n+(G[l.gid]?.res||0)*l.res,0)/Math.max(1,resCount(d));
   for (const id of heroes) {
     const p=P[id], high=V011_LEGEND_FEES[p.name] || 90000;
-    if (p.name==="José Tomás" && v.cat!==1) return "José Tomás solo estudiará una reaparición de primera categoría.";
+
     const prestige=v.cat===1?28:v.cat===2?13:0;
     const eventInterest=(hash(id+"|"+e.vid+"|"+d.ids.join(",")+"|"+lotsOf(d).map(l=>l.gid).join(","))%31)-15;
-    const score=prestige+peerScore*.24+Math.min(12,herdScore*.13)+eventInterest+premium(d)*1.5-(high>=300000?18:0);
+    const score=prestige+peerScore*.24+Math.min(12,herdScore*.13)+eventInterest+premium(d)*1.5-(high>=300000?18:0)-(p.name==="José Tomás"&&v.cat!==1?12:0);
     if(score < 40) return p.name+" rechaza el acontecimiento, independientemente de la prima actual.";
     if(score < 50) return p.name+" solicita una contraoferta o modificar compañeros, plaza o ganadería.";
   }
@@ -298,8 +298,8 @@ function v011PromotionQuota(type){
   return Math.round(DB.p.filter(p=>p.cat===feeder[type]).length*.05);
 }
 function v011PromotionCount(type){
-  return S.events.filter(e=>e.contract?.candidate&&e.type===type).length+
-    S.rivals.filter(e=>e.candidate&&e.type===type).length;
+  return S.events.filter(e=>e.contract?.candidate&&e.type===type&&["Firmado","Celebrado"].includes(e.status)).length+
+    S.rivals.filter(e=>e.candidate&&e.type===type&&["Firmado","Celebrado"].includes(e.status)).length;
 }
 rivalBook=function(e,state){
   const err=v011OldRivalBook(e,state);
@@ -308,7 +308,7 @@ rivalBook=function(e,state){
   if(!slot||slot.ids.length!==3)return err;
   const pool=peopleNow().filter(p=>p.cat===feeder[e.type]&&active(p)
     &&!state.booked.get(e.date)?.has(p.id)&&!pendingPromotion(p.id,e.date)
-    &&!(S.promotions[p.id]?.length)&&!promotionConflict(p.id,e)
+    &&!promotionConflict(p.id,e)
     &&!S.rivals.some(x=>x.candidate===p.id))
     .sort((a,b)=>(b.acts||0)-(a.acts||0)|| (b.ears||0)-(a.ears||0)||(a.rank||9999)-(b.rank||9999)||a.id.localeCompare(b.id));
   const candidate=pool[0];if(!candidate)return err;
