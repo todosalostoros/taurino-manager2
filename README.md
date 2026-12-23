@@ -1,10 +1,14 @@
 # Taurino Manager
 Simulador de gestión empresarial taurina. Versión publicada en https://todosalostoros.github.io/taurino-manager2/
 Abre index.html en un navegador moderno o usa GitHub Pages. Exporta tus partidas en JSON antes de cambiar de versión.
-La rama main conserva la versión publicada. La revisión de v0.11 se dirige a develop. Lee AGENTS.md, SPECIFICATION.md y BACKLOG.md.
+La rama main conserva la versión publicada. La revisión de v0.12 se dirige a develop. Lee AGENTS.md, SPECIFICATION.md y BACKLOG.md.
 Repositorio público: no subir originales documentales, credenciales ni partidas personales sin autorización.
 
-## Desarrollo de v0.11
+## Desarrollo de v0.12
+
+[Motor, guardados y comparativa de cinco carreras](docs/V012.md). Abre el index.html de esta rama sin servidor. Selecciona las plazas, la dificultad y la semilla al crear la carrera.
+
+## Archivo de v0.11
 
 [Guía de gestión empresarial y simulaciones](V011.md)
 

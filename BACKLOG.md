@@ -33,3 +33,9 @@ No promover a main hasta verificar pruebas y aprobar la entrega.
 - [x] Importar 611 cupos de corridas, novilladas y rejones confirmados por dirección.
 - [x] Abrir en navegador una partida creada con el HTML de v0.10.1 y liquidar el siguiente contrato.
 - [x] GitHub Actions de la iteración anterior con 33 pruebas y tres simulaciones de cinco temporadas (semillas 2027, 17 y 907).
+
+## Seguimiento de v0.12
+
+- Contrastar los cinco aforos estimados con fuentes primarias y cotejar el despacho con el documento de ajustes cuando se facilite.
+- Comparar estrategias de contratación con jugadores humanos, especialmente en plazas pequeñas y festivales de leyendas.
+- Vigilar el crecimiento de guardados y la distribución de actuaciones a largo plazo. Conservar ensayos de referencia en docs.
