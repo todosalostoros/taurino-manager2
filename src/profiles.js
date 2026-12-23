@@ -71,7 +71,7 @@ function yearRanks(s, cat) {
       (a, b) => b.acts - a.acts || b.ears - a.ears || a.id.localeCompare(b.id),
     )
     .map((r, i) => {
-      const st = s.stats[r.id],
+      const st = s.stats[r.id]?.previousCategories?.[cat] || s.stats[r.id],
         p = professional(r.id);
       const current = s === S && p.cat === cat;
       const previous = S.archive.find((x) => x.year === s.year - 1)?.stats[r.id]
@@ -149,7 +149,7 @@ function showCard(id) {
       if (v)
         es.push(
           ...(s.rivalQueue || []).filter(
-            (e) => e.vid === id && e.status !== "Firmado",
+            (e) => e.vid === id && !es.some(x => x.id === e.id),
           ),
         );
       const tops = {};

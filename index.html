@@ -1884,12 +1884,20 @@ function promotionInfo(q, e) {
     `<p><b>${promotionName(q.type)}${madrid ? " en Madrid · no requiere confirmación" : ""} · ${esc(P[q.candidate].name)}</b><br>Cartel: ${q.ids.map((i) => esc(P[i].name)).join(" · ")}<br>Lidia: ${q.sequence.map((i) => esc(P[i].name)).join(" → ")}</p>`
   );
 }
+function freezeCategory(p) {
+  const st=S.stats[p.id];
+  if (!st) return;
+  (st.previousCategories??={})[p.cat]={
+    group:feeGroup(p),closeFee:fee(p,{cat:1},2,p.cat)
+  };
+}
 function promote(e) {
   const q = e.contract;
   if (!q.candidate) return;
   const id = q.candidate,
     p = professional(id);
   const steps = ((S.promotions ??= {})[id] ??= []);
+  freezeCategory(p);
   S.mult[id]=1;
   (S.development??={})[id]=0;
   if(S.stats[id])Object.assign(S.stats[id],{points:0,weight:0,form:0});
@@ -5700,6 +5708,7 @@ settleRivals=function(date){
   v011OldSettleRivals(date);
   for(const e of S.rivals.filter(e=>e.candidate&&e.status==="Celebrado"&&!e.promotionRecorded)){
     const p=professional(e.candidate);
+    freezeCategory(p);
     ((S.promotions??={})[e.candidate]??=[]).push({event:e.id,vid:e.vid,date:e.date,from:p.cat,to:e.type,rank:Math.max(1,Math.round((p.rank||50)*1.3+12))});
     S.mult[e.candidate]=1;
     (S.development??={})[e.candidate]=0;
@@ -5826,7 +5835,7 @@ function signature(d, e) {
     e.date,
     d.type,
     d.format,
-    order(d.ids.filter((id) => P[id])),
+    order(d.ids.filter((id) => P[id]), false, S, e.date),
     lotsOf(d).map((l) => [l.gid, l.res]),
   ]);
 }
@@ -5890,6 +5899,8 @@ function deal(id, action, amount) {
   if (!e || !legendIds(draft).includes(id) || !complete(draft)) return;
   const c = conditions(id, draft, e),
     old = offerFor(draft, e, id);
+  if (action === "bid" && old?.state === "Contraoferta" && amount < c.ask)
+    return notify("La contraoferta es firme. Iguala el importe, rechaza o cambia el cartel.");
   if (!action || action === "abandon") {
     delete (draft.offers ??= {})[id];
     render();
@@ -6012,7 +6023,7 @@ function yearRanks(s, cat) {
       (a, b) => b.acts - a.acts || b.ears - a.ears || a.id.localeCompare(b.id),
     )
     .map((r, i) => {
-      const st = s.stats[r.id],
+      const st = s.stats[r.id]?.previousCategories?.[cat] || s.stats[r.id],
         p = professional(r.id);
       const current = s === S && p.cat === cat;
       const previous = S.archive.find((x) => x.year === s.year - 1)?.stats[r.id]
@@ -6090,7 +6101,7 @@ function showCard(id) {
       if (v)
         es.push(
           ...(s.rivalQueue || []).filter(
-            (e) => e.vid === id && e.status !== "Firmado",
+            (e) => e.vid === id && !es.some(x => x.id === e.id),
           ),
         );
       const tops = {};

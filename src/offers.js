@@ -8,7 +8,7 @@ function signature(d, e) {
     e.date,
     d.type,
     d.format,
-    order(d.ids.filter((id) => P[id])),
+    order(d.ids.filter((id) => P[id]), false, S, e.date),
     lotsOf(d).map((l) => [l.gid, l.res]),
   ]);
 }
@@ -72,6 +72,8 @@ function deal(id, action, amount) {
   if (!e || !legendIds(draft).includes(id) || !complete(draft)) return;
   const c = conditions(id, draft, e),
     old = offerFor(draft, e, id);
+  if (action === "bid" && old?.state === "Contraoferta" && amount < c.ask)
+    return notify("La contraoferta es firme. Iguala el importe, rechaza o cambia el cartel.");
   if (!action || action === "abandon") {
     delete (draft.offers ??= {})[id];
     render();

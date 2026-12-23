@@ -235,3 +235,26 @@ class V011(unittest.TestCase):
           return first.every(x=>x===draw())&&group==='C'&&feeGroup(p)==='B'&&
             rate(0)===0&&rate(-20)<0&&rate(20)>0&&rate(-100)>=-.10&&rate(100)<=.25;
         }"""))
+
+    def test_profile_distribution_and_stock(self):
+        self.assertTrue(self.js("""()=>{
+          const pool=DB.p.filter(p=>p.cat==="Corrida").sort((a,b)=>ratings(b).ability-ratings(a).ability);
+          const [top]=pool,low=pool.at(-1),v=V[sot];
+          const odds=DB.g.filter(g=>g.kind==="toros").map(g=>outcome(top,v,g).chance);
+          const sample=Array.from({length:30000},draw);
+          const count=(p,v)=>sample.filter(x=>x<outcome(p,v,DB.g[0]).chance).length;
+          return Math.max(...odds)>Math.min(...odds)&&count(top,v)>count(low,v)
+            &&count(top,v)>count(top,V[mad])&&pool.every(p=>fee(p,v,2,p.cat)>=minFee(p,v,2,p.cat));
+        }"""))
+
+    def test_offer_premium_and_revalidation(self):
+        self.assertTrue(self.js("""()=>{
+          const e=S.events.find(x=>x.vid===sot);
+          const d=draftFor(e),jt=DB.p.find(p=>p.name==="José Tomás");
+          d.type="Corrida";d.ids=[jt.id,...DB.p.filter(p=>p.cat==="Corrida").slice(-2).map(p=>p.id)];
+          d.gid=DB.g[0].id;
+          const c=conditions(jt.id,d,e);
+          d.offers={[jt.id]:{key:c.key,state:"Aceptada",amount:c.ask,surcharge:c.surcharge}};
+          d.gid=DB.g[1].id;
+          return c.ask>1.2*c.base&&!offerFor(d,e,jt.id)&&!offersReady(d,e);
+        }"""))

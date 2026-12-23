@@ -335,6 +335,7 @@ settleRivals=function(date){
   v011OldSettleRivals(date);
   for(const e of S.rivals.filter(e=>e.candidate&&e.status==="Celebrado"&&!e.promotionRecorded)){
     const p=professional(e.candidate);
+    freezeCategory(p);
     ((S.promotions??={})[e.candidate]??=[]).push({event:e.id,vid:e.vid,date:e.date,from:p.cat,to:e.type,rank:Math.max(1,Math.round((p.rank||50)*1.3+12))});
     S.mult[e.candidate]=1;
     (S.development??={})[e.candidate]=0;
