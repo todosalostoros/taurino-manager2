@@ -1,12 +1,98 @@
-function save() {
-  try {
-    localStorage.setItem(key, JSON.stringify(S));
-  } catch (e) {
-    notify(
-      "No se pudo guardar localmente. Exporta la partida JSON antes de salir.",
-    );
+// The small local pointer changes only after the transaction commits.
+// Keep closed seasons out of the hot path for autosaves.
+let storedArchive = null,
+  pendingSave = Promise.resolve(),
+  saving = false,
+  revision = 0;
+function databaseRecord(id, value) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(key, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("careers");
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(Error("Base de datos ocupada"));
+    request.onsuccess = () => {
+      const db = request.result,
+        write = value !== undefined;
+      const tx = db.transaction("careers", write ? "readwrite" : "readonly");
+      const store = tx.objectStore("careers");
+      const op = write ? store.put(value, id) : store.get(id);
+      tx.oncomplete = () => {
+        db.close();
+        resolve(op.result);
+      };
+      tx.onabort = () => {
+        db.close();
+        reject(tx.error);
+      };
+    };
+  });
+}
+function storageFailure() {
+  if (!document.getElementById("backupWarning")) {
+    const banner = document.createElement("section");
+    banner.id = "backupWarning";
+    banner.innerHTML =
+      '<strong>Error de guardado. Conserva una copia antes de salir.</strong> <button onclick="exportGame()">Exportar copia JSON</button>';
+    document.body.prepend(banner);
   }
 }
+function localCommit(text) {
+  localStorage.setItem(key, text);
+  document.getElementById("backupWarning")?.remove();
+}
+function save() {
+  const ticket = ++revision,
+    game = S;
+  const data = JSON.stringify({ ...game, archive: [] });
+  const last = game.archive.at(-1);
+  const cached = last && storedArchive?.last === last;
+  try {
+    if (cached) {
+      localCommit(JSON.stringify({ archiveSlot: storedArchive.slot, data }));
+      saving = false;
+      return Promise.resolve(true);
+    }
+    if (game.archive.length < 4) {
+      localCommit(last ? JSON.stringify(game) : data);
+      storedArchive = null;
+      saving = false;
+      return Promise.resolve(true);
+    }
+  } catch {} // A previous version may already occupy all local space.
+  saving = true;
+  pendingSave = pendingSave.then(async () => {
+    if (ticket !== revision) return false;
+    try {
+      const prior = localStorage.getItem(key);
+      const slot = prior?.startsWith('{"archiveSlot":1') ? 2 : 1;
+      const archive = JSON.stringify(game.archive);
+      await databaseRecord(slot, archive);
+      if (ticket !== revision) return false;
+      try {
+        localCommit(JSON.stringify({ archiveSlot: slot, data }));
+        storedArchive = { last, slot };
+      } catch {
+        await databaseRecord("active" + slot, data);
+        if (ticket !== revision) return false;
+        localCommit(JSON.stringify({ archiveSlot: slot }));
+        storedArchive = null;
+      }
+      return true;
+    } catch {
+      if (ticket === revision) storageFailure();
+      return false;
+    } finally {
+      if (ticket === revision) saving = false;
+    }
+  });
+  return pendingSave;
+}
+window.addEventListener("beforeunload", (e) => {
+  if (saving || document.getElementById("backupWarning")) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
 function exportGame() {
   let a = document.createElement("a");
   a.href = URL.createObjectURL(

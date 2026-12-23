@@ -184,7 +184,7 @@ function quote(d, e) {
     feeLines = order(ids).map((id) => ({
       id,
       res: alloc[d.ids.indexOf(id)] || 0,
-      fee:P[id].cat==="Leyenda"?legendCost(id,d,e):fee(professional(id),v,alloc[d.ids.indexOf(id)]||0,d.type)
+      fee:P[id].cat==="Leyenda"?legendCost(id,d,e):engagementFee(professional(id),v,alloc[d.ids.indexOf(id)]||0,d.type)
     }));
   let cost =
       feeLines.reduce((a, l) => a + l.fee, 0) +

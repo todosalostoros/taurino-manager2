@@ -1,0 +1,358 @@
+{
+  "v012": [
+    {
+      "plaza": "Las Ventas",
+      "tipo": "Corrida",
+      "actuaciones": 10000,
+      "silencios": 10155,
+      "ovaciones": 6170,
+      "vueltas": 1464,
+      "una": 2093,
+      "dos": 118,
+      "hombros": 228
+    },
+    {
+      "plaza": "Las Ventas",
+      "tipo": "Novillada picada",
+      "actuaciones": 10000,
+      "silencios": 10354,
+      "ovaciones": 6320,
+      "vueltas": 1475,
+      "una": 1747,
+      "dos": 104,
+      "hombros": 178
+    },
+    {
+      "plaza": "Las Ventas",
+      "tipo": "Rejones",
+      "actuaciones": 10000,
+      "silencios": 10098,
+      "ovaciones": 6152,
+      "vueltas": 1436,
+      "una": 2196,
+      "dos": 118,
+      "hombros": 242
+    },
+    {
+      "plaza": "Las Ventas",
+      "tipo": "Novillada sin picar",
+      "actuaciones": 10000,
+      "silencios": 10616,
+      "ovaciones": 6408,
+      "vueltas": 1503,
+      "una": 1390,
+      "dos": 83,
+      "hombros": 124
+    },
+    {
+      "plaza": "Real Maestranza de Caballería de Sevilla",
+      "tipo": "Corrida",
+      "actuaciones": 10000,
+      "silencios": 8941,
+      "ovaciones": 5412,
+      "vueltas": 1200,
+      "una": 3936,
+      "dos": 511,
+      "hombros": 106
+    },
+    {
+      "plaza": "Real Maestranza de Caballería de Sevilla",
+      "tipo": "Novillada picada",
+      "actuaciones": 10000,
+      "silencios": 9363,
+      "ovaciones": 5640,
+      "vueltas": 1264,
+      "una": 3289,
+      "dos": 444,
+      "hombros": 85
+    },
+    {
+      "plaza": "Real Maestranza de Caballería de Sevilla",
+      "tipo": "Rejones",
+      "actuaciones": 10000,
+      "silencios": 8710,
+      "ovaciones": 5270,
+      "vueltas": 1225,
+      "una": 4240,
+      "dos": 555,
+      "hombros": 127
+    },
+    {
+      "plaza": "Real Maestranza de Caballería de Sevilla",
+      "tipo": "Novillada sin picar",
+      "actuaciones": 10000,
+      "silencios": 9756,
+      "ovaciones": 5910,
+      "vueltas": 1345,
+      "una": 2632,
+      "dos": 357,
+      "hombros": 55
+    },
+    {
+      "plaza": "Bilbao",
+      "tipo": "Corrida",
+      "actuaciones": 10000,
+      "silencios": 8932,
+      "ovaciones": 5407,
+      "vueltas": 1195,
+      "una": 3954,
+      "dos": 512,
+      "hombros": 891
+    },
+    {
+      "plaza": "Bilbao",
+      "tipo": "Novillada picada",
+      "actuaciones": 10000,
+      "silencios": 9353,
+      "ovaciones": 5639,
+      "vueltas": 1260,
+      "una": 3302,
+      "dos": 446,
+      "hombros": 713
+    },
+    {
+      "plaza": "Bilbao",
+      "tipo": "Rejones",
+      "actuaciones": 10000,
+      "silencios": 8699,
+      "ovaciones": 5267,
+      "vueltas": 1220,
+      "una": 4258,
+      "dos": 556,
+      "hombros": 982
+    },
+    {
+      "plaza": "Bilbao",
+      "tipo": "Novillada sin picar",
+      "actuaciones": 10000,
+      "silencios": 9739,
+      "ovaciones": 5892,
+      "vueltas": 1359,
+      "una": 2650,
+      "dos": 360,
+      "hombros": 534
+    },
+    {
+      "plaza": "Ávila",
+      "tipo": "Corrida",
+      "actuaciones": 10000,
+      "silencios": 7483,
+      "ovaciones": 4508,
+      "vueltas": 1061,
+      "una": 5736,
+      "dos": 1212,
+      "hombros": 1993
+    },
+    {
+      "plaza": "Ávila",
+      "tipo": "Novillada picada",
+      "actuaciones": 10000,
+      "silencios": 8107,
+      "ovaciones": 4954,
+      "vueltas": 1128,
+      "una": 4780,
+      "dos": 1031,
+      "hombros": 1544
+    },
+    {
+      "plaza": "Ávila",
+      "tipo": "Rejones",
+      "actuaciones": 10000,
+      "silencios": 7165,
+      "ovaciones": 4332,
+      "vueltas": 1005,
+      "una": 6180,
+      "dos": 1318,
+      "hombros": 2209
+    },
+    {
+      "plaza": "Ávila",
+      "tipo": "Novillada sin picar",
+      "actuaciones": 10000,
+      "silencios": 8743,
+      "ovaciones": 5318,
+      "vueltas": 1171,
+      "una": 3943,
+      "dos": 825,
+      "hombros": 1157
+    }
+  ],
+  "corregida": [
+    {
+      "plaza": "Las Ventas",
+      "tipo": "Corrida",
+      "actuaciones": 10000,
+      "silencios": 10270,
+      "ovaciones": 6236,
+      "vueltas": 1485,
+      "una": 1921,
+      "dos": 88,
+      "hombros": 178
+    },
+    {
+      "plaza": "Las Ventas",
+      "tipo": "Novillada picada",
+      "actuaciones": 10000,
+      "silencios": 10443,
+      "ovaciones": 6354,
+      "vueltas": 1496,
+      "una": 1640,
+      "dos": 67,
+      "hombros": 129
+    },
+    {
+      "plaza": "Las Ventas",
+      "tipo": "Rejones",
+      "actuaciones": 10000,
+      "silencios": 10184,
+      "ovaciones": 6222,
+      "vueltas": 1426,
+      "una": 2086,
+      "dos": 82,
+      "hombros": 190
+    },
+    {
+      "plaza": "Las Ventas",
+      "tipo": "Novillada sin picar",
+      "actuaciones": 10000,
+      "silencios": 10661,
+      "ovaciones": 6446,
+      "vueltas": 1488,
+      "una": 1352,
+      "dos": 53,
+      "hombros": 92
+    },
+    {
+      "plaza": "Real Maestranza de Caballería de Sevilla",
+      "tipo": "Corrida",
+      "actuaciones": 10000,
+      "silencios": 9312,
+      "ovaciones": 5628,
+      "vueltas": 1252,
+      "una": 3448,
+      "dos": 360,
+      "hombros": 72
+    },
+    {
+      "plaza": "Real Maestranza de Caballería de Sevilla",
+      "tipo": "Novillada picada",
+      "actuaciones": 10000,
+      "silencios": 9616,
+      "ovaciones": 5808,
+      "vueltas": 1345,
+      "una": 2929,
+      "dos": 302,
+      "hombros": 52
+    },
+    {
+      "plaza": "Real Maestranza de Caballería de Sevilla",
+      "tipo": "Rejones",
+      "actuaciones": 10000,
+      "silencios": 9200,
+      "ovaciones": 5551,
+      "vueltas": 1239,
+      "una": 3648,
+      "dos": 362,
+      "hombros": 77
+    },
+    {
+      "plaza": "Real Maestranza de Caballería de Sevilla",
+      "tipo": "Novillada sin picar",
+      "actuaciones": 10000,
+      "silencios": 9940,
+      "ovaciones": 6051,
+      "vueltas": 1410,
+      "una": 2356,
+      "dos": 243,
+      "hombros": 31
+    },
+    {
+      "plaza": "Bilbao",
+      "tipo": "Corrida",
+      "actuaciones": 10000,
+      "silencios": 9295,
+      "ovaciones": 5629,
+      "vueltas": 1251,
+      "una": 3462,
+      "dos": 363,
+      "hombros": 669
+    },
+    {
+      "plaza": "Bilbao",
+      "tipo": "Novillada picada",
+      "actuaciones": 10000,
+      "silencios": 9609,
+      "ovaciones": 5804,
+      "vueltas": 1346,
+      "una": 2939,
+      "dos": 302,
+      "hombros": 528
+    },
+    {
+      "plaza": "Bilbao",
+      "tipo": "Rejones",
+      "actuaciones": 10000,
+      "silencios": 9183,
+      "ovaciones": 5549,
+      "vueltas": 1230,
+      "una": 3669,
+      "dos": 369,
+      "hombros": 701
+    },
+    {
+      "plaza": "Bilbao",
+      "tipo": "Novillada sin picar",
+      "actuaciones": 10000,
+      "silencios": 9931,
+      "ovaciones": 6048,
+      "vueltas": 1409,
+      "una": 2367,
+      "dos": 245,
+      "hombros": 383
+    },
+    {
+      "plaza": "Ávila",
+      "tipo": "Corrida",
+      "actuaciones": 10000,
+      "silencios": 8333,
+      "ovaciones": 5084,
+      "vueltas": 1185,
+      "una": 4768,
+      "dos": 630,
+      "hombros": 1150
+    },
+    {
+      "plaza": "Ávila",
+      "tipo": "Novillada picada",
+      "actuaciones": 10000,
+      "silencios": 8835,
+      "ovaciones": 5351,
+      "vueltas": 1227,
+      "una": 4042,
+      "dos": 545,
+      "hombros": 911
+    },
+    {
+      "plaza": "Ávila",
+      "tipo": "Rejones",
+      "actuaciones": 10000,
+      "silencios": 8125,
+      "ovaciones": 5031,
+      "vueltas": 1076,
+      "una": 5102,
+      "dos": 666,
+      "hombros": 1292
+    },
+    {
+      "plaza": "Ávila",
+      "tipo": "Novillada sin picar",
+      "actuaciones": 10000,
+      "silencios": 9353,
+      "ovaciones": 5646,
+      "vueltas": 1279,
+      "una": 3266,
+      "dos": 456,
+      "hombros": 706
+    }
+  ]
+}

@@ -1306,7 +1306,7 @@ const reses = [2, 2, 2, 2];
 const stableKey = "taurino-manager-08";
 const previousKey = "taurino-manager-dev-010";
 const v0101Key = "taurino-manager-dev-0101";
-const key = "taurino-manager-dev-012";
+const key = "taurino-manager-dev-0121";
 let S = null,
   tab = "Despacho",
   draft = null,
@@ -1524,7 +1524,7 @@ function editor() {
           )
           .map(
             (p) =>
-              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)} · ${euro(fee(p, v, r, d.type))}</option>`,
+              `<option value="${p.id}" ${d.ids[i] === p.id ? "selected" : ""}>${esc(p.name)} · ${euro(engagementFee(p, v, r, d.type))}</option>`,
           )
           .join(
             "",
@@ -1636,7 +1636,7 @@ function professionals() {
     .join("")}</table></div></section>`;
 }
 function settings() {
-  return `<section><h2>Datos y partida</h2><p>Base histórica incorporada sin editar el Excel. Javier Herrero: cuatro actuaciones y alternativa/confirmación según informe documental. Coincidencias matador/novillero: se conserva el historial, se desactiva el registro de novillero como hipótesis operativa.</p><p class="warn">Convenio: solo se dispone de las cuatro cifras A/2 reses citadas en el informe. Para el resto se usa una referencia provisional, no garantía de cumplimiento. Alternativas y calendarios actualizados según la auditoría documental. Confirmación como estado; no se simula el protocolo ceremonial. Encaste y aforo incompletos.</p><div class="bar"><button onclick="save();notify('Guardado local solicitado. Exporta una copia para asegurar persistencia.')">Guardar</button><button onclick="exportGame()">Exportar JSON</button><button class="alt" onclick="$('imp').click()">Importar JSON</button><button class="alt" onclick="if(confirm('¿Iniciar nueva partida? Exporta antes la actual.')){S=null;localStorage.removeItem(key);render()}">Nueva carrera</button></div><h3>Historial</h3>${S.archive.map((a) => `<p>${a.year}: ${a.events.filter((e) => e.status === "Celebrado").length} festejos · cierre ${euro(a.cash)}</p>`).join("") || "Sin temporadas cerradas"}</section>`;
+  return `<section><h2>Datos y partida</h2><p>Base histórica incorporada sin editar el Excel. Javier Herrero: cuatro actuaciones y alternativa/confirmación según informe documental. Coincidencias matador/novillero: se conserva el historial, se desactiva el registro de novillero como hipótesis operativa.</p><p class="warn">Convenio: solo se dispone de las cuatro cifras A/2 reses citadas en el informe. Para el resto se usa una referencia provisional, no garantía de cumplimiento. Alternativas y calendarios actualizados según la auditoría documental. Confirmación como estado; no se simula el protocolo ceremonial. Encaste y aforo incompletos.</p><div class="bar"><button onclick="save();notify('Guardado local solicitado. Exporta una copia para asegurar persistencia.')">Guardar</button><button onclick="exportGame()">Exportar JSON</button><button class="alt" onclick="$('imp').click()">Importar JSON</button><button class="alt" onclick="if(confirm('¿Iniciar nueva partida? Exporta antes la actual.')){revision++;saving=false;S=null;localStorage.removeItem(key);render()}">Nueva carrera</button></div><h3>Historial</h3>${S.archive.map((a) => `<p>${a.year}: ${a.events.filter((e) => e.status === "Celebrado").length} festejos · cierre ${euro(a.cash)}</p>`).join("") || "Sin temporadas cerradas"}</section>`;
 }
 let circuitFilter = "Todos",
   rankFilter = "Corrida",
@@ -1806,22 +1806,33 @@ const feeder = {
   "Novillada picada": "Novillada sin picar",
 };
 function peopleNow() {
-  const prior = (DB.legacyProfessionals || []).filter(p =>
-    S?.promotions?.[p.id] || S?.stats?.[p.id] ||
-    S?.events?.some(e => e.contract?.ids.includes(p.id) || S.plans?.[e.id]?.ids.includes(p.id))
+  const prior = (DB.legacyProfessionals || []).filter(
+    (p) =>
+      S?.promotions?.[p.id] ||
+      S?.stats?.[p.id] ||
+      S?.events?.some(
+        (e) =>
+          e.contract?.ids.includes(p.id) || S.plans?.[e.id]?.ids.includes(p.id),
+      ),
   );
   return DB.p.concat(prior).map((p) => professional(p.id));
 }
 function promotionName(type) {
   return type === "Corrida" ? "Alternativa" : "Debut con picadores";
 }
-function pendingPromotion(id, date, except, ownOnly=false) {
-  return (!ownOnly && S.rivals.some(e=>e.candidate===id && e.status==="Firmado" && e.date<=date)) || S.events.some(
-    (e) =>
-      e.id !== except &&
-      e.date <= date &&
-      e.status === "Firmado" &&
-      e.contract?.candidate === id,
+function pendingPromotion(id, date, except, ownOnly = false) {
+  return (
+    (!ownOnly &&
+      S.rivals.some(
+        (e) => e.candidate === id && e.status === "Firmado" && e.date <= date,
+      )) ||
+    S.events.some(
+      (e) =>
+        e.id !== except &&
+        e.date <= date &&
+        e.status === "Firmado" &&
+        e.contract?.candidate === id,
+    )
   );
 }
 function promotionConflict(id, e) {
@@ -1885,10 +1896,15 @@ function promotionInfo(q, e) {
   );
 }
 function freezeCategory(p) {
-  const st=S.stats[p.id];
+  const st = S.stats[p.id];
   if (!st) return;
-  (st.previousCategories??={})[p.cat]={
-    group:feeGroup(p),closeFee:fee(p,{cat:1},2,p.cat)
+  (st.previousCategories ??= {})[p.cat] = {
+    acts: st.acts,
+    points: st.points,
+    weight: st.weight,
+    ears: st.ears,
+    group: feeGroup(p),
+    closeFee: fee(p, { cat: 1 }, 2, p.cat),
   };
 }
 function promote(e) {
@@ -1897,11 +1913,22 @@ function promote(e) {
   const id = q.candidate,
     p = professional(id);
   const steps = ((S.promotions ??= {})[id] ??= []);
+  const entryGroup = entrant(p, q.type).entryGroup;
   freezeCategory(p);
-  S.mult[id]=1;
-  (S.development??={})[id]=0;
-  if(S.stats[id])Object.assign(S.stats[id],{points:0,weight:0,form:0});
+  S.mult[id] = 1;
+  (S.development ??= {})[id] = 0;
+  const previousCategories = S.stats[id]?.previousCategories;
+  S.stats[id] = {
+    acts: 0,
+    ears: 0,
+    tails: 0,
+    doors: 0,
+    categoryActs: 0,
+    previousCategories,
+  };
+  delete (S.opportunity ??= {})[id];
   steps.push({
+    entryGroup,
     event: e.id,
     vid: e.vid,
     date: e.date,
@@ -2263,11 +2290,13 @@ function makeEvent(v, date, type, cycle) {
     status: "Pendiente",
   };
 }
-function fresh(mode, date, venues, cash, seed=2027) {
+function fresh(mode, date, venues, cash, seed = 2027) {
   let year = Number(date.slice(0, 4));
   S = {
     version: 8,
-    engine12:true,rng:seed>>>0,
+    engine12: true,
+    seed: seed >>> 0,
+    rng: seed >>> 0,
     promotions: {},
     plans: {},
     journal: [],
@@ -2302,14 +2331,17 @@ function fresh(mode, date, venues, cash, seed=2027) {
   tab = "Despacho";
   render();
 }
-function nextYear(additions = [], exits=[]) {
-  const remain=S.venues.filter(id=>!exits.includes(id));
-  const enter=[...new Set(additions.filter(id=>Object.hasOwn(V,id)&&!S.venues.includes(id)))];
-  if(!remain.length&&!enter.length)return notify("Selecciona al menos una plaza para continuar.");
+function nextYear(additions = [], exits = []) {
+  const remain = S.venues.filter((id) => !exits.includes(id));
+  const enter = [
+    ...new Set(
+      additions.filter((id) => Object.hasOwn(V, id) && !S.venues.includes(id)),
+    ),
+  ];
+  if (!remain.length && !enter.length)
+    return notify("Selecciona al menos una plaza para continuar.");
   if (S.events.some((e) => e.status === "Firmado"))
     return notify("Liquida los contratos pendientes.");
-  if (S.mode === "career" && S.year >= S.startYear + 4)
-    return notify("Carrera de cinco temporadas completada.");
   if (
     !confirm(
       "Cerrar temporada y archivar festejos; los pendientes no se celebrarán.",
@@ -2322,7 +2354,7 @@ function nextYear(additions = [], exits=[]) {
   closeMarket();
   S.archive.push({
     year: S.year,
-    inventory11:!!S.inventory11,
+    inventory11: !!S.inventory11,
     journal: S.journal || [],
     rivalQueue: S.rivalQueue,
     events: S.events,
@@ -2336,28 +2368,35 @@ function nextYear(additions = [], exits=[]) {
   S.journal = [];
   boardKey = "";
   cycleFilter = "";
-  const destination=remain[0]||enter[0];
-  const old=S.archive.at(-1);
-  old.releases=[];
-  for(const id of enter){
-    const past=S.archive.find(s=>s.accounts[id])?.accounts[id];
-    const initial=past?.initial??(S.mode==="career"||exits.length?0:budget(V[id],10000000));
-    const cash=past?0:initial;
-    S.accounts[id]={initial,cash,joined:past?(past.joined??S.startYear):S.year+1};
-    S.initial+=cash; S.cash+=cash;
+  const destination = remain[0] || enter[0];
+  const old = S.archive.at(-1);
+  old.releases = [];
+  for (const id of enter) {
+    const past = S.archive.find((s) => s.accounts[id])?.accounts[id];
+    const initial =
+      past?.initial ??
+      (S.mode === "career" || exits.length ? 0 : budget(V[id], 10000000));
+    const cash = past ? 0 : initial;
+    S.accounts[id] = {
+      initial,
+      cash,
+      joined: past ? (past.joined ?? S.startYear) : S.year + 1,
+    };
+    S.initial += cash;
+    S.cash += cash;
   }
-  for(const id of S.venues.filter(v=>!remain.includes(v))){
-    old.releases.push({id,destination});
-    S.accounts[destination].cash+=S.accounts[id].cash;
+  for (const id of S.venues.filter((v) => !remain.includes(v))) {
+    old.releases.push({ id, destination });
+    S.accounts[destination].cash += S.accounts[id].cash;
     delete S.accounts[id];
   }
-  S.venues=remain.concat(enter);
-  scope=destination;
+  S.venues = remain.concat(enter);
+  scope = destination;
   S.news = "";
   tab = "Despacho";
   draft = null;
   S.year++;
-  S.inventory11=false;
+  S.inventory11 = false;
   S.date = day(S.year, 1, 1);
   S.stats = {};
   S.herdStats = {};
@@ -2366,7 +2405,9 @@ function nextYear(additions = [], exits=[]) {
   save();
   render();
 }
-function trophyOdds(p,v,g){return outcome(p,v,g)}
+function trophyOdds(p, v, g) {
+  return outcome(p, v, g);
+}
 function shoulders(v, ears) {
   return (
     ears >= (v.name === "Real Maestranza de Caballería de Sevilla" ? 3 : 2)
@@ -2408,6 +2449,12 @@ function scoreEvent(q, v) {
   }
   for (const { id, ear, tail } of lines) {
     const st = (S.stats[id] ??= { acts: 0, ears: 0, tails: 0, doors: 0 });
+    st.qualifying ??= st.categoryActs ?? st.acts;
+    if (q.type === professional(id).cat) {
+      st.qualifying++;
+      if (q.type === "Rejones" && q.complete !== false)
+        st.completeActs = (st.completeActs ?? st.qualifying - 1) + 1;
+    }
     st.acts++;
     if (professional(id).virtual) st.categoryActs = (st.categoryActs || 0) + 1;
     st.byCat ??= [0, 0, 0, 0];
@@ -2415,15 +2462,26 @@ function scoreEvent(q, v) {
     st.ears += ear;
     st.tails += tail;
     st.doors += Number(shoulders(v, ear));
-    markResult(st,id,v,q,lines.find(l=>l.id===id));
+    markResult(
+      st,
+      id,
+      v,
+      q,
+      lines.find((l) => l.id === id),
+    );
   }
   return lines;
 }
 function settleRivals(date) {
   for (let e of S.rivals) {
     if (e.date > date || e.status === "Celebrado") continue;
+    if (e.candidate && !e.promotionRecorded) {
+      promote({ ...e, contract: e }, true);
+      e.promotionRecorded = true;
+    }
     let q = {
-      sequence:e.sequence,
+      type: e.type,
+      sequence: e.sequence,
       gid: e.gid,
       lots: e.lots,
       feeLines: e.ids.map((id) => ({ id, res: 2 })),
@@ -2808,15 +2866,101 @@ function auditSave(x) {
 }
 
 // src/storage.js
-function save() {
-  try {
-    localStorage.setItem(key, JSON.stringify(S));
-  } catch (e) {
-    notify(
-      "No se pudo guardar localmente. Exporta la partida JSON antes de salir.",
-    );
+// The small local pointer changes only after the transaction commits.
+// Keep closed seasons out of the hot path for autosaves.
+let storedArchive = null,
+  pendingSave = Promise.resolve(),
+  saving = false,
+  revision = 0;
+function databaseRecord(id, value) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(key, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("careers");
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(Error("Base de datos ocupada"));
+    request.onsuccess = () => {
+      const db = request.result,
+        write = value !== undefined;
+      const tx = db.transaction("careers", write ? "readwrite" : "readonly");
+      const store = tx.objectStore("careers");
+      const op = write ? store.put(value, id) : store.get(id);
+      tx.oncomplete = () => {
+        db.close();
+        resolve(op.result);
+      };
+      tx.onabort = () => {
+        db.close();
+        reject(tx.error);
+      };
+    };
+  });
+}
+function storageFailure() {
+  if (!document.getElementById("backupWarning")) {
+    const banner = document.createElement("section");
+    banner.id = "backupWarning";
+    banner.innerHTML =
+      '<strong>Error de guardado. Conserva una copia antes de salir.</strong> <button onclick="exportGame()">Exportar copia JSON</button>';
+    document.body.prepend(banner);
   }
 }
+function localCommit(text) {
+  localStorage.setItem(key, text);
+  document.getElementById("backupWarning")?.remove();
+}
+function save() {
+  const ticket = ++revision,
+    game = S;
+  const data = JSON.stringify({ ...game, archive: [] });
+  const last = game.archive.at(-1);
+  const cached = last && storedArchive?.last === last;
+  try {
+    if (cached) {
+      localCommit(JSON.stringify({ archiveSlot: storedArchive.slot, data }));
+      saving = false;
+      return Promise.resolve(true);
+    }
+    if (game.archive.length < 4) {
+      localCommit(last ? JSON.stringify(game) : data);
+      storedArchive = null;
+      saving = false;
+      return Promise.resolve(true);
+    }
+  } catch {} // A previous version may already occupy all local space.
+  saving = true;
+  pendingSave = pendingSave.then(async () => {
+    if (ticket !== revision) return false;
+    try {
+      const prior = localStorage.getItem(key);
+      const slot = prior?.startsWith('{"archiveSlot":1') ? 2 : 1;
+      const archive = JSON.stringify(game.archive);
+      await databaseRecord(slot, archive);
+      if (ticket !== revision) return false;
+      try {
+        localCommit(JSON.stringify({ archiveSlot: slot, data }));
+        storedArchive = { last, slot };
+      } catch {
+        await databaseRecord("active" + slot, data);
+        if (ticket !== revision) return false;
+        localCommit(JSON.stringify({ archiveSlot: slot }));
+        storedArchive = null;
+      }
+      return true;
+    } catch {
+      if (ticket === revision) storageFailure();
+      return false;
+    } finally {
+      if (ticket === revision) saving = false;
+    }
+  });
+  return pendingSave;
+}
+window.addEventListener("beforeunload", (e) => {
+  if (saving || document.getElementById("backupWarning")) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
 function exportGame() {
   let a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -3218,7 +3362,7 @@ function quote(d, e) {
     feeLines = order(ids).map((id) => ({
       id,
       res: alloc[d.ids.indexOf(id)] || 0,
-      fee:P[id].cat==="Leyenda"?legendCost(id,d,e):fee(professional(id),v,alloc[d.ids.indexOf(id)]||0,d.type)
+      fee:P[id].cat==="Leyenda"?legendCost(id,d,e):engagementFee(professional(id),v,alloc[d.ids.indexOf(id)]||0,d.type)
     }));
   let cost =
       feeLines.reduce((a, l) => a + l.fee, 0) +
@@ -4170,7 +4314,7 @@ function rivalBook(e, state) {
     if(p.cat!==e.type||set.has(p.id)||changing.has(p.id)||!active(p)||pendingPromotion(p.id,e.date,null,true))continue;
     const dates=state.loads[p.id]||[],prior=dates.filter(d=>d<=e.date).length;
     const r=ratings(p);
-    const annual=Math.max(3,(p.acts||5)*(1+(S.development?.[p.id]||0)/100)+r.prestige*.025);
+    const annual=expectedActs(p);
     const saturated=dates.length>=Math.ceil(annual*1.25)||prior>Math.ceil(annual*fraction+1);
     const deficit=(annual*fraction-prior)/Math.sqrt(annual);
     const repeat=state.venueLoads[e.vid+"|"+p.id]||0;
@@ -4468,8 +4612,9 @@ function play(id) {
     hi = f?.high ?? Math.min(v.cap, Math.ceil(q.attendance * 1.14)),
     x = (draw() + draw()) / 2,
     attendance = clamp(Math.round(lo + (hi - lo) * x), 0, v.cap),
-    income = attendance * q.price,
-    lines = scoreEvent(q, v);
+    income = attendance * q.price;
+  promote(e);
+  const lines = scoreEvent(q, v);
   recordHerd(q, lines);
   let profit = income - q.cost;
   S.cash += profit;
@@ -4490,8 +4635,7 @@ function play(id) {
         !S.confirmed?.[id],
     );
   }
-  promote(e);
-  if (q.candidate) S.stats[q.candidate].categoryActs = 1;
+
   confirmMadrid(e, q.ids);
   S.date = e.date;
   ensurePlan();
@@ -4600,23 +4744,52 @@ const MIN26 = {
   festRejPic: { 1: [6592, 4914, 4360, 3948], 2: [9817, 7227, 6398, 5696] },
   festRejSin: { 1: [5323, 3728, 3135, 2556], 2: [7712, 5386, 4539, 3745] },
 };
-function feeGroup(p) {
-  if (p.virtual) {
-    const step = S.promotions[p.id].at(-1);
-    const previous =
-      step.date.slice(0, 4) < String(S.year)
-        ? S.archive.at(-1)?.stats?.[p.id]?.categoryActs || 0
-        : 0;
-    const n = Math.max(previous, (S.stats[p.id]?.categoryActs || 0));
-    return n >= 37 ? "A" : n >= 13 ? "B" : "C";
+// VII Convenio, arts. 6–8. Only completed appearances count.
+// The tariff for a prospective engagement includes that appearance itself.
+function feeGroup(p, next = false) {
+  if (p.cat === "Novillada sin picar") return "—";
+  if (p.entryGroup) return p.entryGroup;
+  const step = p.virtual && S.promotions[p.id].at(-1);
+  const entry = step && step.date.startsWith(String(S.year));
+  const previous = S?.archive?.at(-1)?.stats?.[p.id];
+  const current = S?.stats?.[p.id];
+  function classify(st, extra = 0) {
+    const n =
+      (st?.qualifying ?? (p.virtual ? st?.categoryActs : st?.acts) ?? 0) +
+      extra;
+    const complete =
+      p.cat === "Rejones" ? (st?.completeActs ?? n - extra) + extra : n;
+    return n >= 37 && complete >= 30
+      ? "A"
+      : n >= 13 && complete >= 10
+        ? "B"
+        : "C";
   }
-  let prev =
-      S?.year === S?.startYear
-        ? p.acts || 0
-        : (S?.archive?.at(-1)?.stats?.[p.id]?.acts ?? 0),
-    current = S?.stats?.[p.id]?.acts || 0,
-    n = Math.max(prev, current);
-  return n >= 37 ? "A" : n >= 13 ? "B" : "C";
+  const prior = entry
+    ? step.entryGroup || "C"
+    : S?.year === S?.startYear
+      ? classify({ acts: p.acts })
+      : classify(previous);
+  return [prior, classify(current, Number(next))].sort()[0];
+}
+function entrant(p, type) {
+  return {
+    ...p,
+    cat: type,
+    virtual: true,
+    entryGroup:
+      type === "Corrida" && ["A", "B"].includes(feeGroup(p)) ? "B" : "C",
+  };
+}
+function engagementFee(p, v, r, type) {
+  if (feeder[type] === p.cat) return minFee(entrant(p, type), v, r, type);
+  const price = fee(p, v, r, type);
+  return p.cat === type
+    ? Math.max(
+        price,
+        minFee({ ...p, entryGroup: feeGroup(p, true) }, v, r, type),
+      )
+    : price;
 }
 function minimumDetail(p, v, r, type) {
   let cat = Math.max(0, Math.min(3, (v.cat || 3) - 1)),
@@ -5013,7 +5186,6 @@ function closingReport() {
     .filter((v) => !S.venues.includes(v.id))
     .sort((a, b) => a.name.localeCompare(b.name, "es"));
   const locked = S.events.some((e) => e.status === "Firmado");
-  const end = S.mode === "career" && S.year >= S.startYear + 4;
   dialog.innerHTML = `<h2>Cierre de ${S.year}</h2><table><tr><th>Plaza</th><th>Celebrados</th><th>Taquilla</th><th>Coste</th><th>Resultado</th><th>Caja</th></tr>
   ${S.venues
     .map((id) => {
@@ -5035,8 +5207,6 @@ function closingReport() {
   ${
     locked
       ? "Celebra los contratos pendientes antes de cerrar."
-      : end
-        ? "Carrera completada."
         : `<label>Ampliar cartera en ${S.year + 1} · financia las altas con transferencias
   <select id="expansion" multiple size="5">${venues.map((v) => `<option value="${v.id}">${esc(v.name)}</option>`).join("")}</select></label>
   <label>Abandonar plazas · el saldo pasa a la primera plaza conservada o nueva
@@ -5218,7 +5388,7 @@ function outcome(p, v, g) {
         : v.cat === 1
           ? 0.75
           : v.cat === 2
-            ? 0.9
+            ? 0.855
             : 1;
   const local = 50 + clamp((S?.territory?.[v.id]?.[p.id] || 0) * 4, -35, 35);
   const value = mix(
@@ -5232,7 +5402,7 @@ function outcome(p, v, g) {
     model.result,
   );
   const chance = clamp(
-    (0.045 + 0.006 * value) *
+    (0.034 + 0.0054 * value) *
       strict *
       ({ "Novillada picada": 0.88, "Novillada sin picar": 0.76, Rejones: 1.08 }[
         p.cat
@@ -5242,7 +5412,7 @@ function outcome(p, v, g) {
   );
   return {
     chance,
-    double: chance * (strict < 0.5 ? 0.045 : v.cat === 1 ? 0.115 : 0.18),
+    double: chance * (strict < 0.5 ? 0.032 : v.cat === 1 ? 0.09 : 0.12),
   };
 }
 function markResult(st, id, v, q, line) {
@@ -5259,9 +5429,13 @@ function markResult(st, id, v, q, line) {
   const strength =
     q.feeLines.reduce((a, l) => a + ratings(professional(l.id)).level, 0) /
     q.feeLines.length;
+  // Expected reward for this actual pairing, including doubles, vueltas and shoulders.
+  const { chance, double } = outcome(p, v, g);
   const target =
-    (0.18 + 0.003 * r.ability) *
-    (v.cat === 1 ? 0.68 : v.cat === 2 ? 0.85 : 1) *
+    (chance +
+      double +
+      0.02 * (1 - chance) +
+      0.125 * (chance * chance + 2 * double * (1 - chance))) *
     line.per.length;
   const diff = ((quality - target) / Math.max(1, line.per.length)) * 2;
   st.form = clamp(0.75 * (st.form || 0) + 0.25 * diff, -2, 2);
@@ -5286,14 +5460,42 @@ function adjustment(st, expected) {
     ),
   };
 }
+function expectedActs(p) {
+  const history = p.acts || 5,
+    prior = S.opportunity?.[p.id];
+  const anchor = prior?.volume ?? history;
+  return Math.max(
+    3,
+    anchor * (1 + clamp(S.development?.[p.id] || 0, -25, 25) / 150) +
+      ratings(p).prestige * 0.025,
+  );
+}
+function reviseOpportunity(p, st) {
+  const prior = S.opportunity?.[p.id],
+    history = p.acts || 5;
+  const weight = Math.min(0.75, 0.35 + 0.1 * (S.year - S.startYear));
+  const activity = st.acts || 0,
+    merit = clamp((st.points || 0) / ((st.weight || 0) + 10), -0.5, 0.5);
+  const recent =
+    0.6 * activity +
+    0.4 * (prior?.volume ?? history) +
+    Math.min(3, Math.sqrt(activity) * 0.32);
+  const volume =
+    (1 - weight) * history +
+    weight * recent +
+    merit * Math.sqrt(1 + activity) * 3;
+  return { volume: clamp(volume, 2, Math.max(20, 1.3 * history)) };
+}
 function closeMarket() {
+  S.opportunity ??= {};
   const development = (S.development ??= {});
   for (const [id, st] of Object.entries(S.stats)) {
     const p = professional(id),
       r = ratings(p),
       step = S.promotions?.[id]?.at(-1);
     const start = S.mult[id] || 1;
-    const { delta, rate } = adjustment(st, p.acts || 6);
+    const { delta, rate } = adjustment(st, expectedActs(p));
+    S.opportunity[id] = reviseOpportunity(p, st);
     st.group = feeGroup(p);
     st.openFee = fee(p, { cat: 1 }, 2, p.cat);
     if (!step?.date.startsWith(String(S.year)) && p.cat !== "Leyenda") {
@@ -5316,7 +5518,7 @@ function rivalTrio(pool, v, e, lots, state) {
         r = ratings(p),
         fit = cattleRating(g, p).adaptation;
       const local = S.territory?.[v.id]?.[p.id] || 0;
-      const cost = fee(p, v, 2, e.type);
+      const cost = engagementFee(p, v, 2, e.type);
       const talent =
         profile === "Torista"
           ? fit * 0.5 + r.ability * 0.5
@@ -5334,7 +5536,7 @@ function rivalTrio(pool, v, e, lots, state) {
   const options = [...new Set([...shortlist.slice(0, 8), ...low.slice(0, 3)])];
   let best = -Infinity,
     ids;
-  const cycle = /San|Feria|Abril/.test(e.cycle) ? 1.05 : 1;
+
   for (let i = 0; i < options.length; i++)
     for (let j = i + 1; j < options.length; j++)
       for (let k = j + 1; k < options.length; k++) {
@@ -5345,12 +5547,7 @@ function rivalTrio(pool, v, e, lots, state) {
         if (cost > budget) continue;
         const pull = (a.pull + b.pull + c.pull) / 3,
           star = Math.max(a.pull, b.pull, c.pull);
-        const revenue =
-          v.cap *
-          cycle *
-          (0.55 + pull * 0.004) *
-          (22 + star * 0.65 + pull * 0.33) *
-          (e.type.startsWith("Novillada") ? 0.7 : 1);
+        const revenue = rivalGross(v, e, pull, star);
         if (revenue < cost) continue;
         const key = [a.id, b.id, c.id].sort().join("|");
         const score =
@@ -5370,6 +5567,65 @@ function budgetForShow(v) {
   return v.cap * (v.cat === 1 ? 105 : v.cat === 2 ? 85 : 63);
 }
 
+function rivalGross(v, e, pull, star) {
+  const cycle = /San|Feria|Abril/.test(e.cycle) ? 1.05 : 1;
+  return (
+    v.cap *
+    cycle *
+    (0.55 + pull * 0.004) *
+    (22 + star * 0.65 + pull * 0.33) *
+    (e.type.startsWith("Novillada") ? 0.7 : 1)
+  );
+}
+function promotionPlan(slot, p) {
+  const v = V[slot.vid],
+    ids = [...slot.ids.slice(0, 2), p.id];
+  if (
+    new Set(ids).size !== 3 ||
+    p.cat !== feeder[slot.type] ||
+    ids.slice(0, 2).some((id) => professional(id).cat !== slot.type)
+  )
+    return;
+  const people = ids.map((id) => professional(id));
+  const cost =
+    people.reduce((a, x) => a + engagementFee(x, v, 2, slot.type), 0) +
+    slot.lots.reduce((a, l) => a + lot(G[l.gid], v, l.res, slot.type), 0);
+  const pull = people.map((x) => ratings(x).drawPower);
+  const gross = rivalGross(
+    v,
+    slot,
+    pull.reduce((a, b) => a + b) / 3,
+    Math.max(...pull),
+  );
+  if (cost <= budgetForShow(v) && cost <= gross)
+    return { cost, gross: Math.floor(gross) };
+}
+function opportunityWindow(e, month) {
+  const recent = S.archive
+    .slice(-3)
+    .some((s) =>
+      s.rivals.some((x) => x.vid === e.vid && x.candidate && x.type === e.type),
+    );
+  const size = S.rivalQueue.filter(
+    (x) => x.vid === e.vid && x.cycle === e.cycle,
+  ).length;
+  const left = S.rivalQueue.filter(
+    (x) => x.status === "Programado" && x.type === e.type && x.date >= e.date,
+  ).length;
+  const fit =
+    (4 - V[e.vid].cat) * 0.025 +
+    Math.min(4, size) * 0.012 +
+    (/Feria|San/.test(e.cycle) ? 0.03 : 0);
+  const chance =
+    left < 10
+      ? 1
+      : (0.055 + fit + (month >= 9 ? 0.18 : 0)) * (recent ? 0.12 : 1);
+  return (
+    hash([S.seed || 2027, e.date, e.vid, e.type].join("|")) / 4294967296 <
+    chance
+  );
+}
+
 // src/v011.js
 /* Taurino Manager v0.12: incremental extensions. Historical DB remains read-only. */
 const v011OldFee = fee;
@@ -5384,7 +5640,6 @@ const v011OldAllocation = allocation;
 const v011OldResCount = resCount;
 const v011OldResponse = response;
 const v011OldRivalBook = rivalBook;
-const v011OldSettleRivals = settleRivals;
 const v011OldPeopleNow = peopleNow;
 const v011OldMigrate = migrate;
 
@@ -5681,8 +5936,9 @@ rivalBook=function(e,state){
   const err=v011OldRivalBook(e,state);
   if(err||!feeder[e.type]||e.date.slice(5,7)<"05"||v011PromotionCount(e.type)>=v011PromotionQuota(e.type))return err;
   const month=Number(e.date.slice(5,7));
-  if(v011PromotionCount(e.type)>=Math.ceil(v011PromotionQuota(e.type)*Math.min(1,(month-4)/5)) ||
+  if(v011PromotionCount(e.type)>=Math.ceil(v011PromotionQuota(e.type)*Math.min(1,(month-4)/4)) ||
   S.rivals.some(x=>x.candidate && x.vid===e.vid && x.type===e.type && x.cycle===e.cycle))return err;
+  if(!opportunityWindow(e,month))return err;
   const slot=S.rivals.find(x=>x.id===e.id);
   if(!slot||slot.ids.length!==3)return err;
   const merit=p=> (p.acts||0)*.3+(S.stats[p.id]?.acts||0)+2*(S.stats[p.id]?.ears||0)+8*(S.mult[p.id]||1);
@@ -5691,7 +5947,10 @@ rivalBook=function(e,state){
     &&!promotionConflict(p.id,e)
     &&!S.rivals.some(x=>x.candidate===p.id))
     .sort((a,b)=>merit(b)-merit(a)|| (b.ears||0)-(a.ears||0)||(a.rank||9999)-(b.rank||9999)||a.id.localeCompare(b.id));
-  const candidate=pool[0];if(!candidate)return err;
+  const candidate=pool.find(p=>promotionPlan(slot,p));if(!candidate)return err;
+  slot.promotionBudget=promotionPlan(slot,candidate);
+  const oldTrio=[...slot.ids].sort().join("|");
+  state.trios.set(oldTrio,Math.max(0,(state.trios.get(oldTrio)||0)-1));
   const old=slot.ids[2],dayLoads=state.loads[old]||[];
   const idx=dayLoads.indexOf(e.date);if(idx>=0)dayLoads.splice(idx,1);
   state.booked.get(e.date).delete(old);
@@ -5701,22 +5960,11 @@ rivalBook=function(e,state){
   state.venueLoads[oldKey]=Math.max(0,(state.venueLoads[oldKey]||0)-1);
   state.venueLoads[newKey]=(state.venueLoads[newKey]||0)+1;
   slot.ids[2]=candidate.id;slot.format=0;slot.candidate=candidate.id;
+  const newTrio=[...slot.ids].sort().join("|");
+  state.trios.set(newTrio,(state.trios.get(newTrio)||0)+1);
   slot.sequence=billingSequence(slot.ids,{type:e.type,format:0,promotion:true});
   return err;
 };
-settleRivals=function(date){
-  v011OldSettleRivals(date);
-  for(const e of S.rivals.filter(e=>e.candidate&&e.status==="Celebrado"&&!e.promotionRecorded)){
-    const p=professional(e.candidate);
-    freezeCategory(p);
-    ((S.promotions??={})[e.candidate]??=[]).push({event:e.id,vid:e.vid,date:e.date,from:p.cat,to:e.type,rank:Math.max(1,Math.round((p.rank||50)*1.3+12))});
-    S.mult[e.candidate]=1;
-    (S.development??={})[e.candidate]=0;
-    Object.assign(S.stats[e.candidate],{categoryActs:1,points:0,weight:0,form:0});
-    e.promotionRecorded=true;
-  }
-};
-
 countText=function(id,e){
   const cycle=e?.cycle||cycleFilter,vid=e?.vid||scope;
   const fair=S.events.filter(x=>x.vid===vid&&x.cycle===cycle&&x.status==="Firmado"&&x.contract?.ids.includes(id)).length;
@@ -5813,11 +6061,11 @@ editor=function(){
 // New reports belong only to the new game schema. Old saves are not mutated.
 
 const v011OwnedPromote = promote;
-promote = function(event) {
+promote = function(event,rival=false) {
   const id = event?.contract?.candidate;
-  const previous = new Set(Object.keys(S.promotions || {}));
+  const known = S.promotions?.[id];
   v011OwnedPromote(event);
-  if (id && !previous.has(id) && S.promotions?.[id]) {
+  if (!rival && id && !known && S.promotions?.[id]) {
     const own = S.promotions[id];
     delete S.promotions[id];
     S.promotions = { [id]: own, ...S.promotions };
@@ -6176,24 +6424,35 @@ function connectCards(root) {
 }
 
 // src/boot.js
-try {
-  // La partida estable queda como copia original de solo lectura.
-  const saved =
-    localStorage.getItem(key) ??
-    localStorage.getItem("taurino-manager-dev-011") ??
-    localStorage.getItem(v0101Key) ??
-    localStorage.getItem(previousKey) ??
-    localStorage.getItem(stableKey);
-  if (saved) {
-    const x = migrate(JSON.parse(saved));
-    if (!validSave(x)) throw Error("Partida incompatible");
-    S = x;
-    scope = S.venues[0];
+const ready = (async () => {
+  try {
+    // La partida estable queda como copia original de solo lectura.
+    const saved =
+      localStorage.getItem(key) ??
+      localStorage.getItem("taurino-manager-dev-012") ??
+      localStorage.getItem("taurino-manager-dev-011") ??
+      localStorage.getItem(v0101Key) ??
+      localStorage.getItem(previousKey) ??
+      localStorage.getItem(stableKey);
+    if (saved) {
+      let raw = JSON.parse(saved);
+      const slot = raw.archiveSlot;
+      if (slot) {
+        $("root").textContent = "Recuperando temporadas…";
+        raw = JSON.parse(raw.data || (await databaseRecord("active" + slot)));
+        raw.archive = JSON.parse(await databaseRecord(slot));
+      }
+      const x = migrate(raw);
+      if (!validSave(x)) throw Error("Partida incompatible");
+      S = x;
+      if (slot) storedArchive = { last: x.archive.at(-1), slot };
+      scope = S.venues[0];
+    }
+  } catch (error) {
+    notify(
+      "No se pudo recuperar la partida local. Se conservará hasta guardar otra.",
+    );
   }
-} catch (error) {
-  notify(
-    "No se pudo recuperar la partida local. Se conservará hasta guardar otra.",
-  );
-}
-render();
+  render();
+})();
 </script></html>

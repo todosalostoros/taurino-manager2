@@ -7,11 +7,11 @@ from playwright.sync_api import sync_playwright
 HTML = Path(__file__).resolve().parents[1] / 'index.html'
 
 
-def run(n=10000):
+def run(n=10000, html=HTML):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
         p = browser.new_page()
-        p.route('http://localhost/',lambda r:r.fulfill(path=HTML))
+        p.route('http://localhost/',lambda r:r.fulfill(path=html))
         p.goto('http://localhost/')
         rows=p.evaluate("""n=>{
           const rows=[];
@@ -43,4 +43,5 @@ def run(n=10000):
 
 
 if __name__ == '__main__':
-    print(json.dumps(run(),ensure_ascii=False,indent=2))
+    import sys
+    print(json.dumps(run(html=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else HTML),ensure_ascii=False,indent=2))

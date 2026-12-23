@@ -1,4 +1,8 @@
 # Historial
+## v0.12 — calibración final
+- Carrera sin cierre obligatorio al quinto año. Archivo en IndexedDB, respaldo JSON y recuperación separada de guardados anteriores.
+- Distribución de promociones, comprobación económica tras la sustitución, grupos y méritos por categoría.
+- Ajustes estadísticos y de oportunidades. [Resultados y método](docs/CALIBRACION.md).
 ## v0.12 — candidata para develop
 - Carrera con semilla, circuito por expectativas y viabilidad, evolución anual y memoria local.
 - Fichas, escalafones por temporada, búsqueda en carteles, ofertas individuales y salida de plazas.

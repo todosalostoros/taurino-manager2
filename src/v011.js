@@ -11,7 +11,6 @@ const v011OldAllocation = allocation;
 const v011OldResCount = resCount;
 const v011OldResponse = response;
 const v011OldRivalBook = rivalBook;
-const v011OldSettleRivals = settleRivals;
 const v011OldPeopleNow = peopleNow;
 const v011OldMigrate = migrate;
 
@@ -308,8 +307,9 @@ rivalBook=function(e,state){
   const err=v011OldRivalBook(e,state);
   if(err||!feeder[e.type]||e.date.slice(5,7)<"05"||v011PromotionCount(e.type)>=v011PromotionQuota(e.type))return err;
   const month=Number(e.date.slice(5,7));
-  if(v011PromotionCount(e.type)>=Math.ceil(v011PromotionQuota(e.type)*Math.min(1,(month-4)/5)) ||
+  if(v011PromotionCount(e.type)>=Math.ceil(v011PromotionQuota(e.type)*Math.min(1,(month-4)/4)) ||
   S.rivals.some(x=>x.candidate && x.vid===e.vid && x.type===e.type && x.cycle===e.cycle))return err;
+  if(!opportunityWindow(e,month))return err;
   const slot=S.rivals.find(x=>x.id===e.id);
   if(!slot||slot.ids.length!==3)return err;
   const merit=p=> (p.acts||0)*.3+(S.stats[p.id]?.acts||0)+2*(S.stats[p.id]?.ears||0)+8*(S.mult[p.id]||1);
@@ -318,7 +318,10 @@ rivalBook=function(e,state){
     &&!promotionConflict(p.id,e)
     &&!S.rivals.some(x=>x.candidate===p.id))
     .sort((a,b)=>merit(b)-merit(a)|| (b.ears||0)-(a.ears||0)||(a.rank||9999)-(b.rank||9999)||a.id.localeCompare(b.id));
-  const candidate=pool[0];if(!candidate)return err;
+  const candidate=pool.find(p=>promotionPlan(slot,p));if(!candidate)return err;
+  slot.promotionBudget=promotionPlan(slot,candidate);
+  const oldTrio=[...slot.ids].sort().join("|");
+  state.trios.set(oldTrio,Math.max(0,(state.trios.get(oldTrio)||0)-1));
   const old=slot.ids[2],dayLoads=state.loads[old]||[];
   const idx=dayLoads.indexOf(e.date);if(idx>=0)dayLoads.splice(idx,1);
   state.booked.get(e.date).delete(old);
@@ -328,22 +331,11 @@ rivalBook=function(e,state){
   state.venueLoads[oldKey]=Math.max(0,(state.venueLoads[oldKey]||0)-1);
   state.venueLoads[newKey]=(state.venueLoads[newKey]||0)+1;
   slot.ids[2]=candidate.id;slot.format=0;slot.candidate=candidate.id;
+  const newTrio=[...slot.ids].sort().join("|");
+  state.trios.set(newTrio,(state.trios.get(newTrio)||0)+1);
   slot.sequence=billingSequence(slot.ids,{type:e.type,format:0,promotion:true});
   return err;
 };
-settleRivals=function(date){
-  v011OldSettleRivals(date);
-  for(const e of S.rivals.filter(e=>e.candidate&&e.status==="Celebrado"&&!e.promotionRecorded)){
-    const p=professional(e.candidate);
-    freezeCategory(p);
-    ((S.promotions??={})[e.candidate]??=[]).push({event:e.id,vid:e.vid,date:e.date,from:p.cat,to:e.type,rank:Math.max(1,Math.round((p.rank||50)*1.3+12))});
-    S.mult[e.candidate]=1;
-    (S.development??={})[e.candidate]=0;
-    Object.assign(S.stats[e.candidate],{categoryActs:1,points:0,weight:0,form:0});
-    e.promotionRecorded=true;
-  }
-};
-
 countText=function(id,e){
   const cycle=e?.cycle||cycleFilter,vid=e?.vid||scope;
   const fair=S.events.filter(x=>x.vid===vid&&x.cycle===cycle&&x.status==="Firmado"&&x.contract?.ids.includes(id)).length;
@@ -440,11 +432,11 @@ editor=function(){
 // New reports belong only to the new game schema. Old saves are not mutated.
 
 const v011OwnedPromote = promote;
-promote = function(event) {
+promote = function(event,rival=false) {
   const id = event?.contract?.candidate;
-  const previous = new Set(Object.keys(S.promotions || {}));
+  const known = S.promotions?.[id];
   v011OwnedPromote(event);
-  if (id && !previous.has(id) && S.promotions?.[id]) {
+  if (!rival && id && !known && S.promotions?.[id]) {
     const own = S.promotions[id];
     delete S.promotions[id];
     S.promotions = { [id]: own, ...S.promotions };

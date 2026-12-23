@@ -258,3 +258,101 @@ class V011(unittest.TestCase):
           d.gid=DB.g[1].id;
           return c.ask>1.2*c.base&&!offerFor(d,e,jt.id)&&!offersReady(d,e);
         }"""))
+
+    def test_group_cutoffs_and_rejones(self):
+        self.assertEqual(self.js("""()=>{
+          const p={...DB.p[0],acts:0},st=S.stats[p.id]={acts:99,qualifying:0};
+          const groups=[12,13,36,37].map(n=>{
+            st.qualifying=n;
+            return [feeGroup(p),feeGroup(p,true)];
+          });
+          p.cat="Rejones";
+          return [groups,[9,10,29,30].map(n=>{st.completeActs=n;return feeGroup(p)}),
+            feeGroup({...p,cat:"Novillada sin picar"})];
+        }"""),[[["C","B"],["B","B"],["B","A"],["A","A"]],["C","B","B","A"],"—"])
+
+    def test_midseason_category_and_merit(self):
+        self.assertTrue(self.js("""()=>{
+          const p=DB.p.find(p=>p.cat==="Novillada picada"&&p.acts>=13),id=p.id;
+          const e=S.events.find(e=>e.type==="Corrida");
+          S.stats[id]={acts:7,ears:8,weight:14,points:18,form:1};
+          S.mult[id]=1.7;
+          const price=engagementFee(p,V[e.vid],2,e.type);
+          const q={candidate:id,type:e.type,gid:DB.g[0].id,feeLines:[{id,res:2}]};
+          promote({...e,contract:q});
+          scoreEvent(q,V[e.vid]);
+          const st=S.stats[id],newP=professional(id),old=st.previousCategories[p.cat];
+          closeMarket();
+          return old.acts===7&&old.points===18&&st.acts===1&&st.categoryActs===1&&
+            st.qualifying===1&&st.weight<=3&&feeGroup(newP)==="B"&&
+            price===minFee(newP,V[e.vid],2,e.type)&&S.mult[id]===1;
+        }"""))
+
+    def test_opportunities_after_equal_activity(self):
+        series = self.js("""()=>{
+ fresh('career','2027-01-01',[venue('Sotillo de la Adrada').id],10000000);
+ S.events=[];S.rivals=[];S.opportunity={};S.development={};
+ const template=DB.p.find(p=>p.cat==="Corrida"&&p.rank===80);
+ const pool=[1,0,-1,0,0,0].map((sign,i)=>{
+   const p={...template,id:"control"+i,acts:10,sign};
+   P[p.id]=p;return p;
+ });
+ peopleNow=()=>pool;
+ const series=[];
+ for(let year=2027;year<2031;year++){
+   S.year=year; S.rivals=[];
+   for(const p of pool){
+     const st={acts:10,points:p.sign*10,weight:15};
+     S.opportunity[p.id]=reviseOpportunity(p,st);
+     S.development[p.id]=(S.development[p.id]||0)+adjustment(st,10).delta;
+   }
+   const state=rivalIndices();
+   for(let j=0;j<20;j++){
+     const v=venue(["Las Ventas","Bilbao","Pamplona","Nimes"][j%4]);
+     const e={id:String(j),cycle:'Feria',vid:v.id,type:"Corrida",date:day(year+1,3+Math.floor(j*8/20),1+j)};
+     v011OldRivalBook(e,state);
+   }
+   series.push(pool.slice(0,3).map(p=>[+expectedActs(p).toFixed(2),state.loads[p.id]?.length||0]));
+ }
+ return series;
+}
+""")
+        for high, mid, low in series:
+            for i in (0,1):
+                self.assertGreater(high[i],mid[i])
+                self.assertGreater(mid[i],low[i])
+        self.assertGreater(series[-1][0][1]-series[-1][2][1],6)
+
+    def test_rival_promotion_budget_and_history(self):
+        self.assertTrue(self.js("""()=>{
+          advanceCircuit("2027-12-31");
+          const events=S.rivals.filter(x=>x.candidate), nimes=venue("Nimes").id;
+          const fairs=new Set(events.map(e=>[e.vid,e.cycle,e.type].join("|")));
+          return S.rivals.some(e=>e.vid===nimes)&&events.length>=7&&fairs.size===events.length&&
+            events.every(e=>e.promotionBudget.cost<=Math.min(e.promotionBudget.gross,budgetForShow(V[e.vid]))
+              &&yearRanks(S,e.type).some(r=>r.id===e.candidate)&&S.stats[e.candidate].qualifying>=1);
+        }"""))
+
+    def test_quota_fallback_and_recovery(self):
+        self.assertTrue(self.js("""async()=>{
+          const write=Storage.prototype.setItem;
+          Storage.prototype.setItem=function(k,v){
+            if(v.length>100)throw new DOMException('full','QuotaExceededError');
+            return write.call(this,k,v);
+          };
+          try{return await save()}finally{Storage.prototype.setItem=write}
+        }"""))
+        self.p.reload()
+        self.js("ready")
+        self.assertTrue(self.js("validSave(S)&&S.venues.length===4"))
+        self.assertTrue(self.js("""async()=>{
+          Storage.prototype.setItem=()=>{throw Error("full")};
+          return !(await save())&&!!document.querySelector("#backupWarning button");
+        }"""))
+
+    def test_unlimited_career_closing(self):
+        self.assertTrue(self.js("""()=>{
+          S.mode="career"; S.startYear=S.year-5;
+          closingReport();
+          return !!document.querySelector("dialog #exits")&&!!document.querySelector("dialog #expansion");
+        }"""))

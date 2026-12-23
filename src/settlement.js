@@ -68,8 +68,9 @@ function play(id) {
     hi = f?.high ?? Math.min(v.cap, Math.ceil(q.attendance * 1.14)),
     x = (draw() + draw()) / 2,
     attendance = clamp(Math.round(lo + (hi - lo) * x), 0, v.cap),
-    income = attendance * q.price,
-    lines = scoreEvent(q, v);
+    income = attendance * q.price;
+  promote(e);
+  const lines = scoreEvent(q, v);
   recordHerd(q, lines);
   let profit = income - q.cost;
   S.cash += profit;
@@ -90,8 +91,7 @@ function play(id) {
         !S.confirmed?.[id],
     );
   }
-  promote(e);
-  if (q.candidate) S.stats[q.candidate].categoryActs = 1;
+
   confirmMadrid(e, q.ids);
   S.date = e.date;
   ensurePlan();
