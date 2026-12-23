@@ -71,7 +71,9 @@ def run(seed=2027, calibration=False):
             seasons.append(row)
             if row["avisos"]:
                 raise RuntimeError(row["avisos"][:2])
+        p.evaluate("pendingSave")
         p.reload()
+        p.evaluate("ready")
         if not p.evaluate("S?.year===2031 && S.archive.length===4 && validSave(S)"):
             raise RuntimeError("Falló la recuperación de la carrera")
         browser.close()
