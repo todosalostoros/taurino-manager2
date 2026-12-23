@@ -6,6 +6,8 @@ Repositorio público: no subir originales documentales, credenciales ni partidas
 
 ## Desarrollo de v0.12
 
+[Correcciones finales de v0.12](docs/CALIBRACION.md) · carrera abierta, convenio, guardado de larga duración y simulaciones comparadas.
+
 [Motor, guardados y comparativa de cinco carreras](docs/V012.md). Abre el index.html de esta rama sin servidor. Selecciona las plazas, la dificultad y la semilla al crear la carrera.
 
 ## Archivo de v0.11

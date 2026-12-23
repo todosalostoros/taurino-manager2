@@ -39,3 +39,10 @@ No promover a main hasta verificar pruebas y aprobar la entrega.
 - Contrastar los cinco aforos estimados con fuentes primarias y cotejar el despacho con el documento de ajustes cuando se facilite.
 - Comparar estrategias de contratación con jugadores humanos, especialmente en plazas pequeñas y festivales de leyendas.
 - Vigilar el crecimiento de guardados y la distribución de actuaciones a largo plazo. Conservar ensayos de referencia en docs.
+
+## Revisión final de v0.12
+
+- [x] Continuidad después de 2031 y prueba de reapertura anual durante veinte temporadas.
+- [x] Separar méritos por modalidad, presupuestar las promociones rivales y comprobar Nimes bajo gestión automática.
+- [ ] Validar con partidas humanas los márgenes económicos sin cambios generales en la taquilla.
+- [ ] Contrastar las vistas con el DOCX de ajustes y distinguir las suertes completas históricas cuando exista desglose documental.
