@@ -112,3 +112,17 @@ python -m unittest discover -s tests -v
 Ese modo exige los totales confirmados por modalidad y la presencia de todos los identificadores anteriores. El cruce usa nombre normalizado y modalidad. Las altas reciben un ID estable derivado de ambos. El archivo inventory_2027.json aporta los cupos y las altas al ensamblar el juego y conserva los históricos de market.json por separado. [Detalle por ganadería](inventario-cambios.md).
 
 Sin la opción especial, el importador exige una columna de disponibilidad explícita de 2027. El mapa privado opcional de altas sigue usando id, name y kind (toros, novillos o rejones). No subir el Excel ni el mapa privado.
+
+## Revisión v0.12
+
+Para el libro validado de 13 hojas, desde la raíz y con el fichero privado fuera del repositorio, ejecutar
+
+```sh
+python -m pip install -r requirements-dev.txt
+python tools/documentary12.py /ruta/privada/escalafones_investigacion_vcorrecta.xlsx
+python tools/build.py
+python tools/build.py --check
+python -m unittest discover -s tests -v
+```
+
+La ruta anterior de v0.11 queda como referencia histórica. No ejecutar el importador antiguo después de este proceso. El cruce exige los catálogos existentes y el orden de hojas validado. La clave ganadera combina modalidad y nombre normalizado. Se aplica Reses previstas, conservando el cupo anterior en previous para partidas iniciadas. Las excepciones de interpretación de ventanas están en windows de documentary12.py. Revisar los cambios JSON antes de confirmar. No añadir el libro a Git.

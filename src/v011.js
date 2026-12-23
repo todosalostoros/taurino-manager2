@@ -1,4 +1,4 @@
-/* Taurino Manager v0.11: incremental extensions. Historical DB remains read-only. */
+/* Taurino Manager v0.12: incremental extensions. Historical DB remains read-only. */
 const v011OldFee = fee;
 const v011OldValidate = validate;
 const v011OldPlay = play;
@@ -124,19 +124,18 @@ function v011AgendaHtml() {
     }
     body='<div class="calendarwrap"><div class="monthgrid">'+["L","M","X","J","V","S","D"].map(x=>'<div class="dayhead">'+x+'</div>').join('')+cells.join('')+'</div></div>'+body;
   }
-  const sums=S.venues.map(id=>{const es=S.events.filter(e=>e.vid===id&&e.status==="Firmado");return '<tr><td>'+esc(V[id].name)+'</td><td>'+euro(S.accounts[id].cash)+'</td><td>'+euro(es.reduce((n,e)=>n+e.contract.cost,0))+'</td><td>'+euro(v011Projected(id).minimum)+'</td></tr>'}).join('');
   const pending=S.events.filter(e=>e.status==="Pendiente"&&e.date>=S.date&&e.date<=add(S.date,30)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
-  return '<section><div class="eyebrow">EMPRESA MULTIPLAZA · v0.11</div><h3>Agenda global y contratación</h3><div class="bar">'
+  return '<section><div class="eyebrow">EMPRESA MULTIPLAZA · v0.12</div><h3>Agenda global y contratación</h3><div class="bar">'
     +select(v011Agenda.mode,["Lista","Mes","Semana"].map(x=>[x,x]),'v011Agenda.mode=this.value;render()')
     +select(v011Agenda.venue,[["","Todas las plazas"],...S.venues.map(id=>[id,V[id].name])],'v011Agenda.venue=this.value;if(this.value)scope=this.value;render()')
     +select(v011Agenda.status,["Todos","Pendiente","Firmado","Celebrado","No celebrado"].map(x=>[x,x]),'v011Agenda.status=this.value;render()')
     +(v011Agenda.mode==="Lista"?'':'<button class="alt" onclick="v011AgendaMove(-1)">‹</button><button class="alt" onclick="v011Agenda.period=S.date;render()">Hoy</button><button class="alt" onclick="v011AgendaMove(1)">›</button>')
-    +'</div>'+body+'<h3>Capital y compromisos por plaza</h3><div class="scroll"><table><tr><th>Plaza</th><th>Capital líquido</th><th>Costes firmados</th><th>Mínimo de caja proyectado</th></tr>'+sums+'</table></div>'
+    +'</div>'+body
     +(pending.length?'<h3>Avisos de contratación · 30 días</h3>'+pending.map(e=>'<div class="feedline"><span class="datechip">'+dateLabel(e.date)+'</span><div><b>'+esc(V[e.vid].name)+'</b><small>'+esc(e.cycle)+' · '+esc(effectiveType(e))+'</small></div><button class="alt" onclick="v011Open('+JSON.stringify(e.id).replace(/"/g,"&quot;")+')">Preparar</button></div>').join(''):'')
     +'</section>';
 }
 home = function() {
-  return v011AgendaHtml() + v011OldHome() + v011TreasuryHtml() + v011ReportsHtml();
+  return `<section class="compact"><div class="eyebrow">Mi empresa · ${S.venues.length} plazas</div><h2>${euro(S.cash)} en caja</h2>Resultado anual ${gain(S.journal.reduce((a,j)=>a+j.profit,0))} · ${euro(reserved())} contratados</section>`+v011AgendaHtml()+v011OldHome()+v011TreasuryHtml()+v011ReportsHtml();
 };
 editor = function() {
   let html=v011OldEditor();
@@ -169,8 +168,8 @@ function v011Projected(vid,extra=null,cashOverride=null,game=S) {
   return {initial,rows,minimum,end:balance,solvent:minimum>=-0.005};
 }
 function v011TreasuryHtml(only=null){
-  const venues=only?[only]:S.venues;
-  return '<section><h3>Tesorería cronológica · escenario bajo</h3><p class="sub">Las entradas futuras son previsiones y no forman parte del capital líquido. Los pagos se comprueban antes de la taquilla de cada fecha.</p>'
+  const venues=only?[only]:[];
+  return (only?'<section><h3>Tesorería cronológica · escenario bajo</h3><p class="sub">Las entradas futuras son previsiones y no forman parte del capital líquido. Los pagos se comprueban antes de la taquilla de cada fecha.</p>':'<section>')
     +venues.map(id=>{const p=v011Projected(id);return '<h3>'+esc(V[id].name)+' · '+euro(S.accounts[id].cash)+' líquidos</h3>'
       +(p.solvent?'':'<div class="insight danger">Riesgo de insolvencia: rescinde o reestructura contratos posteriores antes de celebrarlos.</div>')
       +'<div class="scroll"><table><tr><th>Fecha</th><th>Caja antes</th><th>Pago</th><th>Taquilla prudente</th><th>Caja después</th></tr>'
@@ -257,11 +256,11 @@ closingReport=function(){
   const dlg=document.querySelector("dialog");
   if(dlg)dlg.querySelector("h2")?.insertAdjacentHTML("afterend",v011ReportHtml(v011Report()));
 };
-nextYear=function(additions=[]){
+nextYear=function(additions=[],exits=[]){
   const year=S.year,archiveLen=S.archive.length,report=v011Report(S);
   const transfers=(S.transfers||[]).map(t=>({...t}));
   const policy=S.treasuryPolicy;
-  v011OldNextYear(additions);
+  v011OldNextYear(additions,exits);
   if(S.year===year||S.archive.length===archiveLen)return;
   (S.reports??=[]).push(report);
   const old=S.archive.at(-1);
@@ -286,6 +285,7 @@ function v011AddCantera(){
 peopleNow=function(){return v011OldPeopleNow().concat(Object.values(S?.roster||{}).map(p=>professional(p.id)))};
 migrate=function(x){
   const y=v011OldMigrate(x);
+  if(y && !y.engine12){y.engine12=true;y.mode="career";y.inventory11=true;y.rng=2027;for(const old of y.archive||[])old.inventory11=true;}
   for(const p of Object.values(y?.roster||{})) {
     if(p?.fiction&&/^vf-\d{4}-[12]$/.test(p.id)&&!DB.p.some(q=>q.id===p.id))P[p.id]=p;
   }
@@ -307,6 +307,9 @@ function v011PromotionCount(type){
 rivalBook=function(e,state){
   const err=v011OldRivalBook(e,state);
   if(err||!feeder[e.type]||e.date.slice(5,7)<"05"||v011PromotionCount(e.type)>=v011PromotionQuota(e.type))return err;
+  const month=Number(e.date.slice(5,7));
+  if(v011PromotionCount(e.type)>=Math.ceil(v011PromotionQuota(e.type)*Math.min(1,(month-4)/5)) ||
+  S.rivals.some(x=>x.candidate && x.vid===e.vid && x.type===e.type && x.cycle===e.cycle))return err;
   const slot=S.rivals.find(x=>x.id===e.id);
   if(!slot||slot.ids.length!==3)return err;
   const merit=p=> (p.acts||0)*.3+(S.stats[p.id]?.acts||0)+2*(S.stats[p.id]?.ears||0)+8*(S.mult[p.id]||1);
@@ -332,8 +335,11 @@ settleRivals=function(date){
   v011OldSettleRivals(date);
   for(const e of S.rivals.filter(e=>e.candidate&&e.status==="Celebrado"&&!e.promotionRecorded)){
     const p=professional(e.candidate);
+    freezeCategory(p);
     ((S.promotions??={})[e.candidate]??=[]).push({event:e.id,vid:e.vid,date:e.date,from:p.cat,to:e.type,rank:Math.max(1,Math.round((p.rank||50)*1.3+12))});
-    S.stats[e.candidate].categoryActs=1;
+    S.mult[e.candidate]=1;
+    (S.development??={})[e.candidate]=0;
+    Object.assign(S.stats[e.candidate],{categoryActs:1,points:0,weight:0,form:0});
     e.promotionRecorded=true;
   }
 };
@@ -378,40 +384,10 @@ function v011FestivalAgreed(d,e) {
   const q=d.feeLines?d:quote(d,e);
   return !v011FestivalResponse(d,e)&&d.festivalAgreement===v011FestivalTerms(d,e,q);
 }
-function v011FestivalNegotiate(){
-  const e=S.events.find(x=>x.id===draft?.id);
-  if(!e||!complete(draft)||!v011FestivalWithLegend(draft))return;
-  const rejection=v011FestivalResponse(draft,e);
-  draft.festivalAgreement=rejection?null:v011FestivalTerms(draft,e,quote(draft,e));
-  render();
-  notify(rejection||"Acuerdo de festival aceptado. Queda pendiente de firma.");
-}
-function v011FestivalPanel(d,e){
-  if(!v011FestivalWithLegend(d))return "";
-  return '<section><h3>Oferta a leyendas · festival</h3><p class="sub">Caché reducido por una sola res. La aceptación también depende de la plaza, compañeros y ganadería.</p>'
-    +'<label>Prima de negociación <select onchange="draft.festivalPremium=Number(this.value);draft.festivalAgreement=null;render()">'
-    +[10,15,20].map(n=>'<option value="'+n+'" '+(n===v011FestivalPremium(d)?"selected":"")+'>'+n+' %</option>').join('')
-    +'</select></label>'
-    +(v011FestivalAgreed(d,e)?'<strong>Oferta aceptada</strong>':'<button onclick="v011FestivalNegotiate()" '+(complete(d)?"":"disabled")+'>Presentar oferta</button>')
-    +'</section>';
-}
-const v011FestivalValidate=validate;
-validate=function(d,e){
-  const err=v011FestivalValidate(d,e);
-  if(err)return err;
-  if(v011FestivalWithLegend(d)&&!v011FestivalAgreed(d,e))return "Negocia y acepta el festival con leyendas antes de firmar";
-  return "";
-};
-const v011FestivalEditor=editor;
+const priorEditor=editor;
 editor=function(){
-  let html=v011FestivalEditor(),e=S.events.find(x=>x.id===draft?.id);
-  if(draft?.type!=="Festival")html=html.replace(/<option value="4"[^>]*>Seis espadas · una res cada uno<\/option>/,"");
-  if(e&&v011FestivalWithLegend(draft)) {
-    const panel=v011FestivalPanel(draft,e),button='<button onclick="sign(draft)">';
-    const pos=html.indexOf(button);
-    html=pos>=0?html.slice(0,pos)+panel+html.slice(pos):html+panel;
-  }
-  return html;
+ const html=priorEditor();
+ return draft?.type==="Festival"?html:html.replace(/<option value="4"[^>]*>Seis espadas · una res cada uno<\/option>/,"");
 };
 const v011OldSign=sign;
 sign=function(d,silent=false){

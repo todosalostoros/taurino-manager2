@@ -99,12 +99,23 @@ function promotionInfo(q, e) {
     `<p><b>${promotionName(q.type)}${madrid ? " en Madrid · no requiere confirmación" : ""} · ${esc(P[q.candidate].name)}</b><br>Cartel: ${q.ids.map((i) => esc(P[i].name)).join(" · ")}<br>Lidia: ${q.sequence.map((i) => esc(P[i].name)).join(" → ")}</p>`
   );
 }
+function freezeCategory(p) {
+  const st=S.stats[p.id];
+  if (!st) return;
+  (st.previousCategories??={})[p.cat]={
+    group:feeGroup(p),closeFee:fee(p,{cat:1},2,p.cat)
+  };
+}
 function promote(e) {
   const q = e.contract;
   if (!q.candidate) return;
   const id = q.candidate,
     p = professional(id);
   const steps = ((S.promotions ??= {})[id] ??= []);
+  freezeCategory(p);
+  S.mult[id]=1;
+  (S.development??={})[id]=0;
+  if(S.stats[id])Object.assign(S.stats[id],{points:0,weight:0,form:0});
   steps.push({
     event: e.id,
     vid: e.vid,

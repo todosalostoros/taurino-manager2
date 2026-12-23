@@ -42,7 +42,7 @@ class Game(unittest.TestCase):
         js('window.last=draftOf(S.events.at(-1));window.original=last.price; last.price=301')
         self.assertEqual(js('[commitFair(true).signed,reserved(),fairDrafts().length]'), [0,0,27])
         js('last.price=original;window.planned=fairDrafts().reduce((n,e)=>n+quote(draftOf(e),e).cost,0)')
-        self.assertEqual(js('planned'),6563800)
+        self.assertEqual(js('planned'),7443733)
         self.page.get_by_text('Firmar borradores', exact=True).first.click()
         self.assertEqual(js('[S.events.filter(e=>e.contract).length,reserved()]'), [27,js('planned')])
         self.page.reload()
@@ -90,16 +90,16 @@ class Game(unittest.TestCase):
         # Un mismo umbral separa las probabilidades de dos hierros.
         self.assertEqual(self.js("""()=>{
             startFair();
-            const sorted=DB.g.filter(g=>g.kind==='toros' && g.res>0).sort((a,b)=>a.res-b.res);
+            const sorted=DB.g.filter(g=>g.kind==='toros' && g.res>0).sort((a,b)=>trophyOdds(DB.p[0],V[madrid],a,1).chance-trophyOdds(DB.p[0],V[madrid],b,1).chance);
             const a=sorted[0], b=sorted.at(-1), p=DB.p[0];
             const q={gid:a.id,lots:[{gid:a.id,res:1},{gid:b.id,res:1}],
                      feeLines:[{id:p.id,res:2}]};
-            const before=Math.random;
-            Math.random=()=>(trophyOdds(p,V[madrid],a,1).chance+trophyOdds(p,V[madrid],b,1).chance)/2;
+            const before=draw;
+            draw=()=>(trophyOdds(p,V[madrid],a,1).chance+trophyOdds(p,V[madrid],b,1).chance)/2;
             try {
               const lines=scoreEvent(q,V[madrid]); recordHerd(q,lines);
               return [S.herdStats[a.id].ears,S.herdStats[b.id].ears];
-            } finally { Math.random=before; }
+            } finally { draw=before; }
         }"""),[0,1])
 
     def test_rivals(self):
@@ -268,12 +268,12 @@ class Game(unittest.TestCase):
         self.assertTrue(js("""DB.legends.some(id=>P[id].cat==='Leyenda' &&
             response({...draft,ids:[id],premium:20},e).includes('rechaza'))"""))
         self.assertFalse(js('sign(draft,true)'))
-        self.page.get_by_text('Negociar reaparición',exact=True).click()
-        self.assertTrue(js('!!draft.agreement && !validate(draft,e)'))
-        self.assertTrue(js('!!validate({...draft,premium:10},e)'))
+        self.page.get_by_role('button',name='Aceptar ').first.click()
+        self.assertTrue(js('!!draft.offers && !validate(draft,e)'))
+        self.assertTrue(js('!!validate({...draft,offers:{}},e)'))
         self.assertTrue(js('sign(draft) && validSave(S)'))
         self.page.reload()
-        self.assertTrue(js("S.events.some(e=>e.contract?.premium===20) && validSave(S)"))
+        self.assertTrue(js("S.events.some(e=>e.contract?.offers) && validSave(S)"))
 
     def test_calendar_sign_and_types(self):
         js=self.js

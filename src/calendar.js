@@ -1,5 +1,6 @@
 const previousSlots = cycleSlots;
 cycleSlots = function (v, n, y) {
+  if(v.fair12)return fairDates(v,y);
   if (v.name === "Las Ventas") return madridSlots(y, false);
   let m = CAL_SOURCE[v.name];
   if (!m) return previousSlots(v, n, y);
@@ -103,4 +104,17 @@ function documentedSlots(rule, y, target, fair = null, preferred = []) {
     a.date.localeCompare(b.date),
   );
   return distribute(slots, candidates, target);
+}
+
+function fairDates(v,y){
+ const {windows,label}=v.fair12,labels=label.split("\n");
+ let remaining=v.acts;
+ return windows.flatMap(([a,b,types],i)=>{
+  const candidates=[];
+  for(let d=y+'-'+a;d<=y+'-'+b;d=add(d,1))candidates.push({date:d,cycle:labels[i]||labels[0],source:a===b?'exacta':'intervalo'});
+  const count=types.length>1?types.length:Math.max(1,remaining-(windows.length-i-1));
+  const slots=distribute(new Map(),candidates,count);
+  remaining-=slots.length;
+  return slots.map((s,j)=>({...s,type:types[j]||types[0]}));
+ });
 }

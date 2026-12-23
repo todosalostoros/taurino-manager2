@@ -103,15 +103,15 @@ function feeGroup(p) {
       step.date.slice(0, 4) < String(S.year)
         ? S.archive.at(-1)?.stats?.[p.id]?.categoryActs || 0
         : 0;
-    const n = Math.max(previous, (S.stats[p.id]?.categoryActs || 0) + 1);
+    const n = Math.max(previous, (S.stats[p.id]?.categoryActs || 0));
     return n >= 37 ? "A" : n >= 13 ? "B" : "C";
   }
   let prev =
       S?.year === S?.startYear
         ? p.acts || 0
-        : (S?.archive?.at(-1)?.stats?.[p.id]?.acts ?? p.acts ?? 0),
+        : (S?.archive?.at(-1)?.stats?.[p.id]?.acts ?? 0),
     current = S?.stats?.[p.id]?.acts || 0,
-    n = Math.max(prev, current + 1);
+    n = Math.max(prev, current);
   return n >= 37 ? "A" : n >= 13 ? "B" : "C";
 }
 function minimumDetail(p, v, r, type) {

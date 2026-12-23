@@ -14,8 +14,8 @@ from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "inventory_2027.json"
-HEADERS = {"disponibles 2027", "reses disponibles 2027", "existencias 2027"}
-NAME_HEADERS = {"ganaderia", "hierro", "nombre de la ganaderia", "nombre"}
+HEADERS = {"reses previstas", "disponibles 2027", "reses disponibles 2027", "existencias 2027"}
+NAME_HEADERS = {"reses previstas", "ganaderia", "hierro", "nombre de la ganaderia", "nombre"}
 
 
 def norm(value):
@@ -23,7 +23,7 @@ def norm(value):
     return re.sub(r"\s+", " ", "".join(ch for ch in text if not unicodedata.combining(ch)).strip())
 
 
-CONTROL = {"toros": (282, 6881), "novillos": (190, 3574), "rejones": (139, 2284)}
+CONTROL = {"toros": (282, 5840), "novillos": (190, 3372), "rejones": (139, 2028)}
 
 
 def read_inventory(path, additions=None, *, director=False):
@@ -58,8 +58,6 @@ def read_inventory(path, additions=None, *, director=False):
             for row in rows:
                 cells = [norm(x) for x in row]
                 columns = [i for i, x in enumerate(cells) if x in HEADERS]
-                if director and not columns and "reses lidiadas" in cells:
-                    columns = [cells.index("reses lidiadas")]
                 names = [i for i, x in enumerate(cells) if x in NAME_HEADERS]
                 if columns and names:
                     heads = (names[0], columns[0])
@@ -120,8 +118,9 @@ def main():
         if missing:
             raise ValueError(f"Se perderían {len(missing)} cupos existentes. Revisa las identidades.")
     result = {"year": 2027, "availability": rows, "additions": additions}
+    if OUT.exists():result["previous"]=previous.get("previous",previous["availability"])
     if args.director_2027:
-        result["source"] = "Reses lidiadas · cupos 2027 confirmados por dirección"
+        result["source"] = "Reses previstas · v0.12"
     OUT.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(rows)} cupos, {len(additions)} altas, {sum(rows.values())} reses")
 
