@@ -286,6 +286,7 @@ function v011AddCantera(){
 peopleNow=function(){return v011OldPeopleNow().concat(Object.values(S?.roster||{}).map(p=>professional(p.id)))};
 migrate=function(x){
   const y=v011OldMigrate(x);
+  if(y && !y.engine12){y.engine12=true;y.mode="career";y.inventory11=true;y.rng=2027;for(const old of y.archive||[])old.inventory11=true;}
   for(const p of Object.values(y?.roster||{})) {
     if(p?.fiction&&/^vf-\d{4}-[12]$/.test(p.id)&&!DB.p.some(q=>q.id===p.id))P[p.id]=p;
   }

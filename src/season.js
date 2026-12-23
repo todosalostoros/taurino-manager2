@@ -9,10 +9,11 @@ function makeEvent(v, date, type, cycle) {
     status: "Pendiente",
   };
 }
-function fresh(mode, date, venues, cash) {
+function fresh(mode, date, venues, cash, seed=2027) {
   let year = Number(date.slice(0, 4));
   S = {
     version: 8,
+    engine12:true,rng:seed>>>0,
     promotions: {},
     plans: {},
     journal: [],
@@ -63,6 +64,7 @@ function nextYear(additions = []) {
     if (e.status === "Pendiente") e.status = "No celebrado";
   S.archive.push({
     year: S.year,
+    inventory11:!!S.inventory11,
     journal: S.journal || [],
     rivalQueue: S.rivalQueue,
     events: S.events,
@@ -88,6 +90,7 @@ function nextYear(additions = []) {
   tab = "Despacho";
   draft = null;
   S.year++;
+  S.inventory11=false;
   S.date = day(S.year, 1, 1);
   S.stats = {};
   S.herdStats = {};

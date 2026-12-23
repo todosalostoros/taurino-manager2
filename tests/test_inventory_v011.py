@@ -54,7 +54,7 @@ class InventoryImport(unittest.TestCase):
         base = json.loads((ROOT/'data/market.json').read_text(encoding='utf8'))['g']
         inv = json.loads((ROOT/'data/inventory_2027.json').read_text(encoding='utf8'))
         rows = base + inv['additions']
-        qty = inv['availability']
+        qty = inv['previous']
         self.assertEqual(len(rows),611)
         self.assertEqual(len({(g['kind'],norm(g['name'])) for g in rows}),611)
         self.assertEqual(set(qty),{g['id'] for g in rows})

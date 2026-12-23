@@ -207,7 +207,7 @@ function auditSave(x) {
           "Ganadería incompatible",
         );
         const used = (inventory.get(l.gid) || 0) + l.res;
-        check(used <= stock(g), "Inventario excedido");
+        check(used <= stock(g,s), "Inventario excedido");
         inventory.set(l.gid, used);
         animals += l.res;
         cattleCost += lot(g, V[e.vid], l.res,q.tariff===11?q.type:null);

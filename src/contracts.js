@@ -143,7 +143,8 @@ function order(ids, legacy = false, game = S, before = "9999-12-31") {
       });
   return out.map((id) => (person(id).cat === "Corrida" ? m.shift() : id));
 }
-function stock(g) {
+function stock(g, game=S) {
+  if(game?.inventory11 && g.stock11!=null)return g.stock11;
   const count = g?.availability2027 ?? g?.res;
   return Number.isSafeInteger(count) && count >= 0 ? count : 0;
 }

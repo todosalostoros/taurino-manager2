@@ -47,6 +47,7 @@ def build(private=False):
                     if id_ not in lookup or isinstance(value, bool) or not isinstance(value, int) or value < 0:
                         raise ValueError(f'Cupo no documentado o inválido: {id_}')
                     lookup[id_]['availability2027'] = value
+                    lookup[id_]['stock11'] = inv.get('previous', {}).get(id_,value)
                 raw = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
         code.append(f'const {var} = {raw};')
     for name in MODULES:

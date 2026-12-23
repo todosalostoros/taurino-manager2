@@ -2,6 +2,7 @@ try {
   // La partida estable queda como copia original de solo lectura.
   const saved =
     localStorage.getItem(key) ??
+    localStorage.getItem("taurino-manager-dev-011") ??
     localStorage.getItem(v0101Key) ??
     localStorage.getItem(previousKey) ??
     localStorage.getItem(stableKey);

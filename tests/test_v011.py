@@ -107,7 +107,7 @@ class V011(unittest.TestCase):
           const explicit=stock(g);g.availability2027=old;
           return [fee(jt,{cat:1},2,"Corrida"),fee(jul,{cat:1},2,"Corrida"),
                   fee(jt,{cat:1},1,"Festival"),old,explicit];
-        }"""), [600000, 425000, 132000, 114, 141])
+        }"""), [600000, 425000, 132000, 90, 141])
 
     def test_historical_report_and_generations(self):
         self.assertTrue(self.js("""() => {
@@ -161,7 +161,7 @@ class V011(unittest.TestCase):
         self.assertEqual(self.js("""()=>['toros','novillos','rejones'].map(k=>{
           const pool=DB.g.filter(g=>g.kind===k);
           return [pool.length,pool.reduce((n,g)=>n+stock(g),0)];
-        })"""),[[282,6881],[190,3574],[139,2284]])
+        })"""),[[282,5840],[190,3372],[139,2028]])
         self.assertTrue(self.js("""()=>{
           const e=S.events.find(e=>e.vid===mad);
           const d={...draftFor(e),type:'Rejones'};
