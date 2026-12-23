@@ -60,7 +60,7 @@ function setupBudgets() {
   let ids =
     mode === "isidro"
       ? [venue("Las Ventas").id]
-      : mode === "custom"
+      : mode === "career"
         ? Array.from($("venues").selectedOptions).map((o) => o.value)
         : [
             "Las Ventas",
@@ -100,6 +100,7 @@ function group(p) {
   return p.acts >= 37 ? "A" : p.acts >= 13 ? "B" : "C";
 }
 function fee(p, v, r, type) {
+  if(p.virtual) return Math.max(minFee(p,v,r,type),Math.round(minFee(p,v,r,type)*(S.mult[p.id]||1)));
   let n = p.name.toLowerCase(),
     f =
       p.cat === "Leyenda"
@@ -144,7 +145,7 @@ function start() {
   let venues =
     mode === "isidro"
       ? [venue("Las Ventas").id]
-      : mode === "custom"
+      : mode === "career"
         ? Array.from($("venues").selectedOptions).map((o) => o.value)
         : [
             "Las Ventas",
@@ -169,10 +170,10 @@ function start() {
     }
   }
   budgetOverrides = overrides;
-  fresh(mode, date, venues, cash);
+  fresh("career",date,venues,cash,Number($("seed").value));
 }
 function setup() {
-  return `<section><h2>Nueva partida</h2><p>Elige tu empresa y confecciona la temporada.</p><div class="grid"><div><label>Escenario</label><select id="mode"><option value="isidro">San Isidro · 27 festejos</option><option value="season">Temporada · cinco plazas</option><option value="career">Carrera · cinco temporadas</option><option value="custom">Cartera personalizada</option></select></div><div><label>Fecha inicial</label><input id="startDate" type="date" value="2027-01-01"></div><div><label>Capital Madrid / referencia (€)</label><input id="capital" type="number" value="10000000" min="1"></div></div><label>Plazas (solo cartera personalizada; selección múltiple)</label><select id="venues" multiple size="7">${DB.v.map((v) => `<option value="${v.id}">${esc(v.name)} · ${v.cat}ª · ${v.country}</option>`).join("")}</select><p>Presupuestos independientes editables antes de comenzar (Madrid: 10 M€, Sotillo: 180.000 €).</p><div id="budgetFields"></div><p><button onclick="start()">Comenzar partida</button> <button class="alt" onclick="document.getElementById('imp').click()">Importar partida</button></p></section><section><h3>Base de juego</h3><p>331 registros profesionales históricos, 459 registros ganaderos y 366 plazas. Los calendarios, aforos no documentados, cachés y mínimos no transcritos son parámetros provisionales de simulación.</p></section>`;
+  return `<section><h2>Nueva carrera</h2><p>Elige tu empresa y confecciona la temporada.</p><div class="grid"><div><input hidden id="mode" value="career"><label>Semilla de carrera</label><input id="seed" type="number" value="2027"></div><div><label>Fecha inicial</label><input id="startDate" type="date" value="2027-01-01"></div><div><label>Capital Madrid / referencia (€)</label><input id="capital" type="number" value="10000000" min="1"></div></div><label>Plazas (selección múltiple)</label><select id="venues" multiple size="7">${DB.v.map((v) => `<option value="${v.id}">${esc(v.name)} · ${v.cat}ª · ${v.country}</option>`).join("")}</select><p>Presupuestos independientes editables antes de comenzar (Madrid: 10 M€, Sotillo: 180.000 €).</p><div id="budgetFields"></div><p><button onclick="start()">Comenzar partida</button> <button class="alt" onclick="document.getElementById('imp').click()">Importar partida</button></p></section><section><h3>Base de juego</h3><p>${DB.p.length} profesionales, ${DB.g.length} registros ganaderos y ${DB.v.length} plazas. Los calendarios, aforos no documentados, cachés y mínimos no transcritos son parámetros provisionales de simulación.</p></section>`;
 }
 function extra() {
   let vid = scope || S.venues[0];
@@ -223,7 +224,7 @@ function editor() {
   )
     .map(
       (r, i) =>
-        `<label>${roleLabel(d, i)} · ${r} reses</label><select style="width:100%" onchange="draft.ids=Array.from({length:allocation(draft).length},(_,n)=>draft.ids[n]||'');draft.ids[${i}]=this.value;proposalResults=[];render()"><option value="">Seleccionar profesional</option>${candidates
+        `<label>${roleLabel(d, i)} · ${r} reses</label><input class="finder" type="search" aria-label="Buscar espada ${i+1}" placeholder="Nombre o apodo" oninput="filterSlot(this)"><select style="width:100%" onchange="draft.ids=Array.from({length:allocation(draft).length},(_,n)=>draft.ids[n]||'');draft.ids[${i}]=this.value;proposalResults=[];render()"><option value="">Seleccionar profesional</option>${candidates
           .filter(
             (p) =>
               (!d.ids.includes(p.id) || d.ids[i] === p.id) &&
@@ -323,7 +324,7 @@ function nextEvent() {
   play(e.id);
 }
 function filterBox() {
-  return `<input placeholder="Buscar por nombre" value="${esc(query)}" oninput="query=this.value;let a=this.selectionStart;render();let b=document.querySelector('input[placeholder]');b.focus();b.setSelectionRange(a,a)">`;
+  return `<input placeholder="Buscar por nombre" value="${esc(query)}" oninput="query=this.value;let a=this.selectionStart;render();let b=document.querySelector('input[placeholder=&quot;Buscar por nombre&quot;]');b.focus();b.setSelectionRange(a,a)">`;
 }
 function matches(p) {
   return p.name.toLowerCase().includes(query.toLowerCase());
@@ -343,7 +344,7 @@ function professionals() {
     .join("")}</table></div></section>`;
 }
 function settings() {
-  return `<section><h2>Datos y partida</h2><p>Base histórica incorporada sin editar el Excel. Javier Herrero: cuatro actuaciones y alternativa/confirmación según informe documental. Coincidencias matador/novillero: se conserva el historial, se desactiva el registro de novillero como hipótesis operativa.</p><p class="warn">Convenio: solo se dispone de las cuatro cifras A/2 reses citadas en el informe. Para el resto se usa una referencia provisional, no garantía de cumplimiento. Alternativas y calendarios actualizados según la auditoría documental. Confirmación como estado; no se simula el protocolo ceremonial. Encaste y aforo incompletos.</p><div class="bar"><button onclick="save();notify('Guardado local solicitado. Exporta una copia para asegurar persistencia.')">Guardar</button><button onclick="exportGame()">Exportar JSON</button><button class="alt" onclick="$('imp').click()">Importar JSON</button><button class="alt" onclick="if(confirm('¿Iniciar nueva partida? Exporta antes la actual.')){S=null;localStorage.removeItem(key);render()}">Nueva partida</button></div><h3>Historial</h3>${S.archive.map((a) => `<p>${a.year}: ${a.events.filter((e) => e.status === "Celebrado").length} festejos · cierre ${euro(a.cash)}</p>`).join("") || "Sin temporadas cerradas"}</section>`;
+  return `<section><h2>Datos y partida</h2><p>Base histórica incorporada sin editar el Excel. Javier Herrero: cuatro actuaciones y alternativa/confirmación según informe documental. Coincidencias matador/novillero: se conserva el historial, se desactiva el registro de novillero como hipótesis operativa.</p><p class="warn">Convenio: solo se dispone de las cuatro cifras A/2 reses citadas en el informe. Para el resto se usa una referencia provisional, no garantía de cumplimiento. Alternativas y calendarios actualizados según la auditoría documental. Confirmación como estado; no se simula el protocolo ceremonial. Encaste y aforo incompletos.</p><div class="bar"><button onclick="save();notify('Guardado local solicitado. Exporta una copia para asegurar persistencia.')">Guardar</button><button onclick="exportGame()">Exportar JSON</button><button class="alt" onclick="$('imp').click()">Importar JSON</button><button class="alt" onclick="if(confirm('¿Iniciar nueva partida? Exporta antes la actual.')){S=null;localStorage.removeItem(key);render()}">Nueva carrera</button></div><h3>Historial</h3>${S.archive.map((a) => `<p>${a.year}: ${a.events.filter((e) => e.status === "Celebrado").length} festejos · cierre ${euro(a.cash)}</p>`).join("") || "Sin temporadas cerradas"}</section>`;
 }
 let circuitFilter = "Todos",
   rankFilter = "Corrida",

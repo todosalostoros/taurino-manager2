@@ -105,6 +105,9 @@ function promote(e) {
   const id = q.candidate,
     p = professional(id);
   const steps = ((S.promotions ??= {})[id] ??= []);
+  S.mult[id]=1;
+  (S.development??={})[id]=0;
+  if(S.stats[id])Object.assign(S.stats[id],{points:0,weight:0,form:0});
   steps.push({
     event: e.id,
     vid: e.vid,

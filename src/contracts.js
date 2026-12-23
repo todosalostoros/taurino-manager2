@@ -97,8 +97,8 @@ function validate(d, e) {
   )
     return "Lotes insuficientes o incompatibles";
   let q = quote(d, e);
-  if (comeback(d) && !agreed(d, e, q.feeLines))
-    return "Negocia la reaparición antes de firmar";
+  if (!offersReady(d,e))
+    return "Falta acordar una oferta individual";
   if (q.cost > available(e.vid)) return "Capital disponible insuficiente";
   return "";
 }

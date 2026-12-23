@@ -23,7 +23,7 @@ def run(seed=2027, calibration=False):
           Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
           window.warnings=[];
           notify=m=>warnings.push(m);
-          fresh('career','2027-01-01',params.places.map(n=>venue(n).id),10000000);
+          fresh('career','2027-01-01',params.places.map(n=>venue(n).id),10000000,params.seed);
         }""", {"seed": seed, "places": places})
         seasons = []
         for year in range(2027, 2032):

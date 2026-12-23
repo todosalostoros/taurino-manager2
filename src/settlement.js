@@ -4,6 +4,7 @@ function draftFromContract(e) {
   return {
     id: e.id,
     promotion: !!q.candidate,
+    offers:q.offers,
     premium: q.premium,
     agreement: q.agreement,
     ids: q.ids,
@@ -65,7 +66,7 @@ function play(id) {
     f = q.forecast ? riskForecast(draftFromContract(e), e) : null,
     lo = f?.low ?? Math.floor(q.attendance * 0.86),
     hi = f?.high ?? Math.min(v.cap, Math.ceil(q.attendance * 1.14)),
-    x = (Math.random() + Math.random()) / 2,
+    x = (draw() + draw()) / 2,
     attendance = clamp(Math.round(lo + (hi - lo) * x), 0, v.cap),
     income = attendance * q.price,
     lines = scoreEvent(q, v);

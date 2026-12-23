@@ -658,8 +658,8 @@ function render() {
   };
   $("root").innerHTML =
     (!S
-      ? `<div class="landing"><div class="landingintro"><div class="eyebrow">EDICIÓN DIRECCIÓN DE FERIAS · v0.11</div><h2>Una temporada.<br>Mil decisiones.</h2><p>Diseña ferias, domina el mercado y convierte una cartera de plazas en una empresa competitiva.</p><div class="landingstats"><div><b>${DB.v.length}</b><small>Plazas históricas</small></div><div><b>${DB.g.length}</b><small>Registros ganaderos</small></div><div><b>2027</b><small>Temporada inicial</small></div></div></div>${setup()}</div>`
-      : `<div class="app"><aside><div class="brand"><div class="monogram">TM</div><div><b>Taurino Manager</b><small>EDICIÓN v0.11</small></div></div><div class="asidevenue"><small>PLAZA ACTIVA</small><strong>${esc(V[scope].name)}</strong><span>${euro(available(scope))} disponibles</span></div>${navGroups.map(([g, ts]) => `<div class="navgroup"><small>${g}</small>${ts.map((t) => `<button class="${tab === t || (t === "Calendario" && tab === "Cartel") ? "active" : ""}" onclick="change('${t}')"><span>${navIcons[t]}</span>${navNames[t] || t}</button>`).join("")}</div>`).join("")}<div class="asidefoot">Partida local · Exporta una copia desde Datos y partida.</div></aside><div class="workspace"><div class="topbar"><div><span class="eyebrow">TEMPORADA ${S.year}</span><b>${dateLabel(S.date)}</b></div><div class="bar"><button class="alt" onclick="change('Próximos festejos')">Agenda</button><button onclick="nextEvent()">Celebrar firmado</button></div></div><article>${timeBar()}${(page[tab] || home)()}</article></div></div>`) +
+      ? `<div class="landing"><div class="landingintro"><div class="eyebrow">EDICIÓN DIRECCIÓN DE FERIAS · v0.12</div><h2>Una temporada.<br>Mil decisiones.</h2><p>Diseña ferias, domina el mercado y convierte una cartera de plazas en una empresa competitiva.</p><div class="landingstats"><div><b>${DB.v.length}</b><small>Plazas históricas</small></div><div><b>${DB.g.length}</b><small>Registros ganaderos</small></div><div><b>2027</b><small>Temporada inicial</small></div></div></div>${setup()}</div>`
+      : `<div class="app"><aside><div class="brand"><div class="monogram">TM</div><div><b>Taurino Manager</b><small>EDICIÓN v0.12</small></div></div><div class="asidevenue"><small>PLAZA ACTIVA</small><strong>${esc(V[scope].name)}</strong><span>${euro(available(scope))} disponibles</span></div>${navGroups.map(([g, ts]) => `<div class="navgroup"><small>${g}</small>${ts.map((t) => `<button class="${tab === t || (t === "Calendario" && tab === "Cartel") ? "active" : ""}" onclick="change('${t}')"><span>${navIcons[t]}</span>${navNames[t] || t}</button>`).join("")}</div>`).join("")}<div class="asidefoot">Partida local · Exporta una copia desde Datos y partida.</div></aside><div class="workspace"><div class="topbar"><div><span class="eyebrow">TEMPORADA ${S.year}</span><b>${dateLabel(S.date)}</b></div><div class="bar"><button class="alt" onclick="change('Próximos festejos')">Agenda</button><button onclick="nextEvent()">Celebrar firmado</button></div></div><article>${timeBar()}${profileList()}${(page[tab] || home)()}</article></div></div>`) +
     `<input hidden type="file" id="imp" accept=".json,application/json" onchange="importGame(this.files[0])">`;
   if (!S) {
     $("mode").onchange = setupBudgets;
@@ -671,7 +671,7 @@ function render() {
 settings = function () {
   return (
     legacySettings() +
-    `<section><h3>Edición v0.11</h3><p>La partida se guarda en formato v8. Se admiten partidas v7. Los contratos previos conservan su precio y previsión anterior. La nueva previsión se aplica a nuevos contratos. Los parámetros no son datos económicos reales.</p></section>`
+    `<section><h3>Edición v0.12</h3><p>La partida se guarda en formato v8. Se admiten partidas v7. Los contratos previos conservan su precio y previsión anterior. La nueva previsión se aplica a nuevos contratos. Los parámetros no son datos económicos reales.</p></section>`
   );
 };
 /* Management refinements: full-equivalent herd limits, result variance, and draft rescheduling. */
@@ -742,4 +742,5 @@ render = function () {
     deskNotice = "";
   }
   baseRender09();
+  connectCards(document.querySelector("article"));
 };

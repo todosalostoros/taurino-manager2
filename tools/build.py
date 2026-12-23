@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
 MODULES = """legacy progression legends contracts season audit storage calendar demand desk circuit
-settlement fees schedule settings fair timeline reputation v011 boot""".split()
+settlement fees schedule settings fair timeline reputation model v011 offers profiles boot""".split()
 
 
 def read(path):
