@@ -157,7 +157,7 @@ function rivalBook(e, state) {
     if(p.cat!==e.type||set.has(p.id)||changing.has(p.id)||!active(p)||pendingPromotion(p.id,e.date,null,true))continue;
     const dates=state.loads[p.id]||[],prior=dates.filter(d=>d<=e.date).length;
     const r=ratings(p);
-    const annual=Math.max(3,(p.acts||5)*(1+(S.development?.[p.id]||0)/100)+r.prestige*.025);
+    const annual=expectedActs(p);
     const saturated=dates.length>=Math.ceil(annual*1.25)||prior>Math.ceil(annual*fraction+1);
     const deficit=(annual*fraction-prior)/Math.sqrt(annual);
     const repeat=state.venueLoads[e.vid+"|"+p.id]||0;

@@ -79,7 +79,7 @@ function outcome(p, v, g) {
         : v.cat === 1
           ? 0.75
           : v.cat === 2
-            ? 0.9
+            ? 0.855
             : 1;
   const local = 50 + clamp((S?.territory?.[v.id]?.[p.id] || 0) * 4, -35, 35);
   const value = mix(
@@ -93,7 +93,7 @@ function outcome(p, v, g) {
     model.result,
   );
   const chance = clamp(
-    (0.045 + 0.006 * value) *
+    (0.034 + 0.0054 * value) *
       strict *
       ({ "Novillada picada": 0.88, "Novillada sin picar": 0.76, Rejones: 1.08 }[
         p.cat
@@ -103,7 +103,7 @@ function outcome(p, v, g) {
   );
   return {
     chance,
-    double: chance * (strict < 0.5 ? 0.045 : v.cat === 1 ? 0.115 : 0.18),
+    double: chance * (strict < 0.5 ? 0.032 : v.cat === 1 ? 0.09 : 0.12),
   };
 }
 function markResult(st, id, v, q, line) {
@@ -120,9 +120,13 @@ function markResult(st, id, v, q, line) {
   const strength =
     q.feeLines.reduce((a, l) => a + ratings(professional(l.id)).level, 0) /
     q.feeLines.length;
+  // Expected reward for this actual pairing, including doubles, vueltas and shoulders.
+  const { chance, double } = outcome(p, v, g);
   const target =
-    (0.18 + 0.003 * r.ability) *
-    (v.cat === 1 ? 0.68 : v.cat === 2 ? 0.85 : 1) *
+    (chance +
+      double +
+      0.02 * (1 - chance) +
+      0.125 * (chance * chance + 2 * double * (1 - chance))) *
     line.per.length;
   const diff = ((quality - target) / Math.max(1, line.per.length)) * 2;
   st.form = clamp(0.75 * (st.form || 0) + 0.25 * diff, -2, 2);
@@ -147,14 +151,42 @@ function adjustment(st, expected) {
     ),
   };
 }
+function expectedActs(p) {
+  const history = p.acts || 5,
+    prior = S.opportunity?.[p.id];
+  const anchor = prior?.volume ?? history;
+  return Math.max(
+    3,
+    anchor * (1 + clamp(S.development?.[p.id] || 0, -25, 25) / 150) +
+      ratings(p).prestige * 0.025,
+  );
+}
+function reviseOpportunity(p, st) {
+  const prior = S.opportunity?.[p.id],
+    history = p.acts || 5;
+  const weight = Math.min(0.75, 0.35 + 0.1 * (S.year - S.startYear));
+  const activity = st.acts || 0,
+    merit = clamp((st.points || 0) / ((st.weight || 0) + 10), -0.5, 0.5);
+  const recent =
+    0.6 * activity +
+    0.4 * (prior?.volume ?? history) +
+    Math.min(3, Math.sqrt(activity) * 0.32);
+  const volume =
+    (1 - weight) * history +
+    weight * recent +
+    merit * Math.sqrt(1 + activity) * 3;
+  return { volume: clamp(volume, 2, Math.max(20, 1.3 * history)) };
+}
 function closeMarket() {
+  S.opportunity ??= {};
   const development = (S.development ??= {});
   for (const [id, st] of Object.entries(S.stats)) {
     const p = professional(id),
       r = ratings(p),
       step = S.promotions?.[id]?.at(-1);
     const start = S.mult[id] || 1;
-    const { delta, rate } = adjustment(st, p.acts || 6);
+    const { delta, rate } = adjustment(st, expectedActs(p));
+    S.opportunity[id] = reviseOpportunity(p, st);
     st.group = feeGroup(p);
     st.openFee = fee(p, { cat: 1 }, 2, p.cat);
     if (!step?.date.startsWith(String(S.year)) && p.cat !== "Leyenda") {
@@ -177,7 +209,7 @@ function rivalTrio(pool, v, e, lots, state) {
         r = ratings(p),
         fit = cattleRating(g, p).adaptation;
       const local = S.territory?.[v.id]?.[p.id] || 0;
-      const cost = fee(p, v, 2, e.type);
+      const cost = engagementFee(p, v, 2, e.type);
       const talent =
         profile === "Torista"
           ? fit * 0.5 + r.ability * 0.5
@@ -195,7 +227,7 @@ function rivalTrio(pool, v, e, lots, state) {
   const options = [...new Set([...shortlist.slice(0, 8), ...low.slice(0, 3)])];
   let best = -Infinity,
     ids;
-  const cycle = /San|Feria|Abril/.test(e.cycle) ? 1.05 : 1;
+
   for (let i = 0; i < options.length; i++)
     for (let j = i + 1; j < options.length; j++)
       for (let k = j + 1; k < options.length; k++) {
@@ -206,12 +238,7 @@ function rivalTrio(pool, v, e, lots, state) {
         if (cost > budget) continue;
         const pull = (a.pull + b.pull + c.pull) / 3,
           star = Math.max(a.pull, b.pull, c.pull);
-        const revenue =
-          v.cap *
-          cycle *
-          (0.55 + pull * 0.004) *
-          (22 + star * 0.65 + pull * 0.33) *
-          (e.type.startsWith("Novillada") ? 0.7 : 1);
+        const revenue = rivalGross(v, e, pull, star);
         if (revenue < cost) continue;
         const key = [a.id, b.id, c.id].sort().join("|");
         const score =
@@ -229,4 +256,63 @@ function rivalTrio(pool, v, e, lots, state) {
 }
 function budgetForShow(v) {
   return v.cap * (v.cat === 1 ? 105 : v.cat === 2 ? 85 : 63);
+}
+
+function rivalGross(v, e, pull, star) {
+  const cycle = /San|Feria|Abril/.test(e.cycle) ? 1.05 : 1;
+  return (
+    v.cap *
+    cycle *
+    (0.55 + pull * 0.004) *
+    (22 + star * 0.65 + pull * 0.33) *
+    (e.type.startsWith("Novillada") ? 0.7 : 1)
+  );
+}
+function promotionPlan(slot, p) {
+  const v = V[slot.vid],
+    ids = [...slot.ids.slice(0, 2), p.id];
+  if (
+    new Set(ids).size !== 3 ||
+    p.cat !== feeder[slot.type] ||
+    ids.slice(0, 2).some((id) => professional(id).cat !== slot.type)
+  )
+    return;
+  const people = ids.map((id) => professional(id));
+  const cost =
+    people.reduce((a, x) => a + engagementFee(x, v, 2, slot.type), 0) +
+    slot.lots.reduce((a, l) => a + lot(G[l.gid], v, l.res, slot.type), 0);
+  const pull = people.map((x) => ratings(x).drawPower);
+  const gross = rivalGross(
+    v,
+    slot,
+    pull.reduce((a, b) => a + b) / 3,
+    Math.max(...pull),
+  );
+  if (cost <= budgetForShow(v) && cost <= gross)
+    return { cost, gross: Math.floor(gross) };
+}
+function opportunityWindow(e, month) {
+  const recent = S.archive
+    .slice(-3)
+    .some((s) =>
+      s.rivals.some((x) => x.vid === e.vid && x.candidate && x.type === e.type),
+    );
+  const size = S.rivalQueue.filter(
+    (x) => x.vid === e.vid && x.cycle === e.cycle,
+  ).length;
+  const left = S.rivalQueue.filter(
+    (x) => x.status === "Programado" && x.type === e.type && x.date >= e.date,
+  ).length;
+  const fit =
+    (4 - V[e.vid].cat) * 0.025 +
+    Math.min(4, size) * 0.012 +
+    (/Feria|San/.test(e.cycle) ? 0.03 : 0);
+  const chance =
+    left < 10
+      ? 1
+      : (0.055 + fit + (month >= 9 ? 0.18 : 0)) * (recent ? 0.12 : 1);
+  return (
+    hash([S.seed || 2027, e.date, e.vid, e.type].join("|")) / 4294967296 <
+    chance
+  );
 }

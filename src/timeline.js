@@ -150,7 +150,6 @@ function closingReport() {
     .filter((v) => !S.venues.includes(v.id))
     .sort((a, b) => a.name.localeCompare(b.name, "es"));
   const locked = S.events.some((e) => e.status === "Firmado");
-  const end = S.mode === "career" && S.year >= S.startYear + 4;
   dialog.innerHTML = `<h2>Cierre de ${S.year}</h2><table><tr><th>Plaza</th><th>Celebrados</th><th>Taquilla</th><th>Coste</th><th>Resultado</th><th>Caja</th></tr>
   ${S.venues
     .map((id) => {
@@ -172,8 +171,6 @@ function closingReport() {
   ${
     locked
       ? "Celebra los contratos pendientes antes de cerrar."
-      : end
-        ? "Carrera completada."
         : `<label>Ampliar cartera en ${S.year + 1} · financia las altas con transferencias
   <select id="expansion" multiple size="5">${venues.map((v) => `<option value="${v.id}">${esc(v.name)}</option>`).join("")}</select></label>
   <label>Abandonar plazas · el saldo pasa a la primera plaza conservada o nueva
