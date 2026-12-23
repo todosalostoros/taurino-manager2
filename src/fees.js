@@ -96,23 +96,52 @@ const MIN26 = {
   festRejPic: { 1: [6592, 4914, 4360, 3948], 2: [9817, 7227, 6398, 5696] },
   festRejSin: { 1: [5323, 3728, 3135, 2556], 2: [7712, 5386, 4539, 3745] },
 };
-function feeGroup(p) {
-  if (p.virtual) {
-    const step = S.promotions[p.id].at(-1);
-    const previous =
-      step.date.slice(0, 4) < String(S.year)
-        ? S.archive.at(-1)?.stats?.[p.id]?.categoryActs || 0
-        : 0;
-    const n = Math.max(previous, (S.stats[p.id]?.categoryActs || 0) + 1);
-    return n >= 37 ? "A" : n >= 13 ? "B" : "C";
+// VII Convenio, arts. 6–8. Only completed appearances count.
+// The tariff for a prospective engagement includes that appearance itself.
+function feeGroup(p, next = false) {
+  if (p.cat === "Novillada sin picar") return "—";
+  if (p.entryGroup) return p.entryGroup;
+  const step = p.virtual && S.promotions[p.id].at(-1);
+  const entry = step && step.date.startsWith(String(S.year));
+  const previous = S?.archive?.at(-1)?.stats?.[p.id];
+  const current = S?.stats?.[p.id];
+  function classify(st, extra = 0) {
+    const n =
+      (st?.qualifying ?? (p.virtual ? st?.categoryActs : st?.acts) ?? 0) +
+      extra;
+    const complete =
+      p.cat === "Rejones" ? (st?.completeActs ?? n - extra) + extra : n;
+    return n >= 37 && complete >= 30
+      ? "A"
+      : n >= 13 && complete >= 10
+        ? "B"
+        : "C";
   }
-  let prev =
-      S?.year === S?.startYear
-        ? p.acts || 0
-        : (S?.archive?.at(-1)?.stats?.[p.id]?.acts ?? p.acts ?? 0),
-    current = S?.stats?.[p.id]?.acts || 0,
-    n = Math.max(prev, current + 1);
-  return n >= 37 ? "A" : n >= 13 ? "B" : "C";
+  const prior = entry
+    ? step.entryGroup || "C"
+    : S?.year === S?.startYear
+      ? classify({ acts: p.acts })
+      : classify(previous);
+  return [prior, classify(current, Number(next))].sort()[0];
+}
+function entrant(p, type) {
+  return {
+    ...p,
+    cat: type,
+    virtual: true,
+    entryGroup:
+      type === "Corrida" && ["A", "B"].includes(feeGroup(p)) ? "B" : "C",
+  };
+}
+function engagementFee(p, v, r, type) {
+  if (feeder[type] === p.cat) return minFee(entrant(p, type), v, r, type);
+  const price = fee(p, v, r, type);
+  return p.cat === type
+    ? Math.max(
+        price,
+        minFee({ ...p, entryGroup: feeGroup(p, true) }, v, r, type),
+      )
+    : price;
 }
 function minimumDetail(p, v, r, type) {
   let cat = Math.max(0, Math.min(3, (v.cat || 3) - 1)),

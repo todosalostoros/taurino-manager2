@@ -23,7 +23,7 @@ def run(seed=2027, calibration=False):
           Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
           window.warnings=[];
           notify=m=>warnings.push(m);
-          fresh('career','2027-01-01',params.places.map(n=>venue(n).id),10000000);
+          fresh('career','2027-01-01',params.places.map(n=>venue(n).id),10000000,params.seed);
         }""", {"seed": seed, "places": places})
         seasons = []
         for year in range(2027, 2032):
@@ -71,7 +71,9 @@ def run(seed=2027, calibration=False):
             seasons.append(row)
             if row["avisos"]:
                 raise RuntimeError(row["avisos"][:2])
+        p.evaluate("pendingSave")
         p.reload()
+        p.evaluate("ready")
         if not p.evaluate("S?.year===2031 && S.archive.length===4 && validSave(S)"):
             raise RuntimeError("Falló la recuperación de la carrera")
         browser.close()

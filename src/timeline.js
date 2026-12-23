@@ -150,7 +150,6 @@ function closingReport() {
     .filter((v) => !S.venues.includes(v.id))
     .sort((a, b) => a.name.localeCompare(b.name, "es"));
   const locked = S.events.some((e) => e.status === "Firmado");
-  const end = S.mode === "career" && S.year >= S.startYear + 4;
   dialog.innerHTML = `<h2>Cierre de ${S.year}</h2><table><tr><th>Plaza</th><th>Celebrados</th><th>Taquilla</th><th>Coste</th><th>Resultado</th><th>Caja</th></tr>
   ${S.venues
     .map((id) => {
@@ -172,11 +171,11 @@ function closingReport() {
   ${
     locked
       ? "Celebra los contratos pendientes antes de cerrar."
-      : end
-        ? "Carrera completada."
-        : `<label>Ampliar cartera en ${S.year + 1} (opcional, presupuesto independiente)
-  <select id="expansion" multiple size="5">${venues.map((v) => `<option value="${v.id}">${esc(v.name)} · ${euro(budget(v, 10000000))}</option>`).join("")}</select></label>
-  <button onclick="nextYear(Array.from(this.closest('dialog').querySelector('select').selectedOptions,o=>o.value));this.closest('dialog').close()">Siguiente temporada</button>`
+        : `<label>Ampliar cartera en ${S.year + 1} · financia las altas con transferencias
+  <select id="expansion" multiple size="5">${venues.map((v) => `<option value="${v.id}">${esc(v.name)}</option>`).join("")}</select></label>
+  <label>Abandonar plazas · el saldo pasa a la primera plaza conservada o nueva
+  <select id="exits" multiple>${S.venues.map(id=>`<option value="${id}">${esc(V[id].name)}</option>`).join("")}</select></label>
+  <button onclick="nextYear(Array.from($('expansion').selectedOptions,o=>o.value),Array.from($('exits').selectedOptions,o=>o.value));if(S.year!==${S.year})this.closest('dialog').close()">Siguiente temporada</button>`
   }
   <button class="alt" onclick="this.closest('dialog').close()">Volver</button>`;
   document.body.append(dialog);

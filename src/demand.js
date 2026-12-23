@@ -47,7 +47,7 @@ function riskForecast(d, e) {
         : Math.max(0.06, 1 - Math.log(1 + p.rank) / 5.5);
     if (type === "Festival" && p.cat.startsWith("Novillada"))
       base *= p.cat === "Novillada sin picar" ? 0.29 : 0.6;
-    return clamp(base * Math.pow(S.mult[p.id] || 1, 0.38), 0.05, 1);
+    return clamp((base*.85+.15*ratings(p).drawPower/100) * Math.pow(S.mult[p.id] || 1, 0.38), 0.05, 1);
   };
   let popular = people.map(fame).sort((a, b) => b - a),
     star = popular[0] || 0,
@@ -184,12 +184,7 @@ function quote(d, e) {
     feeLines = order(ids).map((id) => ({
       id,
       res: alloc[d.ids.indexOf(id)] || 0,
-      fee: Math.round(
-        fee(professional(id), v, alloc[d.ids.indexOf(id)] || 0, d.type) *
-          ((d.type === "Corrida" || d.type === "Festival") && P[id].cat === "Leyenda"
-            ? 1 + (d.type === "Festival" ? v011FestivalPremium(d) : premium(d)) / 100
-            : 1),
-      ),
+      fee:P[id].cat==="Leyenda"?legendCost(id,d,e):engagementFee(professional(id),v,alloc[d.ids.indexOf(id)]||0,d.type)
     }));
   let cost =
       feeLines.reduce((a, l) => a + l.fee, 0) +
@@ -225,8 +220,7 @@ function quote(d, e) {
     format: d.format,
     type: d.type,
     feeLines,
-    ...(comeback(d) ? { premium: premium(d), agreement: d.agreement } : {}),
-    ...(v011FestivalWithLegend(d) ? { festivalPremium: v011FestivalPremium(d), festivalAgreement: d.festivalAgreement } : {}),
+    ...(legendIds(d).length?{offers:structuredClone(d.offers||{})}:{}),
     breakEven: cost / (v.cap * f.price),
     forecast: f,
     lowProfit: f.low * f.price - cost,

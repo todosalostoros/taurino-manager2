@@ -9,7 +9,9 @@ function auditSave(x) {
     Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < 0.005;
   const known = (table, id) =>
     typeof id === "string" && Object.hasOwn(table, id);
-  const portfolioIds = new Set(x.venues);
+  const registry={};
+  for(const s of [...x.archive,x])for(const [id,a] of Object.entries(s.accounts))registry[id]??=a;
+  const portfolioIds = new Set(Object.keys(registry));
   const list = (a) => Array.isArray(a);
   const record = (v) => v && typeof v === "object" && !list(v);
   check(
@@ -27,13 +29,13 @@ function auditSave(x) {
   const balances = new Map();
   let initial = 0;
   for (const id of portfolioIds) {
-    const joined = x.accounts[id].joined ?? x.startYear;
+    const joined = registry[id].joined ?? x.startYear;
     check(
       Number.isInteger(joined) && joined >= x.startYear && joined <= x.year,
       "Alta de plaza inválida",
     );
-    const n = x.accounts[id].initial;
-    check(known(V, id) && money(n) && n > 0, "Presupuesto inválido");
+    const n = registry[id].initial;
+    check(known(V, id) && money(n) && (n>0||joined>x.startYear), "Presupuesto inválido");
     balances.set(id, n);
     initial += n;
   }
@@ -71,6 +73,7 @@ function auditSave(x) {
       last = step.date;
     }
   }
+  const inactive=new Set();
   for (const [i, s] of [...x.archive, x].entries()) {
     check(
       list(s.events) &&
@@ -81,9 +84,9 @@ function auditSave(x) {
         Object.keys(s.stats).every((id) => known(P, id)),
       "Estructura de temporada inválida",
     );
-    const own = new Set(
-      x.venues.filter((id) => (x.accounts[id].joined ?? x.startYear) <= s.year),
-    );
+    for(const id of Object.keys(s.accounts))inactive.delete(id);
+    const own=new Set([...portfolioIds].filter(id=>!inactive.has(id)&&(registry[id].joined??x.startYear)<=s.year));
+    if(s===x)check(x.venues.length===own.size&&x.venues.every(id=>own.has(id)),"Cartera incoherente");
     const current = s === x;
     const pending = new Map(
       [...s.events,...s.rivals].map(e=>e.contract?e:{...e,contract:e})
@@ -207,7 +210,7 @@ function auditSave(x) {
           "Ganadería incompatible",
         );
         const used = (inventory.get(l.gid) || 0) + l.res;
-        check(used <= stock(g), "Inventario excedido");
+        check(used <= stock(g,s), "Inventario excedido");
         inventory.set(l.gid, used);
         animals += l.res;
         cattleCost += lot(g, V[e.vid], l.res,q.tariff===11?q.type:null);
@@ -241,7 +244,11 @@ function auditSave(x) {
       if(q.festivalPremium !== undefined)
         check(q.type==="Festival" && [10,15,20].includes(q.festivalPremium)
           && v011FestivalAgreed(q,e),"Festival de leyendas sin acuerdo");
-      if (comeback(q))
+      if(q.offers) for(const id of legendIds(q)){
+        const o=q.offers[id];
+        check(o?.state==="Aceptada"&&o.key===signature(q,e)&&Number.isSafeInteger(o.amount)&&o.amount>0&&money(o.surcharge)&&q.feeLines.find(l=>l.id===id)?.fee===o.amount+o.surcharge,"Acuerdo individual incompatible");
+      }
+      if (!q.offers&&comeback(q))
         check(
           q.premium === premium(q) && agreed(q, e, q.feeLines),
           "Reaparición sin acuerdo",
@@ -333,7 +340,7 @@ function auditSave(x) {
       const shortfall=s.events.filter(e=>e.vid===id&&e.result).reduce((sum,e)=>sum+Math.max(0,(e.contract.forecast?.low||0)*e.contract.price-e.result.income),0);
       check(
         money(a.cash) &&
-          same(a.initial, x.accounts[id].initial) &&
+          same(a.initial, registry[id].initial) &&
           same(a.cash, balances.get(id)) &&
           (a.cash + 0.005 >= (reserved.get(id) || 0) || (s.treasuryPolicy === "v011" && v011Projected(id,null,null,s).minimum>=-shortfall-0.005)),
         "Caja o compromisos incoherentes",
@@ -341,6 +348,12 @@ function auditSave(x) {
       cash += a.cash;
     }
     check(same(cash, s.cash), "Saldo agregado incorrecto");
+    for(const {id,destination} of s.releases||[]){
+      const next=x.archive[i+1]||x;
+      check(!current&&own.has(id)&&!inactive.has(id)&&!next.accounts[id]&&Object.hasOwn(next.accounts,destination),"Salida de cartera inválida");
+      balances.set(destination,balances.get(destination)+balances.get(id));
+      balances.set(id,0);inactive.add(id);
+    }
   }
   for (const [id, steps] of Object.entries(x.promotions ?? {})) {
     for (const step of steps)

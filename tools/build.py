@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
 MODULES = """legacy progression legends contracts season audit storage calendar demand desk circuit
-settlement fees schedule settings fair timeline reputation v011 boot""".split()
+settlement fees schedule settings fair timeline reputation model v011 offers profiles boot""".split()
 
 
 def read(path):
@@ -47,6 +47,7 @@ def build(private=False):
                     if id_ not in lookup or isinstance(value, bool) or not isinstance(value, int) or value < 0:
                         raise ValueError(f'Cupo no documentado o inválido: {id_}')
                     lookup[id_]['availability2027'] = value
+                    lookup[id_]['stock11'] = inv.get('previous', {}).get(id_,value)
                 raw = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
         code.append(f'const {var} = {raw};')
     for name in MODULES:

@@ -111,6 +111,7 @@ function madridSlots(y, isidro = false) {
   return [...out.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 function rivalIndices() {
+  const trios=new Map();
   let booked = new Map(),
     loads = {},
     gloads = {},
@@ -118,6 +119,7 @@ function rivalIndices() {
   for (let e of [...S.events.filter((e) => e.contract), ...S.rivals]) {
     let ids = e.contract?.ids || e.ids || [],
       set = booked.get(e.date) || new Set();
+    const key=[...ids].sort().join("|");trios.set(key,(trios.get(key)||0)+1);
     booked.set(e.date, set);
     for (let id of ids) {
       set.add(id);
@@ -125,10 +127,11 @@ function rivalIndices() {
       let k = e.vid + "|" + id;
       venueLoads[k] = (venueLoads[k] || 0) + 1;
     }
+    for(const l of eventLots(e)){const k=e.vid+"|"+l.gid;venueLoads[k]=(venueLoads[k]||0)+1;}
     for (let l of eventLots(e))
       if (G[l.gid]) gloads[l.gid] = (gloads[l.gid] || 0) + l.res;
   }
-  return { booked, loads, gloads, venueLoads };
+  return { trios, booked, loads, gloads, venueLoads };
 }
 function rivalLead(v, e) {
   return v.cat === 1
@@ -147,43 +150,21 @@ function rivalBook(e, state) {
     ][month],
     set = state.booked.get(e.date) || new Set();
   state.booked.set(e.date, set);
-  let rankTarget = v.cat === 1 ? 12 : v.cat === 2 ? 36 : 78,
-    catIndex = Math.min(3, Math.max(1, v.cat)) - 1;
+  const catIndex=Math.min(3,Math.max(1,v.cat))-1;
   const changing = new Set(S.rivals.filter(x=>x.candidate && x.date<=e.date && e.type===feeder[x.type]).map(x=>x.candidate));
-  let pool = peopleNow()
-    .filter(
-      (p) =>
-        p.cat === e.type &&
-        !pendingPromotion(p.id, e.date,null,true) &&
-        !changing.has(p.id) &&
-        active(p) &&
-        !set.has(p.id) &&
-        !(p.cat === "Corrida" && p.rank <= 5 && v.cat >= 3) &&
-        !(p.cat === "Corrida" && /morante/i.test(p.name) && v.cat !== 1),
-    )
-    .map((p) => {
-      let dates = state.loads[p.id] || [],
-        prior = dates.filter((d) => d <= e.date).length,
-        annual = Math.max(p.virtual?6:1, Number(p.acts) || 1,S.archive.at(-1)?.stats?.[p.id]?.categoryActs||0),
-        limit = Math.max(1, Math.ceil(annual * fraction));
-      if (p.rank > 15 && annual < 10) limit = Math.max(limit, 1);
-      let annLimit = Math.max(1, Math.ceil(annual * (p.rank <= 15 ? 1 : 1.15))),
-        categoryShare =
-          (p.history?.[3 + catIndex] || 0) / Math.max(1, p.acts || 1),
-        fit = Math.abs(Math.log1p(p.rank) - Math.log1p(rankTarget));
-      let score =
-        ((dates.length + 1) / annual) * 0.74 +
-        fit * 0.36 -
-        categoryShare * 0.22 -
-        Math.log(S.mult[p.id] || 1) * 0.2 +
-        (state.venueLoads[e.vid + "|" + p.id] || 0) * 0.2;
-      return { p, prior, limit, annLimit, dates, score };
-    })
-    .filter((x) => x.prior < x.limit && x.dates.length < x.annLimit)
-    .sort((a, b) => a.score - b.score || a.p.id.localeCompare(b.p.id));
-  if (pool.length < 3)
-    return "Sin profesionales disponibles dentro del ritmo anual";
-  let ids = order(pool.slice(0, 3).map((x) => x.p.id));
+  const pool=[],reserve=[];
+  for(const p of peopleNow()){
+    if(p.cat!==e.type||set.has(p.id)||changing.has(p.id)||!active(p)||pendingPromotion(p.id,e.date,null,true))continue;
+    const dates=state.loads[p.id]||[],prior=dates.filter(d=>d<=e.date).length;
+    const r=ratings(p);
+    const annual=expectedActs(p);
+    const saturated=dates.length>=Math.ceil(annual*1.25)||prior>Math.ceil(annual*fraction+1);
+    const deficit=(annual*fraction-prior)/Math.sqrt(annual);
+    const repeat=state.venueLoads[e.vid+"|"+p.id]||0;
+    const fit=Math.abs(r.prestige-(v.cat===1?80:v.cat===2?57:32))/100;
+    (saturated?reserve:pool).push({p,score:model.priority*deficit-model.fit*fit-model.repeat*repeat-dates.length/annual});
+  }
+  if(pool.length+reserve.length<3)return "Sin profesionales compatibles";
   let gs = DB.g
     .filter(
       (g) => herdOK(g, e.type) && stock(g) - (state.gloads[g.id] || 0) > 0,
@@ -196,7 +177,7 @@ function rivalBook(e, state) {
         g,
         left,
         score:
-          ratio * 0.8 -
+          ratio * 0.8 + (state.venueLoads[e.vid+"|"+g.id]||0)*.5 -
           share * 0.34 +
           Math.abs(
             Math.log1p(stock(g)) -
@@ -220,12 +201,17 @@ function rivalBook(e, state) {
       if (!left) break;
     }
   if (left) return "Sin existencias ganaderas suficientes";
+  const ids=(pool.length>=3 && rivalTrio(pool,v,e,lots,state)) || (reserve.length && rivalTrio(pool.concat(reserve),v,e,lots,state));
+  if(!ids)return "Presupuesto o taquilla insuficiente";
+  const key=[...ids].sort().join("|");
+  state.trios.set(key,(state.trios.get(key)||0)+1);
   for (let id of ids) {
     set.add(id);
     (state.loads[id] ??= []).push(e.date);
     let k = e.vid + "|" + id;
     state.venueLoads[k] = (state.venueLoads[k] || 0) + 1;
   }
+  for(const l of lots){const k=e.vid+"|"+l.gid;state.venueLoads[k]=(state.venueLoads[k]||0)+1;}
   for (let l of lots) state.gloads[l.gid] = (state.gloads[l.gid] || 0) + l.res;
   S.rivals.push({
     inventoryVersion: 3,

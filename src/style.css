@@ -1177,3 +1177,9 @@ dialog::backdrop {
 .datepass{position:fixed;inset:auto 5% 5%;padding:1rem;background:#53172a;color:#fff4d9;border-left:5px solid #d6aa52;z-index:99;pointer-events:none;box-shadow:0 6px 24px #0003}
 @media(prefers-reduced-motion:no-preference){.datepass{animation:advance 2.6s both}}
 @keyframes advance{0%,100%{opacity:0;transform:translateY(12px)}15%,84%{opacity:1;transform:none}}
+button.cardlink{background:none;color:#762039;border:0;border-bottom:1px dotted currentColor;padding:2px 0;font:inherit;font-weight:650;text-align:left;border-radius:0}
+button.cardlink:hover{color:#965d00;background:#fff2cb}
+dialog.record{width:min(830px,96vw);max-height:88dvh;overflow:auto;overflow-wrap:anywhere}
+.record p{border-bottom:1px solid #e8dfcb;padding:.7rem 0;line-height:1.55}
+.finder{display:block;width:100%;margin-bottom:4px}
+@media(max-width:650px){dialog.record{padding:14px}.record .cardlink,.finder{min-height:38px}.finder{font-size:16px}}

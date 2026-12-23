@@ -21,22 +21,33 @@ const feeder = {
   "Novillada picada": "Novillada sin picar",
 };
 function peopleNow() {
-  const prior = (DB.legacyProfessionals || []).filter(p =>
-    S?.promotions?.[p.id] || S?.stats?.[p.id] ||
-    S?.events?.some(e => e.contract?.ids.includes(p.id) || S.plans?.[e.id]?.ids.includes(p.id))
+  const prior = (DB.legacyProfessionals || []).filter(
+    (p) =>
+      S?.promotions?.[p.id] ||
+      S?.stats?.[p.id] ||
+      S?.events?.some(
+        (e) =>
+          e.contract?.ids.includes(p.id) || S.plans?.[e.id]?.ids.includes(p.id),
+      ),
   );
   return DB.p.concat(prior).map((p) => professional(p.id));
 }
 function promotionName(type) {
   return type === "Corrida" ? "Alternativa" : "Debut con picadores";
 }
-function pendingPromotion(id, date, except, ownOnly=false) {
-  return (!ownOnly && S.rivals.some(e=>e.candidate===id && e.status==="Firmado" && e.date<=date)) || S.events.some(
-    (e) =>
-      e.id !== except &&
-      e.date <= date &&
-      e.status === "Firmado" &&
-      e.contract?.candidate === id,
+function pendingPromotion(id, date, except, ownOnly = false) {
+  return (
+    (!ownOnly &&
+      S.rivals.some(
+        (e) => e.candidate === id && e.status === "Firmado" && e.date <= date,
+      )) ||
+    S.events.some(
+      (e) =>
+        e.id !== except &&
+        e.date <= date &&
+        e.status === "Firmado" &&
+        e.contract?.candidate === id,
+    )
   );
 }
 function promotionConflict(id, e) {
@@ -99,13 +110,40 @@ function promotionInfo(q, e) {
     `<p><b>${promotionName(q.type)}${madrid ? " en Madrid · no requiere confirmación" : ""} · ${esc(P[q.candidate].name)}</b><br>Cartel: ${q.ids.map((i) => esc(P[i].name)).join(" · ")}<br>Lidia: ${q.sequence.map((i) => esc(P[i].name)).join(" → ")}</p>`
   );
 }
+function freezeCategory(p) {
+  const st = S.stats[p.id];
+  if (!st) return;
+  (st.previousCategories ??= {})[p.cat] = {
+    acts: st.acts,
+    points: st.points,
+    weight: st.weight,
+    ears: st.ears,
+    group: feeGroup(p),
+    closeFee: fee(p, { cat: 1 }, 2, p.cat),
+  };
+}
 function promote(e) {
   const q = e.contract;
   if (!q.candidate) return;
   const id = q.candidate,
     p = professional(id);
   const steps = ((S.promotions ??= {})[id] ??= []);
+  const entryGroup = entrant(p, q.type).entryGroup;
+  freezeCategory(p);
+  S.mult[id] = 1;
+  (S.development ??= {})[id] = 0;
+  const previousCategories = S.stats[id]?.previousCategories;
+  S.stats[id] = {
+    acts: 0,
+    ears: 0,
+    tails: 0,
+    doors: 0,
+    categoryActs: 0,
+    previousCategories,
+  };
+  delete (S.opportunity ??= {})[id];
   steps.push({
+    entryGroup,
     event: e.id,
     vid: e.vid,
     date: e.date,

@@ -58,9 +58,9 @@ class DocumentaryAudit(unittest.TestCase):
         people = MARKET['p']
         new = [p for p in people if p['cat'] == 'Novillada sin picar']
         links = [p for p in people if 'canteraRank' in p]
-        self.assertEqual(len(new), 35)
-        self.assertEqual(sorted([p['rank'] for p in new] + [p['canteraRank'] for p in links]), list(range(1,40)))
-        self.assertEqual({p['id'] for p in links}, {'p1-70','p1-104','p1-111','p1-112'})
+        self.assertEqual(len(new), 47)
+        self.assertEqual(sorted([p['rank'] for p in new] + [p['canteraRank'] for p in links]), list(range(1,53)))
+        self.assertEqual({p['id'] for p in links}, {'p1-70','p1-104','p1-111','p1-112','p1-88'})
         self.assertTrue(all(p['cat']=='Novillada picada' for p in links))
         for p in new + links:
             self.assertEqual(sum(q['name']==p['name'] for q in people), 1)
